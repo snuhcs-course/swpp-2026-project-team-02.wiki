@@ -9,11 +9,11 @@ Codex supported requirements/OpenSpec review, persistent backend storage and sch
 
 ## 2. Prompt History
 
-Available verbatim prompts are preserved in the [Iteration 2 prompt log](AI-Collaboration-Prompt-Log-Iteration-2.md), with translations. Examples:
+Available verbatim prompts are preserved in the [Iteration 2 prompt log](AI-Collaboration-Prompt-Log-Iteration-2.md). Examples:
 
-- Initial: “앱의 동작을 검증하고, 기능의 동작 방식을 설명해” (“Verify the app and explain how its features work.”)
-- Completion criterion: “완료 기준: 다른 팀원이 README를 따라 데모를 실행할 수 있고, 영상에서 핵심 흐름을 확인할 수 있으며, 통합 코드와 테스트 결과가 iteration-2-demo 브랜치에 반영되어 있습니다.” (“A teammate can run the demo from the README; the video shows the key flow; integrated code and test results are on `iteration-2-demo`.”)
-- Branch clarification: “팀원은 feat/iteration2-plan-adjustment 브랜치에서 작업 중이야.” (“The teammate is working on `feat/iteration2-plan-adjustment`.”)
+- Initial: “앱의 동작을 검증하고, 기능의 동작 방식을 설명해”
+- Completion criterion: “완료 기준: 다른 팀원이 README를 따라 데모를 실행할 수 있고, 영상에서 핵심 흐름을 확인할 수 있으며, 통합 코드와 테스트 결과가 iteration-2-demo 브랜치에 반영되어 있습니다.”
+- Branch clarification: “팀원은 feat/iteration2-plan-adjustment 브랜치에서 작업 중이야.”
 
 The Android report describes prompt-writing practices but does not include those prompt originals. The available log mainly covers the Codex session, not every tool’s full history.
 
@@ -27,8 +27,8 @@ A generated test command referenced nonexistent `tests.test_*` modules and raise
 
 ## 5. Prompt Revisions
 
-- **Before:** “앱의 동작을 검증하고, 기능의 동작 방식을 설명해” (“Verify the app and explain how its features work.”)
-- **After:** “완료 기준: 다른 팀원이 README를 따라 데모를 실행할 수 있고, 영상에서 핵심 흐름을 확인할 수 있으며, 통합 코드와 테스트 결과가 iteration-2-demo 브랜치에 반영되어 있습니다.” (“A teammate can run the demo from the README; the video shows the key flow; integrated code and test results are on `iteration-2-demo`.”)
+- **Before:** “앱의 동작을 검증하고, 기능의 동작 방식을 설명해”
+- **After:** “완료 기준: 다른 팀원이 README를 따라 데모를 실행할 수 있고, 영상에서 핵심 흐름을 확인할 수 있으며, 통합 코드와 테스트 결과가 iteration-2-demo 브랜치에 반영되어 있습니다.”
 
 The demo task also specified generation, listing, selection, adjustment, saving, error flows, CI, and README instructions. Naming the source branch reduced integration ambiguity.
 
