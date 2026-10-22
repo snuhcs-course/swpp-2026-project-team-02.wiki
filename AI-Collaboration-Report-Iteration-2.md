@@ -1,41 +1,41 @@
 # AI Collaboration Report – Iteration 2
 
-**기간:** 2026-10-17–2026-10-19
-**사용 도구:** Codex (`gpt-6.1-sol`), Claude Code (모델 미기록)
+**Period:** 2026-10-17–2026-10-19
+**Tools:** Codex (`gpt-6.1-sol`), Claude Code (model not recorded)
 
-## 1. AI 활용 범위
+## 1. Where AI Was Used
 
-Codex는 요구사항과 OpenSpec 검토, 일정 조정 백엔드의 영속 저장·API 설계와 구현, FE-BE 계약 비교와 브랜치 통합, HTTP 데모 모드, 테스트와 실행 문서 작성에 활용했다. 주요 파일은 `backend/study_plan_store.py`, `backend/api_service.py`, `backend/api_server.py`이며 관련 커밋은 `c14b925`, `c71f5a5`, `f1cc42e`다. Claude Code는 홈·계획 목록·놓친 일정 선택·조정 화면 등 범위가 정해진 Android 구현과 테스트에 활용했다. 구현 커밋에는 Claude 공동 작성 표시가 남아 있다. AI는 제품 범위와 우선순위, API 계약 승인, 결과 채택 및 push 결정을 대신하지 않았다. 제출 영상도 사람이 녹화했다. Gemini는 `liveDebug`에서 선택적으로 쓰지만 재현 가능한 `integrationDebug` 데모와 제어 서버 검증에서는 호출하지 않았다.
+Codex supported requirements/OpenSpec review, persistent backend storage and schedule-adjustment APIs, FE-BE contract review and integration, the HTTP demo, tests, and run documentation. Key files: `backend/study_plan_store.py`, `backend/api_service.py`, and `backend/api_server.py`; related commits: `c14b925`, `c71f5a5`, `f1cc42e`. Claude Code supported bounded Android implementation and testing for the home, plan-list, missed-session selection, and adjustment screens; commits retain Claude co-author credits. People decided product scope and priorities, approved the API contract, accepted and pushed changes, and recorded the demo video. Gemini is optional in `liveDebug`; the reproducible `integrationDebug` demo and control-server verification did not call it.
 
-## 2. 프롬프트 이력
+## 2. Prompt History
 
-확인 가능한 입력 프롬프트 원문은 [Iteration 2 입력 프롬프트 로그](AI-Collaboration-Prompt-Log-Iteration-2.md)에 보존했다. 그중 실제 원문은 다음과 같다.
+Available verbatim prompts are preserved in the [Iteration 2 prompt log](AI-Collaboration-Prompt-Log-Iteration-2.md), with translations. Examples:
 
-- 초기 요청: “앱의 동작을 검증하고, 기능의 동작 방식을 설명해”
-- 완료 기준 구체화: “완료 기준: 다른 팀원이 README를 따라 데모를 실행할 수 있고, 영상에서 핵심 흐름을 확인할 수 있으며, 통합 코드와 테스트 결과가 iteration-2-demo 브랜치에 반영되어 있습니다.”
-- 통합 대상 명시: “팀원은 feat/iteration2-plan-adjustment 브랜치에서 작업 중이야.”
+- Initial: “앱의 동작을 검증하고, 기능의 동작 방식을 설명해” (“Verify the app and explain how its features work.”)
+- Completion criterion: “완료 기준: 다른 팀원이 README를 따라 데모를 실행할 수 있고, 영상에서 핵심 흐름을 확인할 수 있으며, 통합 코드와 테스트 결과가 iteration-2-demo 브랜치에 반영되어 있습니다.” (“A teammate can run the demo from the README; the video shows the key flow; integrated code and test results are on `iteration-2-demo`.”)
+- Branch clarification: “팀원은 feat/iteration2-plan-adjustment 브랜치에서 작업 중이야.” (“The teammate is working on `feat/iteration2-plan-adjustment`.”)
 
-Android 개발 보고서에는 목표·현재 코드와 API·수정 파일·유지 동작·제외 범위·완료 기준을 프롬프트에 명시했다고 기록돼 있지만, 해당 프롬프트 원문은 제공 자료에 없어 인용하지 않았다. 입력 로그에는 Codex 세션이 주로 기록되어 있어 도구별 전체 대화 이력을 대표하지 않는다.
+The Android report describes prompt-writing practices but does not include those prompt originals. The available log mainly covers the Codex session, not every tool’s full history.
 
-## 3. AI가 잘한 점
+## 3. What AI Did Well
 
-`StudyPlanStore`가 서버 발급 계획 식별자를 검증하고(`backend/study_plan_store.py:52`), `schedule_csv_file`이 있는 조정 요청은 저장된 계획을 갱신하도록 구현했다(`backend/api_service.py:157-171`). 커밋 `c14b925`는 오래된 스냅샷·동시 업데이트·잘못된 경로·에이전트 오류·원자적 교체 실패를 다루는 회귀 테스트 229줄을 추가했다. Android 통합에서는 응답이 불확실할 때 저장된 계획을 다시 조회한 후 재시도하고(`LiveAdjustmentRepository.kt:21-104`), 확인 전 기존 화면 상태를 유지했다(`PlanFormViewModel.kt:216-248`). 검증 기록상 CI 백엔드 45개 테스트와 Android 318개 테스트가 통과했고 2개는 건너뛰었다. 계약 검사·APK 빌드·lint도 통과했다. Android 보고서의 “320개 통과” 표기와 상세 CI 수치가 달라 상세 결과를 기준으로 적었다. 반복 요청 회귀 테스트는 중복 조정 문제를 다루었고, 문서와 코드가 어긋난 점을 찾는 데도 도움이 됐다. 절약 시간은 측정되지 않았다.
+`StudyPlanStore` validates server-issued plan IDs (`backend/study_plan_store.py:52`); requests with `schedule_csv_file` update the saved plan (`backend/api_service.py:157-171`). Commit `c14b925` added 229 lines of regression tests for stale snapshots, concurrent updates, invalid paths, agent failures, and atomic-replacement failures. Android reloads the saved plan before retrying an uncertain request (`LiveAdjustmentRepository.kt:21-104`) and preserves screen state until confirmation (`PlanFormViewModel.kt:216-248`). Detailed CI results: 45 backend tests and 318 Android tests passed, 2 Android tests skipped; contract checks, APK builds, and lint passed. This follows the detailed CI count, which differs from the Android report’s “320 passed” summary. Regression tests addressed duplicate adjustment requests. Time saved was not measured.
 
-## 4. 환각·오류와 발견 비용
+## 4. Hallucinations and Errors
 
-생성된 첫 테스트 명령은 존재하지 않는 `tests.test_*` 모듈을 가리켜 `ModuleNotFoundError`가 났다. 실제 디렉터리를 확인해 `unittest discover`로 고쳤으며 약 3분이 들었다. README 초안의 `scripts/check_adjustment_contract.py`도 존재하지 않았다. 저장소 검색으로 `frontend/contract_checks/verify_request.py`를 찾아 수정했고 약 5분이 들었다. 두 오류 모두 명령 실행과 파일 검색으로 확인했다.
+A generated test command referenced nonexistent `tests.test_*` modules and raised `ModuleNotFoundError`. Repository inspection led to `unittest discover` (about 3 minutes). A README draft referenced nonexistent `scripts/check_adjustment_contract.py`; repository search found `frontend/contract_checks/verify_request.py` (about 5 minutes). Running commands and checking files exposed both errors.
 
-## 5. 수정한 프롬프트
+## 5. Prompt Revisions
 
-- 이전: “앱의 동작을 검증하고, 기능의 동작 방식을 설명해”
-- 이후: “완료 기준: 다른 팀원이 README를 따라 데모를 실행할 수 있고, 영상에서 핵심 흐름을 확인할 수 있으며, 통합 코드와 테스트 결과가 iteration-2-demo 브랜치에 반영되어 있습니다.” 데모 task에는 생성·목록·선택·조정·저장, 오류 흐름, CI와 README 안내도 구체화했다.
+- **Before:** “앱의 동작을 검증하고, 기능의 동작 방식을 설명해” (“Verify the app and explain how its features work.”)
+- **After:** “완료 기준: 다른 팀원이 README를 따라 데모를 실행할 수 있고, 영상에서 핵심 흐름을 확인할 수 있으며, 통합 코드와 테스트 결과가 iteration-2-demo 브랜치에 반영되어 있습니다.” (“A teammate can run the demo from the README; the video shows the key flow; integrated code and test results are on `iteration-2-demo`.”)
 
-후속 요청은 팀원이 작업 중인 브랜치도 정확히 지정했다. 대상·범위·확인 증거를 명시해 통합 작업의 모호성을 줄였다.
+The demo task also specified generation, listing, selection, adjustment, saving, error flows, CI, and README instructions. Naming the source branch reduced integration ambiguity.
 
-## 6. 사람이 직접 수정한 내용과 이유
+## 6. What Was Fixed by Hand and Why
 
-Android Studio가 AGP 9.4.1을 지원하지 않아 9.3.0으로 수정하고 모든 변형을 다시 빌드했다. 자동 테스트 통과 뒤 화면 검토에서 일정 선택 표시가 사라지는 UI 회귀가 발견되어 사람이 확인하고 수정했다. 제공된 보고서에는 그 수정의 파일·커밋이 적혀 있지 않다. 잘못된 README 검사 명령도 실제 검사기 경로로 고쳤다. 타임아웃 확인은 저장 후 응답이 지연된 경우와 미저장 경우를 재조회로 구분했다. 약 5초 간격의 빠른 재요청 사례는 서버 로그가 일관되지 않아 해결된 것으로 단정하지 않고 남은 한계로 기록했다.
+Android Studio rejected AGP 9.4.1, so it was changed to 9.3.0 and all variants were rebuilt. Visual review after automated tests caught a missing schedule-selection indicator; a person fixed it, though the supplied report gives no file or commit. The README checker path was corrected. Reloading after timeouts distinguished a saved plan with a delayed response from an unsaved request. Server logs for retries about 5 seconds apart were inconsistent, so that case remains unresolved.
 
-## 7. 다음 반복 개선
+## 7. Next Iteration
 
-작업별 도구·모델과 파일 기여, 입력 프롬프트를 함께 기록하고, 문서에 적는 명령은 실행해 확인한다. 자동 테스트뿐 아니라 핵심 화면의 확인 증거도 보존한다.
+Record tools, models, file contributions, and prompts per task. Run documented commands and retain evidence of key screens as well as test results.
