@@ -8,6 +8,7 @@
 > | Iteration 2 | 2026-10-19 | Added plan list, missed-session selection, plan adjustment and saving, conflict/timeout handling, and the deterministic integration demo. Recorded the plan-generation performance results and P0 improvements. |
 > | Iteration 2 follow-up | 2026-10-22 | Updated P0 plan-generation improvement status from Git history: implemented on `feat/iteration2-plan-adjustment`; the `iteration-2-demo` snapshot remains at `f1cc42e`. |
 > | 2.2 | 2026-10-22 | Added full Connextra-form user stories and Given-When-Then acceptance criteria. Existing requirements and implementation details are retained. |
+> | 2.3 | 2026-10-22 | Clarified that the current MVP supports only the Computer Specialist Level 2 written exam and that additional certifications are a post-MVP extension. |
 
 ## 1. Project Abstract
 
@@ -25,6 +26,9 @@ The full product flow, designed in the team's [Figma wireframes](https://www.fig
 8. Daily check-in and re-planning.
 
 **MVP scope.** The MVP focuses on steps 4–7 for one certification: the **컴퓨터활용능력 2급 (Computer Specialist Level 2) written exam (필기)**.
+
+The current MVP is limited to this one written-exam certification. Support for additional certifications is planned as a post-MVP extension; it is not part of the current MVP commitment.
+
 - The user enters a preparation start date and an exam date, answers a short diagnostic, and sets weekly study windows.
 - The backend computes topic-level strengths and weaknesses. An AI agent (Gemini) decides how much to study per topic and per date.
 - The backend places the sessions inside the user's available time, outside existing events.
