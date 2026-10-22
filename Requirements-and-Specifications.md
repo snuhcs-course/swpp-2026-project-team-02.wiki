@@ -6,6 +6,7 @@
 > | --- | --- | --- |
 > | Iteration 1 | 2026-10-09 | Initial MVP: certification selection, diagnostic assessment, weekly availability, AI study-plan generation |
 > | Iteration 2 | 2026-10-19 | Added plan list, missed-session selection, plan adjustment and saving, conflict/timeout handling, and the deterministic integration demo. Recorded the plan-generation performance results and P0 improvements. |
+> | Iteration 2 follow-up | 2026-10-22 | Updated P0 plan-generation improvement status from Git history: implemented on `feat/iteration2-plan-adjustment`; the `iteration-2-demo` snapshot remains at `f1cc42e`. |
 
 ## 1. Project Abstract
 
@@ -65,7 +66,7 @@ Stories are grouped by the three parts of the wireframes:
 | US-B4 | B | learner | see my results by topic and an estimated preparation time | I know where I stand | Partly done: topic results; AI time estimate planned (wireframe 06) |
 | US-B5 | B | learner | set the weekday time windows when I can study | sessions are placed only when I am free | Done (Iter 1, wireframe 07) |
 | US-B6 | B | learner | generate a plan and browse it by week and day | I know what to study each day | Done (Iter 1, wireframe 08) |
-| US-B7 | B | learner | be told when my available time is not enough before the exam, with options such as changing the exam date or adding time | I can fix the input instead of getting a failure | Demo flavor done; backend pre-check in progress (Iter 2 P0, wireframe 07a) |
+| US-B7 | B | learner | be told when my available time is not enough before the exam, with options such as changing the exam date or adding time | I can fix the input instead of getting a failure | Demo flavor done; backend capacity pre-check implemented on `feat/iteration2-plan-adjustment` (Iter 2 P0, wireframe 07a) |
 | US-C1 | C | learner | choose between creating a new plan and adjusting an existing one on the home screen | I can go straight to what I need | Done (Iter 2) |
 | US-C2 | C | learner | see the list of plans I have generated | I can pick the plan to adjust | Done (Iter 2) |
 | US-C3 | C | learner | select a study session I missed and request an adjustment | the missed session is moved to a new valid time | Done (Iter 2; wireframe 09–10 in simplified form) |
@@ -126,8 +127,8 @@ This is a simplified form of C-09 and C-10. Daily check-in, partial-study loggin
 | FR-6 | Study sessions are placed only inside weekly availability, between the preparation start and the exam date, and never overlap busy events. Intervals include the start and exclude the end. |
 | FR-7 | The AI agent maps each question to one or more fixed topics with weights summing to 1, and decides date-specific study minutes per topic. The backend validates the result and places it within capacity. |
 | FR-8 | Each generated plan is saved as a CSV file. The server keeps the 100 most recent generated plans. |
-| FR-9 | **(Iteration 2, P0, in progress: Task 1)** Before calling the model, the backend checks that the available time can hold the required topics. If it cannot, it returns an input error that explains the reason and how to fix it, instead of HTTP 502. |
-| FR-10 | **(Iteration 2, P0, in progress: Task 1)** After the schedule-building tool succeeds, the agent stops without further tool calls, so the request does not fail on the step limit. |
+| FR-9 | **(Iteration 2, P0; implemented on `feat/iteration2-plan-adjustment`, commit `1d0e3c0`)** Before calling the model, the backend checks that the available time can hold the required topics. If it cannot, it returns an input error that explains the reason and how to fix it, instead of HTTP 502. |
+| FR-10 | **(Iteration 2, P0; implemented on `feat/iteration2-plan-adjustment`, commit `076c3a9`)** After the schedule-building tool succeeds, the agent stops without further tool calls, so the request does not fail on the step limit. |
 
 ### 6.2 Plan adjustment (new in Iteration 2)
 
@@ -180,8 +181,7 @@ Results, the reproduction procedure and the prioritized improvements are in the 
 
 See [Testing Documentation §3](Testing-Documentation#3-ai-module-testing).
 
-The P0 improvements from the report became requirements FR-9 and FR-10. They are being implemented in Iteration 2 Task 1 and are not yet merged into `iteration-2-demo` as of commit `f1cc42e`.
-<!-- TODO: update the status once Task 1 is merged -->
+The P0 improvements from the report became requirements FR-9 and FR-10. Git history shows both implemented on `feat/iteration2-plan-adjustment`: the available-capacity pre-check (`1d0e3c0`) and stopping after a successful schedule build (`076c3a9`). They are not included in the `iteration-2-demo` snapshot at `f1cc42e`. The Iteration 2 CI results in [Testing Documentation](Testing-Documentation) are for that demo snapshot; no test result for the follow-up branch is claimed here.
 
 ## 9. Out of Scope / Open Decisions
 

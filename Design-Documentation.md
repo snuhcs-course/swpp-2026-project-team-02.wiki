@@ -86,7 +86,7 @@ The MVP implements part B and a first slice of part C.
 | B-05 Diagnostic | One question per screen, progress, "아직 모르겠어요" | `level`, `questions` | Done |
 | B-06 Results | Topic scores and AI estimate of preparation hours | `results` (topic scores) | Partly done (no AI hour estimate) |
 | B-07 Study time | Hours per weekday, spare day, feasibility summary | `availability` | Done (time windows per weekday) |
-| B-07a Not enough time | Shortfall warning with "change exam date" / "add study time" | `shortfall` | Done (demo flavor); backend check in progress (P0) |
+| B-07a Not enough time | Shortfall warning with "change exam date" / "add study time" | `shortfall` | Demo flavor done; backend capacity pre-check implemented on `feat/iteration2-plan-adjustment` (P0) |
 | B-08 Plan | Milestone timeline, this week's sessions with AI tips, calendar export | `plan` (by week and day) | Partly done (no AI tips or calendar export) |
 | B-08a Plan no longer fits | Recovery choices when missed work exceeds remaining time | none | Planned |
 | C-09 Today | Today's session; done / partly done / missed | `plan_list` → `adjust` (select a missed session) | Simplified (Iteration 2) |
@@ -143,7 +143,7 @@ The API base URL defaults to `http://10.0.2.2:8000/api/v1` (the host machine as 
 3. The loop ends when the model returns a final answer or the step limit is reached. The adjuster limit is `AGENT_MAX_STEPS = 5`, with a 45-second Gemini timeout.
 4. The tool trace is returned in `tool_calls` for debugging.
 
-**Iteration 2 change (P0, in progress in Task 1; not yet merged as of `f1cc42e`):**
+**Iteration 2 follow-up (implemented on `feat/iteration2-plan-adjustment`; absent from the `iteration-2-demo` snapshot at `f1cc42e`):**
 - **Capacity pre-check:** the planner checks available capacity against the required topics *before* calling Gemini, and returns an explanatory input error.
 - **Early stop:** the agent stops right after `build_study_schedule` succeeds. Previously this path could repeat calls until it hit the step limit and then failed.
 
@@ -223,7 +223,7 @@ If `schedule_csv_file` is omitted, the legacy non-persistent mode is used: nothi
 
 | Status / code | Meaning | App behavior |
 | --- | --- | --- |
-| 422 `INVALID_INPUT` | Invalid fields, duplicate IDs, missing target, or unusable availability (and, once the P0 fix is merged, insufficient capacity before generation) | Show the reason and keep the inputs |
+| 422 `INVALID_INPUT` | Invalid fields, duplicate IDs, missing target, unusable availability, or insufficient capacity before generation (P0 implementation is on `feat/iteration2-plan-adjustment`) | Show the reason and keep the inputs |
 | 404 `PLAN_NOT_FOUND` | Plan file missing or pruned | Refresh the list |
 | 409 `PLAN_CONFLICT` | Stale snapshot or competing update | Reload the plan; never overwrite |
 | 500 `STORAGE_ERROR` | Unreadable or malformed plan file | Show a storage error |
@@ -243,4 +243,4 @@ The full contract is in [`backend/FRONTEND_INTEGRATION_GUIDE.md`](https://github
 | D6 | **(Iter 2)** After a timeout, reload before retrying; no automatic resend | Automatic retry; idempotency keys | The first request may already be saved. Reloading avoids moving the session twice without adding server state. |
 | D7 | **(Iter 2)** Explicit `--demo` server mode and an `integration` flavor; no automatic fallback | Mock the backend in the app; fall back to demo on errors | Graders can run the real HTTP and file flow without a Gemini key. The banner makes clear the output is not AI, and live errors are never hidden. |
 | D8 | **(Iter 2)** File-based storage (CSV and JSON) instead of a database | SQLite or a hosted database | Single-user MVP; files are easy to inspect and reuse with the CLI tools. To be revisited with user accounts and deployment. |
-| D9 | **(Iter 2, P0, in progress)** Check capacity before calling the model and stop the agent after a successful schedule build | Rely on the model to detect infeasible input | The performance test showed tiny-capacity inputs ended in HTTP 502 after repeated calls. A pre-check is cheaper and gives the user a clear fix. |
+| D9 | **(Iter 2, P0; implemented on `feat/iteration2-plan-adjustment`)** Check capacity before calling the model and stop the agent after a successful schedule build | Rely on the model to detect infeasible input | The performance test showed tiny-capacity inputs ended in HTTP 502 after repeated calls. A pre-check is cheaper and gives the user a clear fix. The follow-up implementation is not part of the `iteration-2-demo` snapshot at `f1cc42e`. |
