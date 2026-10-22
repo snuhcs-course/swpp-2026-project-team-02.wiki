@@ -7,6 +7,7 @@
 > | Iteration 1 | 2026-10-09 | Initial MVP: certification selection, diagnostic assessment, weekly availability, AI study-plan generation |
 > | Iteration 2 | 2026-10-19 | Added plan list, missed-session selection, plan adjustment and saving, conflict/timeout handling, and the deterministic integration demo. Recorded the plan-generation performance results and P0 improvements. |
 > | Iteration 2 follow-up | 2026-10-22 | Updated P0 plan-generation improvement status from Git history: implemented on `feat/iteration2-plan-adjustment`; the `iteration-2-demo` snapshot remains at `f1cc42e`. |
+> | 2.2 | 2026-10-22 | Added full Connextra-form user stories and Given-When-Then acceptance criteria. Existing requirements and implementation details are retained. |
 
 ## 1. Project Abstract
 
@@ -55,6 +56,8 @@ Stories are grouped by the three parts of the wireframes:
 
 "Status" shows what the Android app implements now.
 
+The summary table below is retained. Full Connextra-form stories and Given-When-Then acceptance criteria have been added in Section 4.1.
+
 | ID | Part | As a… | I want to… | So that… | Status |
 | --- | --- | --- | --- | --- | --- |
 | US-A1 | A | job seeker | paste a job posting and optionally my resume | the app can find the skills the posting asks for | Planned (wireframe 01–02) |
@@ -75,6 +78,118 @@ Stories are grouped by the three parts of the wireframes:
 | US-C6 | C | learner | mark today's session as done, partly done or missed, and record how long I studied | the plan reflects what I actually did | Planned (wireframe 09, 09b) |
 | US-C7 | C | learner | be offered choices when missed work no longer fits before the exam (use a spare day, add time, or postpone the exam) | I decide how to recover | Planned (wireframe 08a, 10a) |
 | US-C8 | C | learner | add my plan to my calendar | I get reminders where I already look | Planned (wireframe 08) |
+
+### 4.1 Connextra User Stories and Acceptance Criteria
+
+The stories below expand the summary in Section 4 without replacing it. Each story follows the Connextra format and has at least one scenario-based acceptance criterion in Given-When-Then form. Status is as of 2026-10-22.
+
+#### US-A1 — Extract skills from a job posting
+
+**Story:** As a job seeker, I want to provide a job posting and optionally my resume, so that the app can identify the skills required for the role.
+
+**Acceptance criteria:** Given I have entered a job posting, when I request an analysis, then the app shows the skills it identified and indicates when the text could not be analyzed.
+
+#### US-A2 — Find feasible certifications
+
+**Story:** As a job seeker, I want to see certifications that fit my career goal and deadline, so that I can choose a realistic certification to pursue.
+
+**Acceptance criteria:** Given the app has a career goal, deadline, and supported certification information, when I request recommendations, then it shows relevant options with available exam information and preparation estimates and identifies information that is unavailable or unverified.
+
+#### US-A3 — Understand the certification path
+
+**Story:** As a learner, I want to see the stages of a certification, so that I understand which exam I am preparing for.
+
+**Acceptance criteria:** Given I select a supported certification, when I open its overview, then the app shows its written and practical exam stages and distinguishes supported planning from stages not yet supported by the app.
+
+#### US-B1 — Select a certification
+
+**Story:** As a learner, I want to select the certification I am preparing for, so that my assessment and study plan use the correct exam topics.
+
+**Acceptance criteria:** Given Computer Specialist Level 2 is available, when I start creating a plan, then I can select it and continue to its assessment flow.
+
+#### US-B2 — Set the preparation period
+
+**Story:** As a learner, I want to enter my preparation start date and target exam date, so that my plan fits the time I have before the exam.
+
+**Acceptance criteria:** Given I am entering a preparation period, when I provide a start date before the target exam date, then the app accepts the dates; when the dates are missing or invalid, then it explains what I need to correct before generating a plan.
+
+#### US-B3 — Complete a diagnostic assessment
+
+**Story:** As a learner, I want to describe my experience and answer diagnostic questions, including choosing “I don't know yet,” so that the plan can focus on topics I need to study.
+
+**Acceptance criteria:** Given I have started the assessment, when I submit my answers, then the app shows results based on those answers and treats “I don't know yet” as a valid response.
+
+#### US-B4 — Review topic results and preparation estimate
+
+**Story:** As a learner, I want to see my results by topic and an estimate of preparation time, so that I understand where I stand before planning.
+
+**Acceptance criteria:** Given I have completed the assessment, when I open the results, then the app shows my topic-level results and, when the estimate feature is available, labels preparation hours as an estimate rather than a guarantee.
+
+#### US-B5 — Set weekly study availability
+
+**Story:** As a learner, I want to enter the times I am available to study each week, so that the proposed sessions fit my schedule.
+
+**Acceptance criteria:** Given I am setting weekly availability, when I enter at least one valid study time window, then the app accepts it; when I enter overlapping or invalid times, then it explains the problem and asks me to correct them.
+
+#### US-B6 — Generate and review a study plan
+
+**Story:** As a learner, I want to generate and browse a study plan by week and day, so that I know what to study and when.
+
+**Acceptance criteria:** Given I have selected the certification, completed the assessment, and entered a valid preparation period and availability, when I request a plan, then the app displays study sessions within the preparation period and my available study times, or explains why a plan cannot be produced.
+
+#### US-B7 — Resolve insufficient preparation time
+
+**Story:** As a learner, I want to know when my available time is insufficient and how I can adjust my plan, so that I can revise my exam date or study availability instead of receiving an unexplained failure.
+
+**Acceptance criteria:** Given the requested plan cannot fit the required study topics into the time available, when I request plan generation, then the app explains the shortfall and lets me revise the exam date or available study time before trying again.
+
+#### US-C1 — Choose a plan action
+
+**Story:** As a learner, I want to choose between creating a new plan and adjusting an existing plan, so that I can go directly to the task I need.
+
+**Acceptance criteria:** Given I am on the home screen, when I choose “Create a plan” or “Adjust a plan,” then the app opens the corresponding flow.
+
+#### US-C2 — View generated plans
+
+**Story:** As a learner, I want to see the plans I have generated, so that I can choose which plan to review or adjust.
+
+**Acceptance criteria:** Given I have generated one or more plans during the current app process, when I open the plan list, then the app shows those plans and lets me select one; when no plans are available, then it shows an empty-state message.
+
+#### US-C3 — Select a missed session for adjustment
+
+**Story:** As a learner, I want to select a study session I missed, so that the app can find another valid time for it.
+
+**Acceptance criteria:** Given I have opened a saved plan, when I select a missed study session and request an adjustment, then the app submits that session for rescheduling and shows progress or a clear error state.
+
+#### US-C4 — Review a saved plan adjustment
+
+**Story:** As a learner, I want to see the adjusted session saved in the same plan, so that I can continue using one up-to-date schedule.
+
+**Acceptance criteria:** Given an adjustment succeeds, when the app refreshes the selected plan, then it shows the moved session in that plan and leaves other plans unchanged.
+
+#### US-C5 — Understand plan and adjustment states
+
+**Story:** As a learner, I want clear messages when there are no plans, an adjustment is in progress, or an error occurs, so that I know what is happening and what to do next.
+
+**Acceptance criteria:** Given the plan list or an adjustment is loading, empty, successful, or has failed, when the app displays its current state, then it identifies the state and provides an appropriate next action, such as retrying or reloading after a conflict.
+
+#### US-C6 — Record daily study progress
+
+**Story:** As a learner, I want to mark a session done, partly done, or missed and record my actual study time, so that my plan can reflect what I completed.
+
+**Acceptance criteria:** Given a study session is scheduled for today, when I record its completion status and actual study time, then the app saves that progress with the session for use in future plan reviews.
+
+#### US-C7 — Choose how to recover when work no longer fits
+
+**Story:** As a learner, I want to choose how to recover when missed work no longer fits before the exam, so that I can decide whether to use a spare day, add study time, or postpone the exam.
+
+**Acceptance criteria:** Given the remaining work cannot fit in my current availability before the exam, when I request recovery options, then the app explains the shortfall and offers the supported choices before changing the plan.
+
+#### US-C8 — Add sessions to a calendar
+
+**Story:** As a learner, I want to add my study sessions to my calendar, so that I can see them alongside my other commitments.
+
+**Acceptance criteria:** Given I am viewing a study plan, when I choose to add sessions to my calendar and approve the requested access, then the app adds the selected sessions or explains why it could not do so.
 
 ## 5. User Interface Requirements
 
