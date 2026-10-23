@@ -9,7 +9,7 @@ Codex supported requirements/OpenSpec review, persistent backend storage and sch
 
 ## 2. Prompt History
 
-Verbatim prompts remain in the [original prompt log](AI-Collaboration-Prompt-Log-Iteration-2.md) and the [exported-session prompt log](AI-Collaboration-Prompt-Log-Exported-Sessions-Iteration-2.md). Prompts are kept in the language sent, without translations. The exported-session page contains project-related prompts through October 22; private paths, a spreadsheet link, and a Git identity value are redacted, and routine confirmations and unrelated sessions are omitted.
+Verbatim prompts remain in the [Iteration 2 prompt log](AI-Collaboration-Prompt-Log-Iteration-2.md). Prompts are kept in the language sent, without translations. It includes reviewed project-related prompts through October 22; private paths, a spreadsheet link, and a Git identity value are redacted, and routine confirmations and unrelated sessions are omitted.
 
 ## 3. What AI Did Well
 

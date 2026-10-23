@@ -1,3 +1,2 @@
 - [AI Collaboration Report - Iteration 2](AI-Collaboration-Report-Iteration-2)
 - [AI Collaboration Prompt Log - Iteration 2](AI-Collaboration-Prompt-Log-Iteration-2)
-- [AI Collaboration Prompt Log - Exported Sessions](AI-Collaboration-Prompt-Log-Exported-Sessions-Iteration-2)
