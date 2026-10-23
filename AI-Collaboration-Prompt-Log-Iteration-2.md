@@ -1,6 +1,6 @@
 # Iteration 2 AI Collaboration Prompt Log
 
-This page preserves the available input prompts in their original wording. Report-generation prompts are excluded. The supplied Android development report summarizes prompt-writing practices but does not include those prompt originals.
+This page preserves the available input prompts in their original wording. Report-generation prompts are excluded. Additional project-session prompts are in [Iteration 2 AI Collaboration Prompt Log – Exported Sessions](AI-Collaboration-Prompt-Log-Exported-Sessions-Iteration-2). The supplied Android development report summarizes prompt-writing practices but does not include those prompt originals.
 
 ## Backend Design and Implementation
 
