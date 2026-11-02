@@ -1,4 +1,19 @@
-# Testing Documentation
+<html><head></head><body><h1>Testing Documentation</h1>
+<p>This page describes how the License Planner app (Android frontend and Python backend) is tested.
+Each section has a <strong>Plan</strong> (what we commit to) and <strong>Results</strong> (what we actually measured).
+Plans are not rewritten silently. If a goal changes, the original stays, the revised goal is added next to it, and the reason is given in Results.</p>
+
+Section | First required | Status
+-- | -- | --
+1. Test Responsibility & Schedule | Iteration 2 | Done
+2. Unit & Integration Testing | Iteration 2 | Plan and first results
+3. AI Module Testing | Iteration 3 | Iteration 2 performance test linked; frozen evaluation set in Iteration 3
+4. Acceptance Testing | Iteration 3 / 4 | Plan done (Iteration 3); results in Iteration 4
+5. Alpha & Beta Testing | Iteration 5 | To be completed in Iteration 5
+
+
+<h2>5. Alpha &amp; Beta Testing</h2>
+<p><em>To be completed in Iteration 5.</em></p></body></html># Testing Documentation
 
 This page describes how the License Planner app (Android frontend and Python backend) is tested.
 Each section has a **Plan** (what we commit to) and **Results** (what we actually measured).
@@ -6,11 +21,11 @@ Plans are not rewritten silently. If a goal changes, the original stays, the rev
 
 | Section | First required | Status |
 | --- | --- | --- |
-| [1. Test Responsibility & Schedule](#1-test-responsibility--schedule) | Iteration 2 | Done |
-| [2. Unit & Integration Testing](#2-unit--integration-testing) | Iteration 2 | Plan and first results |
-| [3. AI Module Testing](#3-ai-module-testing) | Iteration 3 | Iteration 2 performance test linked; frozen evaluation set in Iteration 3 |
-| [4. Acceptance Testing](#4-acceptance-testing) | Iteration 3 / 4 | To be completed in Iteration 3 |
-| [5. Alpha & Beta Testing](#5-alpha--beta-testing) | Iteration 5 | To be completed in Iteration 5 |
+| [[1. Test Responsibility & Schedule](https://github.com/snuhcs-course/swpp-2026-project-team-02/wiki/Testing-Documentation/_edit#1-test-responsibility--schedule)](#1-test-responsibility--schedule) | Iteration 2 | Done |
+| [[2. Unit & Integration Testing](https://github.com/snuhcs-course/swpp-2026-project-team-02/wiki/Testing-Documentation/_edit#2-unit--integration-testing)](#2-unit--integration-testing) | Iteration 2 | Plan and first results |
+| [[3. AI Module Testing](https://github.com/snuhcs-course/swpp-2026-project-team-02/wiki/Testing-Documentation/_edit#3-ai-module-testing)](#3-ai-module-testing) | Iteration 3 | Iteration 2 performance test linked; frozen evaluation set in Iteration 3 |
+| [[4. Acceptance Testing](https://github.com/snuhcs-course/swpp-2026-project-team-02/wiki/Testing-Documentation/_edit#4-acceptance-testing)](#4-acceptance-testing) | Iteration 3 / 4 | Plan done (Iteration 3); results in Iteration 4 |
+| [[5. Alpha & Beta Testing](https://github.com/snuhcs-course/swpp-2026-project-team-02/wiki/Testing-Documentation/_edit#5-alpha--beta-testing)](#5-alpha--beta-testing) | Iteration 5 | To be completed in Iteration 5 |
 
 ---
 
@@ -165,7 +180,7 @@ python run_license_planner_test_cases.py          # plan generation scenarios
 python run_schedule_adjuster_test_cases.py        # schedule adjustment scenarios
 ```
 
-**Manual end-to-end walkthrough** (before each deadline). Follow [`README.md`](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iteration-2-demo/README.md) and [`INTEGRATION_DEMO.md`](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iteration-2-demo/INTEGRATION_DEMO.md) on the `iteration-2-demo` branch:
+**Manual end-to-end walkthrough** (before each deadline). Follow [`[README.md](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iteration-2-demo/README.md)`](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iteration-2-demo/README.md) and [`[INTEGRATION_DEMO.md](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iteration-2-demo/INTEGRATION_DEMO.md)`](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iteration-2-demo/INTEGRATION_DEMO.md) on the `iteration-2-demo` branch:
 
 1. Generate a plan.
 2. Open the plan list and select the plan.
@@ -231,17 +246,17 @@ Android values are combined line and branch coverage, (covered lines + covered b
 - ViewModel (`PlanFormViewModel` and its inner classes; plan adjustment is also handled there): 128/137 lines, 82/94 branches.
 - View (`ui.screens`): 0/577 lines, 0/282 branches.
 
-![Backend coverage report](https://raw.githubusercontent.com/snuhcs-course/swpp-2026-project-team-02/main/docs/images/iter2-backend-coverage.png)
+![[Backend coverage report](https://raw.githubusercontent.com/snuhcs-course/swpp-2026-project-team-02/main/docs/images/iter2-backend-coverage.png)](https://raw.githubusercontent.com/snuhcs-course/swpp-2026-project-team-02/main/docs/images/iter2-backend-coverage.png)
 
-![Android coverage report](https://raw.githubusercontent.com/snuhcs-course/swpp-2026-project-team-02/main/docs/images/iter2-android-coverage.png)
+![[Android coverage report](https://raw.githubusercontent.com/snuhcs-course/swpp-2026-project-team-02/main/docs/images/iter2-android-coverage.png)](https://raw.githubusercontent.com/snuhcs-course/swpp-2026-project-team-02/main/docs/images/iter2-android-coverage.png)
 
 #### CI results
 
 | Run | Branch / commit | Date | Backend job | Android job | Link |
 | --- | --- | --- | --- | --- | --- |
-| CI #6 | `iteration-2-demo` / `f1cc42e` | 2026-10-19 00:41 KST | Success | Success | [Run 39141618043](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/39141618043) |
+| CI #6 | `iteration-2-demo` / `f1cc42e` | 2026-10-19 00:41 KST | Success | Success | [[Run 39141618043](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/39141618043)](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/39141618043) |
 
-![CI run](https://raw.githubusercontent.com/snuhcs-course/swpp-2026-project-team-02/main/docs/images/iter2-ci.png)
+![[CI run](https://raw.githubusercontent.com/snuhcs-course/swpp-2026-project-team-02/main/docs/images/iter2-ci.png)](https://raw.githubusercontent.com/snuhcs-course/swpp-2026-project-team-02/main/docs/images/iter2-ci.png)
 
 #### Iteration 1 results (reference only): Gemini scenario runs
 
@@ -274,7 +289,7 @@ These runners and their committed results were written in Iteration 1 (2026-10-0
 
 ### Iteration 2: plan generation performance test (already done)
 
-**Full report (Korean):** [License Planner Task 3 performance report](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/main/docs/performance/License_Planner_Task3_Report_KO.pdf). The reproduction package (inputs, measurement scripts, raw logs and re-aggregation tool) is in [`docs/performance/`](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/main/docs/performance).
+**Full report (Korean):** [[License Planner Task 3 performance report](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/main/docs/performance/License_Planner_Task3_Report_KO.pdf)](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/main/docs/performance/License_Planner_Task3_Report_KO.pdf). The reproduction package (inputs, measurement scripts, raw logs and re-aggregation tool) is in [`[docs/performance/](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/main/docs/performance)`](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/main/docs/performance).
 
 **One-line summary:** 77/85 live runs succeeded (90.6%), and all 77 successful plans passed the constraint check. Topic allocation was strongly negatively correlated with topic scores (r ≈ −0.82 to −1.00), meaning weak topics received more time as intended. All 8 failures were HTTP 502 caused by the agent exceeding `max_steps=6`; 5 of them were the tiny-capacity input.
 
@@ -334,7 +349,143 @@ These runners and their committed results were written in Iteration 1 (2026-10-0
 
 ## 4. Acceptance Testing
 
-*Plan (at least 5 user stories with acceptance criteria) to be completed in Iteration 3. Results in Iteration 4.*
+### Plan (Iteration 3)
+
+Seven user stories from [Requirements → User Stories](Requirements-and-Specifications#4-user-stories) are used for the UAT. They are frozen from Iteration 3. The other user stories are not part of the UAT.
+
+| ID | Story (short) | Why it is in the UAT |
+| --- | --- | --- |
+| US-B3 | Answer diagnostic questions, including "I don't know yet" | Input for personalization |
+| US-B5 | Enter weekly study times | Defines when sessions may be placed |
+| US-B6 | Generate a plan and browse it by week and day | Core AI output |
+| US-C3 | Move a missed session to another valid time | Plan stays usable after missed work |
+| US-C4 | See the adjustment saved in the same plan | The user keeps one up-to-date plan |
+| US-C8 | Add study sessions to the phone calendar | Sessions appear where the user already looks |
+| US-C9 | Plan around existing phone calendar events | Main difference from generic study planners |
+
+**Common setup**
+
+| Item | Value |
+| --- | --- |
+| Build | Release APK. The exact branch, commit and build run are recorded with the results. |
+| Backend | Deployed server, `http://swpp26t02.147-46-242-174.sslip.io/api/v1` |
+| Device and network | Android phone on mobile data (Wi-Fi off) |
+| Tester | A team member who did not implement the story under test |
+| Certification and dates | 컴퓨터활용능력 2급 필기; preparation start 11/4, exam 11/25 (if these dates are in the past on the test day, shift both by the same number of weeks) |
+| Experience level | "기본 기능은 알아요" |
+| Diagnostic answers | Q1 B, Q2 B, Q3 "I don't know yet", Q4 B, Q5 C |
+| Study times | Mon, Wed, Fri 19:00 for 1 h 30 min; Sat 10:00 for 2 h; other days 0 h |
+| Order | US-B3 → US-B5 → US-B6 → US-C9 → US-C3 → US-C4 → US-C8. US-B3 to US-B6 create Plan 1. US-C9 creates Plans 2 and 3. US-C3, US-C4 and US-C8 use Plan 1. US-C8 runs last because sessions it adds to the calendar would be read as existing events by US-C9. |
+| Clean-up | After the run, delete the two US-C9 test events and the sessions added by US-C8 from the phone calendar. |
+
+A story passes only if every criterion listed for it is met in one run. The tester records the time, screenshots of each checked screen and any deviation.
+
+#### US-B3 — Answer diagnostic questions
+
+**Criteria**
+1. Questions are shown one at a time with a progress indicator and an "I don't know yet" option.
+2. Choosing "I don't know yet" is accepted as an answer and does not block submission.
+3. With the fixed answers, the results show 3 of 5 correct, and topic scores of 스프레드시트 기본 2/2, 함수와 데이터 관리 1/2, 차트와 분석 0/1.
+
+**Procedure**
+1. Install and open the app, choose to create a plan and select 컴퓨터활용능력 2급 필기.
+2. Enter the fixed dates and experience level.
+3. Answer the five questions with the fixed answers and submit.
+4. Check criteria 1–3 and take a screenshot of the results screen.
+
+#### US-B5 — Enter weekly study times
+
+**Criteria**
+1. The fixed study times are accepted and the app moves to the next step.
+2. With every day set to 0 h, the app shows "공부할 요일을 하나 이상 선택해 주세요." and does not continue.
+3. With a Friday window starting at 23:00 for 2 h, the app explains that the end time passes midnight and does not continue.
+
+**Procedure**
+1. Continue from US-B3 to the study-time screen.
+2. Set every day to 0 h and try to continue. Check criterion 2.
+3. Set Friday to 23:00 for 2 h and try to continue. Check criterion 3.
+4. Enter the fixed study times and continue. Check criterion 1.
+
+#### US-B6 — Generate and browse a plan
+
+**Criteria**
+1. While the plan is being generated, the app shows a progress message and does not close.
+2. The plan appears within 120 seconds. The time is recorded.
+3. Every session is between 11/4 and 11/24, on Mon, Wed, Fri or Sat, inside the entered study times, and no two sessions overlap.
+4. The user can move between weeks and see the sessions for each day.
+5. 함수와 데이터 관리 and 차트와 분석 each receive more total study time than 스프레드시트 기본.
+
+**Procedure**
+1. Continue from US-B5 and request the plan. Start a timer.
+2. Stop the timer when the plan appears. Check criteria 1–2.
+3. Go through every week and day of the plan and check criteria 3–5. Sum the time per topic for criterion 5.
+
+#### US-C9 — Plan around existing calendar events
+
+**Criteria**
+1. Before reading the calendar, the app asks for calendar permission.
+2. With permission granted, no session overlaps the two test events, and other study days still have sessions.
+3. With permission denied, the app says that the calendar was not checked and still generates a plan from the entered study times.
+
+**Procedure**
+1. In the phone's calendar app, add two events inside the preparation period that overlap the study times: Wednesday 11/11 19:00–20:30 and Saturday 11/14 10:00–12:00 (shift the dates with the plan dates if needed).
+2. Create a new plan (Plan 2) with the common setup inputs. When asked, allow calendar access. Check criteria 1–2.
+3. Revoke the app's calendar permission in Android settings, create another plan (Plan 3) with the same inputs and deny access when asked. Check criterion 3.
+4. Take screenshots of every week of Plan 2 for the comparison in US-C4.
+
+#### US-C3 — Move a missed session
+
+**Criteria**
+1. After selecting the plan's first session as missed and requesting an adjustment, the app shows "계획이 조정됐어요" and the week that contains the moved session.
+2. The moved session is on a study day, inside the entered study times, and does not overlap another session.
+3. The adjustment succeeds without the tester having to retry.
+
+**Procedure**
+1. Open Plan 1 (from US-B6) in the plan-adjustment flow.
+2. Select the first session as missed and request an adjustment.
+3. Check criteria 1–3.
+
+#### US-C4 — See the adjustment saved in the same plan
+
+**Criteria**
+1. After the adjustment in US-C3, the plan list has the same number of plans as before; no new plan is created.
+2. Plan 1 shows the moved session at its new time, and the session no longer appears at its original time.
+3. Plan 2 is unchanged: every week matches the screenshots taken in US-C9.
+4. After the app is fully closed and reopened, Plan 1 still shows the moved session at its new time.
+
+**Procedure**
+1. Before US-C3, note the number of plans in the plan list.
+2. After US-C3 succeeds, return to the plan list and check criterion 1.
+3. Open Plan 1 and check criterion 2.
+4. Open Plan 2 and compare every week with the US-C9 screenshots. Check criterion 3.
+5. Close the app from the recent-apps screen, reopen it, open Plan 1 and check criterion 4.
+
+#### US-C8 — Add study sessions to the phone calendar
+
+**Criteria**
+1. If the app needs calendar access to add sessions, it asks before adding anything.
+2. After the user confirms, every session in Plan 1 appears in the phone calendar on the same date, at the same start and end time, with its topic name.
+3. When calendar access is denied, the app says that the sessions were not added, and Plan 1 is still shown unchanged.
+
+**Procedure**
+1. Revoke the app's calendar permission in Android settings.
+2. Open Plan 1 and choose to add its sessions to the calendar. Deny access when asked. Check criterion 3.
+3. Choose to add the sessions again and allow access. Check criterion 1.
+4. Open the phone's calendar app and compare every week of Plan 1 with the calendar entries. Check criterion 2.
+
+### Results (Iteration 4)
+
+*To be completed in Iteration 4.*
+
+| Story | Pass / Fail | Test date | Tester | Build (commit) | Notes |
+| --- | --- | --- | --- | --- | --- |
+| US-B3 | | | | | |
+| US-B5 | | | | | |
+| US-B6 | | | | | |
+| US-C9 | | | | | |
+| US-C3 | | | | | |
+| US-C4 | | | | | |
+| US-C8 | | | | | |
 
 ## 5. Alpha & Beta Testing
 
