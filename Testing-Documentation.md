@@ -1,5 +1,5 @@
 <html><head></head><body><h1>Testing Documentation</h1>
-<p>This page describes how the License Planner app (Android frontend and Python backend) is tested.
+<p>This page describes how the License Planner app (Android frontend and Python backend) is tested. Plans and commands describe <code>iteration-3-pr4-base</code> (updated 2026-11-02); results keep the branch and commit they were measured on.
 Each section has a <strong>Plan</strong> (what we commit to) and <strong>Results</strong> (what we actually measured).
 Plans are not rewritten silently. If a goal changes, the original stays, the revised goal is added next to it, and the reason is given in Results.</p>
 
@@ -15,7 +15,7 @@ Section | First required | Status
 <h2>5. Alpha &amp; Beta Testing</h2>
 <p><em>To be completed in Iteration 5.</em></p></body></html># Testing Documentation
 
-This page describes how the License Planner app (Android frontend and Python backend) is tested.
+This page describes how the License Planner app (Android frontend and Python backend) is tested. Plans and commands describe `iteration-3-pr4-base` (updated 2026-11-02); results keep the branch and commit they were measured on.
 Each section has a **Plan** (what we commit to) and **Results** (what we actually measured).
 Plans are not rewritten silently. If a goal changes, the original stays, the revised goal is added next to it, and the reason is given in Results.
 
@@ -38,19 +38,18 @@ Plans are not rewritten silently. If a goal changes, the original stays, the rev
 | Android: domain (scoring, validation, plan grouping, demo adjuster) | `frontend/app/src/main/.../domain/` | `frontend/app/src/test/.../domain/` | JinHyeok Yang |
 | Android: data (repositories, HTTP, request mapping) | `frontend/app/src/main/.../data/` | `frontend/app/src/test/.../data/`, `src/testDemo/` | JinHyeok Yang |
 | Android: ViewModels (plan form, plan adjustment) | `frontend/app/src/main/.../ui/*ViewModel.kt` | `frontend/app/src/test/.../ui/` | JinHyeok Yang |
-| Android: UI (Compose screens) | `frontend/app/src/main/.../ui/screens/` | Manual emulator walkthrough | JinHyeok Yang |
+| Android: UI (Compose screens) | `frontend/app/src/main/.../ui/screens/` | Screen-logic tests in `frontend/app/src/test/.../ui/screens/`; manual device walkthrough | JinHyeok Yang |
 | FE ↔ BE request contract check | `frontend/contract_checks/verify_request.py` | Run in CI | JinHyeok Yang |
 | CI workflow | `.github/workflows/ci.yml` | n/a | JinHyeok Yang |
-| Backend: License Planner (plan generation) | `backend/license_planner/` | `backend/license_planner_tests/` | JinHyeok Yang (P0 planner fixes in Iteration 2) |
-| Backend: Schedule Adjuster | `backend/schedule_adjuster/` | `backend/schedule_adjuster_tests/` | Hunil Son |
-| Backend: HTTP API, plan store, demo agents | `backend/api_server.py`, `api_service.py`, `study_plan_store.py`, `demo_agents.py` | `backend/api_tests/` | Hunil Son |
-| End-to-end HTTP integration (Kotlin client → Python server) | `integration` flavor | `frontend/.../data/HttpBackendIntegrationTest.kt` | Hunil Son |
-| Plan generation performance / AI module evaluation | `backend/license_planner/agent.py`, `backend/run_*_test_cases.py` | Performance report (Section 3), `backend/*_test_results/` | Kyungmin Nam |
+| Backend: License Planner (plan generation) | `backend/license_planner/` | `backend/tests/license_planner_tests/` | JinHyeok Yang (P0 planner fixes in Iteration 2) |
+| Backend: Schedule Adjuster | `backend/schedule_adjuster/` | `backend/tests/schedule_adjuster_tests/` | Hunil Son |
+| Backend: HTTP API, plan store, model client | `backend/api_server.py`, `api_service.py`, `study_plan_store.py`, `openrouter_client.py` | `backend/tests/api_tests/` | Hunil Son |
+| Plan generation performance / AI module evaluation | `backend/license_planner/agent.py`, `backend/scenarios/` | Section 3; scenario results in `backend/scenarios/results/` (Git-ignored) | Kyungmin Nam |
 | This document | Wiki | n/a | Kyungmin Nam |
 
 **Policy for new code:**
 - The author of a feature writes its unit tests and submits them in the same pull request.
-- A PR that adds an API route or changes the FE ↔ BE request/response format must also update `backend/api_tests/` or `HttpBackendIntegrationTest`, and keep the contract check passing.
+- A PR that adds an API route or changes the FE ↔ BE request/response format must also update `backend/tests/api_tests/` and the Android repository tests, and keep the contract check passing.
 - The reviewer approves only after the CI run on the PR is green.
 
 ### When
@@ -58,22 +57,24 @@ Plans are not rewritten silently. If a goal changes, the original stays, the rev
 | Trigger | What runs | Defined in |
 | --- | --- | --- |
 | Every pull request to `main` | Full CI (backend and Android jobs) | `.github/workflows/ci.yml` |
-| Every push to `main` or `iteration-2-demo` | Full CI | same |
+| Every push to `main` | Full CI | same |
 | Daily at 00:00 UTC (09:00 KST) | Full CI on the default branch, to catch toolchain drift | same |
 | Manual (`workflow_dispatch`) | Full CI | same |
-| Before each iteration deadline | Gemini scenario runs and manual emulator walkthrough (these need an API key or an emulator, so they are not in CI) | Section 2.1 commands |
+| Push to `main`, `iteration-3*` or a `v*` tag; manual | Signed `liveRelease` APK build | `.github/workflows/prod-apk.yml` |
+| Before each iteration deadline | Model scenario runs and a manual walkthrough on a physical device against the deployed server (these need an API key or a device, so they are not in CI) | Section 2.1 commands; [`[docs/iter3-HE/](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/iteration-3-pr4-base/docs/iter3-HE)`](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/iteration-3-pr4-base/docs/iter3-HE) |
+
+CI runs only for `main`. Work on `iteration-3*` branches is checked by running the commands in Section 2.1 locally before merging.
 
 **Required before merge:** both CI jobs must pass.
 
-- **Backend job:** unit tests in `license_planner_tests` and `schedule_adjuster_tests`, API persistence and integration tests in `api_tests`, then coverage report generation and validation.
+- **Backend job:** unit tests in `tests/license_planner_tests` and `tests/schedule_adjuster_tests`, HTTP and persistence tests in `tests/api_tests`, then coverage report generation and validation.
 - **Android job:**
-  - Starts the backend with `api_server.py --demo`.
-  - Runs unit tests for the `demo`, `live` and `integration` flavors. This includes the real Kotlin → Python HTTP integration test.
+  - Runs unit tests for the `demo` and `live` flavors.
   - Runs the FE ↔ BE request contract check.
   - Generates JaCoCo coverage reports.
-  - Builds the three debug APKs and runs lint.
+  - Builds the two debug APKs and runs lint.
 
-CI uses no Gemini key and no emulator. Passing CI does **not** verify live Gemini planning or the Android UI.
+CI uses no model key, no running backend and no emulator. Passing CI does **not** verify live model planning, the deployed server or the Android UI.
 
 ---
 
@@ -86,13 +87,12 @@ CI uses no Gemini key and no emulator. Passing CI does **not** verify live Gemin
 | Component | Test framework | Mocking / isolation | Coverage tool |
 | --- | --- | --- | --- |
 | Android app (Kotlin, Jetpack Compose, MVVM) | JUnit (JVM unit tests) | OkHttp MockWebServer for HTTP; fixtures in `TestFixtures.kt` | JaCoCo via AGP (`create*DebugUnitTestCoverageReport`) |
-| Kotlin → Python HTTP integration | JUnit (`HttpBackendIntegrationTest`) | Real backend started with `--demo` (deterministic agents, no Gemini) | n/a |
 | FE ↔ BE contract | `contract_checks/verify_request.py` (Python) | Reads the backend source at a git ref; no server needed | n/a |
-| Backend (Python, standard library only) | `unittest` | `unittest.mock.patch`; temporary directories; a test agent that calls the real domain tools instead of Gemini | coverage.py 7.16.2 (statement + branch) |
+| Backend (Python, standard library only) | `unittest` | `unittest.mock.patch`; temporary directories; the HTTP handler served on temporary loopback ports with scripted OpenRouter replies | coverage.py 7.16.2 (statement + branch) |
 
 #### Coverage goals by architectural layer
 
-Targets are combined statement and branch coverage. For Android, JaCoCo counts lines instead of statements, so Android coverage is combined line and branch coverage. Targets are based on the baseline measured on 2026-10-19 (Section 2.2). Targets are higher where logic is deterministic and lower where code is UI, I/O glue or a Gemini call.
+Targets are combined statement and branch coverage. For Android, JaCoCo counts lines instead of statements, so Android coverage is combined line and branch coverage. Targets are based on the baseline measured on 2026-10-19 (Section 2.2). Targets are higher where logic is deterministic and lower where code is UI, I/O glue or a model call.
 
 | Component | Layer | Target | Why |
 | --- | --- | --- | --- |
@@ -101,22 +101,21 @@ Targets are combined statement and branch coverage. For Android, JaCoCo counts l
 | Android | ViewModel (`ui/*ViewModel.kt`) | 70% | State transitions (loading, conflict, timeout, retry) are testable on the JVM. |
 | Android | View (Compose `ui/screens`, `ui/components`, `ui/theme`) | No target | Not executed by JVM tests. Verified by the manual emulator walkthrough. To be revisited if UI tests are added. |
 | Backend | Domain logic (scheduler, CSV I/O, availability, tools and models in `license_planner/` and `schedule_adjuster/`) | 80% | Deterministic core of the product. |
-| Backend | API layer (`api_server.py`, `api_service.py`, `assessment_service.py`, `study_plan_store.py`) | 60% | Exercised by the HTTP tests in `api_tests/`. |
-| Backend | Gemini agents & settings (`*/agent.py`, `*/settings.py`) | No target | Need a live Gemini call. Evaluated by the scenario runs and AI Module Testing instead. |
+| Backend | API layer (`api_server.py`, `api_service.py`, `assessment_service.py`, `study_plan_store.py`) | 60% | Exercised by the HTTP tests in `tests/api_tests/`. |
+| Backend | Model agents & settings (`*/agent.py`, `*/settings.py`) | No target | Need a live model call. Evaluated by the scenario runs and AI Module Testing instead. (Named "Gemini agents" in Iteration 2; renamed when the backend moved to OpenRouter.) |
 | Backend | CLIs (`*/cli.py`) and `certification_selector/` | No target | Developer tools not used by the app. Checked by their own scenario runners. |
 
 These targets were committed in Iteration 2. They are kept as they are and only revised with a written reason, as described at the top of this page.
 
 #### Scope & exclusions
 
-- **Excluded from backend coverage** (`backend/.coveragerc`): tests, scenario runners (`run_*.py`), generated outputs (`*/output/*`) and caches.
+- **Excluded from backend coverage** (`backend/.coveragerc`): `tests/`, `scenarios/`, generated outputs (`*/output/*`) and caches. `study_plan_store.py` and `openrouter_client.py` are not yet in the `include` list, so their coverage is not reported (see Known gaps).
 - **Excluded from Android coverage:** generated `R` and `BuildConfig` classes (AGP default).
 - **External dependencies are isolated:**
-  - Backend tests never call Gemini. `api_tests` replaces the Gemini agent with a test agent that runs the real domain tools.
+  - Backend tests never call OpenRouter. `tests/api_tests` serve the request handler on temporary loopback ports with scripted OpenRouter Responses replies.
   - Plan files and availability profiles are written to temporary directories, so `config/user_availability.json` is never overwritten.
-  - Android unit tests use MockWebServer.
-  - `HttpBackendIntegrationTest` uses the `--demo` server, whose plans are stored in `backend/demo_output/` (ignored by Git).
-- **Not covered by automated tests:** live Gemini planning quality (Section 3), Compose UI (manual emulator walkthrough), physical devices.
+  - Android unit tests use MockWebServer and an in-memory plan store (`MemoryPlanBytes`).
+- **Not covered by automated tests:** live model planning quality (Section 3), Compose rendering, the deployed server, physical devices.
 
 #### Reproducible commands
 
@@ -126,68 +125,52 @@ These targets were committed in Iteration 2. They are kept as they are and only 
 python -m venv .venv-ci && source .venv-ci/bin/activate     # Windows: .venv-ci\Scripts\activate
 python -m pip install -r requirements-ci.txt                # coverage==7.16.2
 python -m coverage erase
-python -m coverage run -m unittest discover -s license_planner_tests -v
-python -m coverage run --append -m unittest discover -s schedule_adjuster_tests -v
-python -m coverage run --append -m unittest discover -s api_tests -v
+python -m coverage run -m unittest discover -s tests/license_planner_tests -v
+python -m coverage run --append -m unittest discover -s tests/schedule_adjuster_tests -v
+python -m coverage run --append -m unittest discover -s tests/api_tests -v
 python -m coverage report -m
 python -m coverage html                                     # -> coverage-results/html/index.html
 ```
 
-No environment variables are needed. These tests do not use `GEMINI_API_KEY`.
+No environment variables are needed. These tests do not use `OPENROUTER_API_KEY`.
 
-**Android.** Requires Java 25, Android SDK platform 36 and build-tools 36.0.0, and Python 3.14.
+**Android.** Requires Java 25 (CI; the Gradle daemon criteria select Java 17 locally), Android SDK platform 36 and build-tools 36.0.0, and Python 3.14. Run from `frontend/`:
 
 ```bash
-# terminal 1, from backend/: demo server for the HTTP integration test
-python api_server.py --demo
-
-# terminal 2, from frontend/
-export LICENSE_PLANNER_TEST_API=http://127.0.0.1:8000/api/v1   # PowerShell: $env:LICENSE_PLANNER_TEST_API='...'
-bash ./gradlew --no-daemon testDemoDebugUnitTest testLiveDebugUnitTest testIntegrationDebugUnitTest
+bash ./gradlew --no-daemon testDemoDebugUnitTest testLiveDebugUnitTest
 bash ./gradlew --no-daemon createDemoDebugUnitTestCoverageReport createLiveDebugUnitTestCoverageReport
 #   -> app/build/reports/coverage/test/{demo,live}/debug/index.html
-bash ./gradlew --no-daemon assembleDemoDebug assembleLiveDebug assembleIntegrationDebug \
-    lintDemoDebug lintLiveDebug lintIntegrationDebug
+bash ./gradlew --no-daemon assembleDemoDebug assembleLiveDebug lintDemoDebug lintLiveDebug
 
 # from the repository root (uses the request exported by the unit tests above)
 python frontend/contract_checks/verify_request.py --backend-ref HEAD \
     --request frontend/app/build/contract-check/study-plan-request.json
 ```
 
-**Windows (PowerShell)** — the same Android steps:
+On Windows, use `.\gradlew.bat` instead of `bash ./gradlew` and `\` instead of `/` in the contract-check paths.
 
-```powershell
-# terminal 1, from backend\
-python api_server.py --demo
-
-# terminal 2, from frontend\
-$env:LICENSE_PLANNER_TEST_API='http://127.0.0.1:8000/api/v1'
-.\gradlew.bat --no-daemon testDemoDebugUnitTest testLiveDebugUnitTest testIntegrationDebugUnitTest
-.\gradlew.bat --no-daemon createDemoDebugUnitTestCoverageReport createLiveDebugUnitTestCoverageReport
-.\gradlew.bat --no-daemon assembleDemoDebug assembleLiveDebug assembleIntegrationDebug lintDemoDebug lintLiveDebug lintIntegrationDebug
-
-# from the repository root
-python frontend\contract_checks\verify_request.py --backend-ref HEAD --request frontend\app\build\contract-check\study-plan-request.json
-```
-
-If `LICENSE_PLANNER_TEST_API` is not set, `HttpBackendIntegrationTest` is skipped.
-
-**Gemini scenario runs** (not in CI). These need `GEMINI_API_KEY` in `backend/.env` and network access. Run from `backend/`:
+**Model scenario runs** (not in CI). These need `OPENROUTER_API_KEY` in the environment or `backend/.env`, network access and OpenRouter credit. Run from `backend/` as modules:
 
 ```bash
-python run_api_availability_integration_test.py   # HTTP + availability + schedule adjustment
-python run_license_planner_test_cases.py          # plan generation scenarios
-python run_schedule_adjuster_test_cases.py        # schedule adjustment scenarios
+python -m scenarios.run_api_availability_integration_test   # HTTP + availability + schedule adjustment
+python -m scenarios.run_license_planner_test_cases          # plan generation scenarios
+python -m scenarios.run_schedule_adjuster_test_cases        # schedule adjustment scenarios
 ```
 
-**Manual end-to-end walkthrough** (before each deadline). Follow [`[README.md](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iteration-2-demo/README.md)`](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iteration-2-demo/README.md) and [`[INTEGRATION_DEMO.md](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iteration-2-demo/INTEGRATION_DEMO.md)`](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iteration-2-demo/INTEGRATION_DEMO.md) on the `iteration-2-demo` branch:
+Results are written to `scenarios/results/<module>/` (Git-ignored).
+
+**Manual device walkthrough** (before each deadline). Install the signed `liveRelease` APK on a physical device on mobile data and follow the fixed inputs in [`[docs/iter3-HE/02_he_cases.md](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iteration-3-pr4-base/docs/iter3-HE/02_he_cases.md)`](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iteration-3-pr4-base/docs/iter3-HE/02_he_cases.md):
 
 1. Generate a plan.
-2. Open the plan list and select the plan.
+2. Close and reopen the app, and open the saved plan.
 3. Select a missed session and adjust it.
-4. Confirm the change is saved to the same file and that another plan is unchanged.
+4. Turn on airplane mode during generation, then turn it off and retry.
 
 ### 2.2 Results
+
+#### Iteration 3
+
+*To be completed before the Iteration 3 deadline:* test date, commit, test counts and coverage against the targets above, run with the commands in Section 2.1. Test paths changed from Iteration 2 (`backend/<suite>` → `backend/tests/<suite>`), and the `integration` flavor and `HttpBackendIntegrationTest` were removed, so Iteration 2 and Iteration 3 counts are not directly comparable.
 
 #### Iteration 2: run on 2026-10-19, branch `iteration-2-demo`, commit `f1cc42e`
 
@@ -275,11 +258,11 @@ These runners and their committed results were written in Iteration 1 (2026-10-0
 
 | Gap | Impact | Action (owner, iteration) |
 | --- | --- | --- |
-| `study_plan_store.py` and `demo_agents.py` are not in the `include` list of `backend/.coveragerc` | The new plan store is tested but its coverage is not measured | Add both to `.coveragerc` (Iter 3) |
+| `study_plan_store.py` is not in the `include` list of `backend/.coveragerc` (`demo_agents.py`, also listed in Iteration 2, was removed; `openrouter_client.py`, added later, is also missing) | The plan store and model client are tested but their coverage is not measured | Add both to `.coveragerc` (Iter 3) |
 | Backend API layer is at 56% against a 60% target | `api_tests` exercise only the plan routes. Several parts of `api_server.py` are never run by any test: config loading (`load_api_config`), server start-up (`main`), the CORS preflight (`do_OPTIONS`), the health, availability, certification and question GET routes, and their error branches. `api_server.py` is at 48%. | Add HTTP tests for these routes and error branches (Iter 3) |
 | Backend domain logic is at 77% against an 80% target | Most uncovered lines are input-validation branches. The legacy problem-results CSV reader in `license_planner/csv_io.py` (50%) has no tests. The checks in `license_planner/tools.py` (66%) that reject invalid AI tool arguments (bad topic mappings and weights) are never triggered. | Add tests with invalid inputs and invalid tool arguments for these two files (Iter 3) |
-| Plan list is kept only for the current app process | Restarting the app clears the list, though server files remain | Documented as a demo limitation in `INTEGRATION_DEMO.md` |
-| Live Gemini planning and Android UI are not in CI | Not regression-tested automatically | Manual check before each deadline; AI Module Testing in Iteration 3 |
+| Plan list is kept only for the current app process | Restarting the app clears the list, though server files remain | Resolved: plans are saved on the device (PR #4) and tested by `PlanPersistenceViewModelTest` and `AtomicFilePlanStoreTest` |
+| Live model planning and Android UI are not in CI | Not regression-tested automatically | Manual device check before each deadline; AI Module Testing in Iteration 3 |
 
 ---
 
@@ -324,6 +307,8 @@ These runners and their committed results were written in Iteration 1 (2026-10-0
 - **Invalid topic/date assignment (1 run):** the agent assigned time to a zero-capacity date and missed a required topic.
 
 **Resulting changes:** P0 items for Iteration 2 Task 1 are a capacity and required-topic pre-check before calling the model, and stopping the agent once the schedule tool succeeds (see [Requirements](Requirements-and-Specifications) FR-9 and FR-10). Their effect will be measured with the same inputs and settings after they are merged.
+
+> **Revised (Iteration 3):** both changes were merged into `main` in PR #4 (`882f060`), in the same PR that replaced Gemini with an OpenRouter model. A re-run with the same settings is no longer possible, so the before/after comparison is dropped. The Iteration 3 evaluation measures the current model against thresholds declared in advance, and a failing threshold is analysed on its own.
 
 **Limitations:**
 - The live run was not repeated in a fresh environment.
