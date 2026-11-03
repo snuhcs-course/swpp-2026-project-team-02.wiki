@@ -94,30 +94,56 @@ The home and list screens sit at the bottom of the back stack, so pressing back 
 
 ### UI design: wireframes vs. implementation
 
-The UI follows the team's [[Figma wireframes](https://www.figma.com/design/bBGUci8yPyPwFP6dHnUszW/License-Planner-%E2%80%94-Team-2-Basic-Wireframes--Copy-?node-id=2005-260)](https://www.figma.com/design/bBGUci8yPyPwFP6dHnUszW/License-Planner-%E2%80%94-Team-2-Basic-Wireframes--Copy-?node-id=2005-260) (frame "flow"). They are organized in three parts:
-- **A.** Find a certification (not part of the product; see [Requirements §9.1](Requirements-and-Specifications#91-not-supported))
-- **B.** Diagnosis and plan
-- **C.** Daily log and re-planning
+The UI follows the team's [Figma wireframes](https://www.figma.com/design/bBGUci8yPyPwFP6dHnUszW/License-Planner-%E2%80%94-Team-2-Basic-Wireframes--Copy-?node-id=2209-2393). The page **01 · 화면 흐름 (기준)** is the reference for screen design. It starts with an overview map and a legend, and is split into four tiers by implementation status:
 
-The app implements part B and a first slice of part C.
+| Tier | Status | Contents |
+| --- | --- | --- |
+| 1 · 구현됨 | Implemented (Android commit `25fc235`) | Saved plans (S01–S06), plan creation (C01–C10), plan viewing (V01–V03), plan adjustment (A01–A09) |
+| 2 · 구현됨 · 기기 검증 전 | Implemented on `feat/calendar-export` (`11dae93`), not merged to `main`; device check not done yet | Calendar export (E01–E04) |
+| 3 · 다음 계획 · 구현 전 | Agreed next scope; not in the app | Calendar interactions (K01–K10), study check-in (P01–P03) |
+| 4 · 장기 구상 · 현재 범위 아님 | Long-term vision; out of scope | The original A–C wireframes (01 Goal … 10a), kept for reference only |
 
-| Wireframe | Purpose | Implemented as | Status |
+Every screen uses the same example data: 계획 1 · 컴퓨터활용능력 2급, preparation from 11월 4일, written exam on 11월 29일. In each section the main flow runs left to right and variants sit below their parent screen. Each frame has a note listing its links; prototype starting points are S01 홈, E01, K01, P01 and 01 Goal. A second page, **02 · Brand & assets**, holds the app icon (charcoal `#1A1A1A` and white, a planner with an ascending check) as the master and launcher foreground components.
+
+**Main flow:** 홈 (S01) → 계획 만들기 (C01–C10) → 계획 보기 (V01–V03) → 저장된 계획 목록 (S02–S06) → 계획 조정 (A01–A09). Calendar export (E01–E04) or calendar interactions (K01–K10) branch from plan viewing and adjustment, followed by study check-in (P01–P03).
+
+#### Tier 1: implemented
+
+| Frames | Purpose | Route | Variants in Figma |
 | --- | --- | --- | --- |
-| A-01 Goal | Paste job posting / resume, set deadline | none | Out of scope |
-| A-02 Posting vs. resume | AI-extracted required skills vs. resume | none | Out of scope |
-| A-03 Feasible certifications | Certifications that fit the deadline, with exam dates and AI time estimates | `certification` (single fixed choice) | Out of scope; replaced by the fixed selection |
-| A-04 컴활 2급 pathway | Exam stages and target exam date | `dates` (preparation start and exam date only) | Out of scope; replaced by the date screen |
-| A-04a/b Change exam date | Edit the date without redoing the diagnosis | `edit-exam-date` | Done (demo flavor) |
-| B-05 Diagnostic | One question per screen, progress, "아직 모르겠어요" | `level`, `questions` | Done |
-| B-06 Results | Topic scores and AI estimate of preparation hours | `results` (topic scores) | Partly done (no AI hour estimate) |
-| B-07 Study time | Hours per weekday, spare day, feasibility summary | `availability` | Done (time windows per weekday) |
-| B-07a Not enough time | Shortfall warning with "change exam date" / "add study time" | `shortfall` (demo); generation error screen with 입력 수정하기 (live) | Done |
-| B-08 Plan | Milestone timeline, this week's sessions with AI tips, calendar export | `plan` (by week and day) | Partly done (no AI tips; calendar export in progress) |
-| B-08a Plan no longer fits | Recovery choices when missed work exceeds remaining time | none | Planned |
-| C-09 Today | Today's session; done / partly done / missed | `plan_list` → `adjust` (select a missed session) | Simplified (Iteration 2) |
-| C-09b Log partial study | Record how long the user studied | none | Planned |
-| C-10 Plan updated | Show where missed time moved; confirm, pick another day, or undo | `adjust` result view | Simplified (shows the moved session) |
-| C-10a Missed work does not fit | Choices: use a spare day, add time, postpone exam | none | Planned |
+| S01 홈 | Create a plan or adjust a plan; shows the number of saved plans after the device store is restored | `home` | S04 불러오는 중, S05 불러오기 실패, S06 저장 실패 / 홈 |
+| S02 계획 목록 | Saved plan cards (number, certification, dates, session count); a card opens A01 | `plan_list` | S03 목록 비어 있음, S04/S05 for the list, S06 저장 실패 (shown cards marked 저장 안 됨, 다시 저장하기), S06 / 생성 직후 |
+| C01 자격증 | Single certification choice | `certification` | — |
+| C02 필기 시험 준비 | Preparation start and written exam date | `dates` | 날짜 순서 오류, 시험일 선택 전 |
+| C03 현재 실력 | Self-assessed level | `level` | — |
+| C04 예시 문항 | Sample questions, marked as examples | `questions` | 5번째 문항, 불러오는 중, 불러오기 실패 |
+| C05 결과 | Topic scores (no readiness or hour estimate) | `results` | — |
+| C06 공부 시간 | Start time and duration per weekday | `availability` | 요일 없음, 자정 넘김 |
+| C07 생성 중 / C08 생성 실패 | Generation loading (back blocked) and failure with 다시 시도 / 입력 수정하기 | `generate` | C08 / 시간 부족 (live) |
+| C09 데모 시간 부족 / C10 시험 일정 바꾸기 | Demo shortfall warning and exam date editor | `shortfall`, `edit-exam-date` (demo) | C09 / 날짜 변경 후, C10 / 여전히 부족한 날짜 |
+| V01 내 계획 | The plan by week and day, with actual session times | `plan` | 마지막 주, V02 일정 없음, V03 데모 계획 |
+| A01 일정 선택 → A02 선택 완료 → A03 조정 중 → A04 조정 완료 | Select one missed study session and move it | `adjust` | A04 / 다른 일정 선택 |
+| A05–A09 | 조정 실패 (다시 시도), 최신 계획 확인 필요, 다시 불러오기 (진행·실패·성공), 조정 불가 (서버 식별 정보 없음, 공부 일정 없음), 데모 시간 없음 | `adjust` | — |
+
+Compared with the original wireframe "08 Plan", the implemented plan screen drops the readiness badge, the practical-exam timeline, the reserve day and the per-session instructions.
+
+**Adjustment result text (decided):** the adjust response's `agent_summary` is model text that may be in English or contain dates like "11/04 19:00", so the app neither shows nor stores it. The app builds the line itself from the moved row, for example "차트와 분석 · 11월 4일 (수) 19:00 → 11월 27일 (금) 19:30", and shows it in the "계획이 조정됐어요" box (only the new time if the earlier row is unknown). The generation summary (`_build_summary`) is shown as "계획 요약" without an AI tag. No server change is needed. The code change is in commit `d576a00`, which has not been pushed yet; `feat/calendar-export` was branched before it, so `PlanAdjustmentScreen` may conflict when the two are merged.
+
+#### Tier 2: calendar export (implemented, device check pending)
+
+E01 내보내기 진입 (plan screen with "캘린더에 N개 일정 추가") → E02 캘린더 선택 (permission check and request, denied, loading, read failure, no writable calendar, nothing to export) → E03 추가 확인 (separate demo variant) → E04 추가 결과 (adding, partly added, result unknown, cannot add to calendar, cannot export, calendar check failed). E01 also has variants for an adjusted saved plan, a disabled button and a plan with no study sessions.
+
+This is a one-way copy of all study sessions in the current plan, including past ones; existing events are not exported. The user must choose the destination calendar; there is no default. Each export creates new copies, and later adjustments do not change them, so the confirmation text must not suggest syncing, automatic updates or rollback.
+
+#### Tier 3: next plan (not implemented)
+
+- **Calendar interactions (K01–K10):** connect a plan to one writable Android calendar (Calendar Provider; Google Calendar for the first acceptance walkthrough). All upcoming study sessions are linked, the links survive restarts, and a linked event is updated when its session changes. On app open or resume (K03), the app reads calendar changes and lists them (K04). Moved sessions (K05), overlaps (K06), deleted events (K07) and new times (K08) are resolved one by one, and the result is saved (K09) with recovery screens (K10). Other events, including all-day ones, are read only as busy intervals, sent anonymously to the backend, and drawn as 사용 중. Calendar access and event IDs stay on the phone. This needs backend support for confirmed calendar edits, skipped sessions and anonymous busy intervals.
+- **Starting edit policies (to be validated):** renaming an event or changing its reminder keeps the user's edit and does not ask anything. Converting an event to all-day or recurring asks on the next app open; the saved study time is kept until the user picks a timed slot or restores the original event.
+- **Study check-in (P01–P03):** per-session 다 했어요 / 못 했어요 / 이미 아는 내용이에요. Reporting a missed session and rescheduling it are separate actions. Check-in state is kept separate from calendar and elapsed-time state.
+
+#### Tier 4: long-term vision
+
+The original A–C wireframes (job posting and resume analysis, feasible certifications, practical exam, readiness prediction, reserve days, partial study logs, "plan no longer fits" recovery) are kept for reference only. They are not part of the product; see [Requirements §9.1](Requirements-and-Specifications#91-not-supported).
 
 The wireframe notes state two rules that the implementation keeps:
 - **Deterministic edge cases:** all failure and edge-case decisions (such as not enough time or no free slot) are made by deterministic code, not by the AI.
