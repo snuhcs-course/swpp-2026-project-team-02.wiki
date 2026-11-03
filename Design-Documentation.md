@@ -1,15 +1,3 @@
-<html><head></head><body><h1>Design Documentation</h1>
-<blockquote>
-<p><strong>Revision history</strong></p>
-
-Version | Date | Changes
--- | -- | --
-Iteration 1 | 2026-10-02 | Initial structure (headings)
-Iteration 2 | 2026-10-19 | Described the architecture, plan storage, the plan list and adjustment APIs, the integration demo mode, and the Iteration 2 design decisions
-Iteration 3 | 2026-11-02 | Updated to iteration-3-pr4-base: OpenRouter model client, plans saved on the device, demo/live variants only (integration variant and --demo server removed), explicit reload after an uncertain adjustment, deployment architecture, and decisions D10–D12. Removed part A and practical-exam content.
-
-</body></html># Design Documentation
-
 > **Revision history**
 >
 > | Version | Date | Changes |
@@ -17,6 +5,7 @@ Iteration 3 | 2026-11-02 | Updated to iteration-3-pr4-base: OpenRouter model cli
 > | Iteration 1 | 2026-10-02 | Initial structure (headings) |
 > | Iteration 2 | 2026-10-19 | Described the architecture, plan storage, the plan list and adjustment APIs, the integration demo mode, and the Iteration 2 design decisions |
 > | Iteration 3 | 2026-11-02 | Updated to `iteration-3-pr4-base`: OpenRouter model client, plans saved on the device, `demo`/`live` variants only (integration variant and `--demo` server removed), explicit reload after an uncertain adjustment, deployment architecture, and decisions D10–D12. Removed part A and practical-exam content. |
+> | Iteration 3 | 2026-11-03 | Updated the wireframe section to the reorganized Figma: four status tiers and the S/C/V/A/E/K/P screen IDs mapped to app routes |
 
 # Design Overview
 
