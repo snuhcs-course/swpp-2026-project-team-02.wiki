@@ -20,7 +20,7 @@ Iteration 2 follow-up | 2026-10-22 | Updated P0 plan-generation improvement stat
 <li><strong>Time distribution:</strong> the standard deviation of the share of each available window that is used for study.</li>
 <li><strong>Topic distribution:</strong> the correlation coefficient between the time allocated to each topic and the diagnostic results for that topic.</li>
 </ol>
-<p>Results, the reproduction procedure and the prioritized improvements are in the <a href="https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/main/docs/performance/License_Planner_Task3_Report_KO.pdf">License Planner Task 3 performance report</a> (Korean). Summary:</p>
+<p>Results, the reproduction procedure and the prioritized improvements are in the <a href="https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iter2/docs/performance/License_Planner_Task3_Report_KO.pdf">License Planner Task 3 performance report</a> (Korean). Summary:</p>
 <ul>
 <li>77/85 live runs succeeded (90.6%), and every successful plan was valid.</li>
 <li>Weak topics received more time (r ≈ −0.82 to −1.00).</li>
@@ -335,7 +335,7 @@ Plan generation from the Iteration 1 demo (`iteration-1-demo` branch) was evalua
 1. **Time distribution:** the standard deviation of the share of each available window that is used for study.
 2. **Topic distribution:** the correlation coefficient between the time allocated to each topic and the diagnostic results for that topic.
 
-Results, the reproduction procedure and the prioritized improvements are in the [[License Planner Task 3 performance report](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/main/docs/performance/License_Planner_Task3_Report_KO.pdf)](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/main/docs/performance/License_Planner_Task3_Report_KO.pdf) (Korean). Summary:
+Results, the reproduction procedure and the prioritized improvements are in the [[License Planner Task 3 performance report](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iter2/docs/performance/License_Planner_Task3_Report_KO.pdf)](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iter2/docs/performance/License_Planner_Task3_Report_KO.pdf) (Korean). Summary:
 - 77/85 live runs succeeded (90.6%), and every successful plan was valid.
 - Weak topics received more time (r ≈ −0.82 to −1.00).
 - All 8 failures were HTTP 502 from the agent step limit, 5 of them on a 1-minute-capacity input.

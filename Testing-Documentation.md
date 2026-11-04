@@ -61,7 +61,7 @@ Plans are not rewritten silently. If a goal changes, the original stays, the rev
 | Daily at 00:00 UTC (09:00 KST) | Full CI on the default branch, to catch toolchain drift | same |
 | Manual (`workflow_dispatch`) | Full CI | same |
 | Push to `main`, `iteration-3*` or a `v*` tag; manual | Signed `liveRelease` APK build | `.github/workflows/prod-apk.yml` |
-| Before each iteration deadline | Model scenario runs and a manual walkthrough on a physical device against the deployed server (these need an API key or a device, so they are not in CI) | Section 2.1 commands; [`[docs/iter3-HE/](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/iteration-3-pr4-base/docs/iter3-HE)`](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/iteration-3-pr4-base/docs/iter3-HE) |
+| Before each iteration deadline | Model scenario runs and a manual walkthrough on a physical device against the deployed server (these need an API key or a device, so they are not in CI) | Section 2.1 commands; [`[docs/iter3-HE/](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/iter3/docs/iter3-HE)`](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/iter3/docs/iter3-HE) |
 
 CI runs only for `main`. Work on `iteration-3*` branches is checked by running the commands in Section 2.1 locally before merging.
 
@@ -159,7 +159,7 @@ python -m scenarios.run_schedule_adjuster_test_cases        # schedule adjustmen
 
 Results are written to `scenarios/results/<module>/` (Git-ignored).
 
-**Manual device walkthrough** (before each deadline). Install the signed `liveRelease` APK on a physical device on mobile data and follow the fixed inputs in [`[docs/iter3-HE/02_he_cases.md](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iteration-3-pr4-base/docs/iter3-HE/02_he_cases.md)`](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iteration-3-pr4-base/docs/iter3-HE/02_he_cases.md):
+**Manual device walkthrough** (before each deadline). Install the signed `liveRelease` APK on a physical device on mobile data and follow the fixed inputs in [`[docs/iter3-HE/02_he_cases.md](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iter3/docs/iter3-HE/02_he_cases.md)`](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iter3/docs/iter3-HE/02_he_cases.md):
 
 1. Generate a plan.
 2. Close and reopen the app, and open the saved plan.
@@ -229,9 +229,9 @@ Android values are combined line and branch coverage, (covered lines + covered b
 - ViewModel (`PlanFormViewModel` and its inner classes; plan adjustment is also handled there): 128/137 lines, 82/94 branches.
 - View (`ui.screens`): 0/577 lines, 0/282 branches.
 
-![[Backend coverage report](https://raw.githubusercontent.com/snuhcs-course/swpp-2026-project-team-02/main/docs/images/iter2-backend-coverage.png)](https://raw.githubusercontent.com/snuhcs-course/swpp-2026-project-team-02/main/docs/images/iter2-backend-coverage.png)
+![[Backend coverage report](https://raw.githubusercontent.com/snuhcs-course/swpp-2026-project-team-02/iter2/docs/images/iter2-backend-coverage.png)](https://raw.githubusercontent.com/snuhcs-course/swpp-2026-project-team-02/iter2/docs/images/iter2-backend-coverage.png)
 
-![[Android coverage report](https://raw.githubusercontent.com/snuhcs-course/swpp-2026-project-team-02/main/docs/images/iter2-android-coverage.png)](https://raw.githubusercontent.com/snuhcs-course/swpp-2026-project-team-02/main/docs/images/iter2-android-coverage.png)
+![[Android coverage report](https://raw.githubusercontent.com/snuhcs-course/swpp-2026-project-team-02/iter2/docs/images/iter2-android-coverage.png)](https://raw.githubusercontent.com/snuhcs-course/swpp-2026-project-team-02/iter2/docs/images/iter2-android-coverage.png)
 
 #### CI results
 
@@ -239,7 +239,7 @@ Android values are combined line and branch coverage, (covered lines + covered b
 | --- | --- | --- | --- | --- | --- |
 | CI #6 | `iteration-2-demo` / `f1cc42e` | 2026-10-19 00:41 KST | Success | Success | [[Run 39141618043](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/39141618043)](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/39141618043) |
 
-![[CI run](https://raw.githubusercontent.com/snuhcs-course/swpp-2026-project-team-02/main/docs/images/iter2-ci.png)](https://raw.githubusercontent.com/snuhcs-course/swpp-2026-project-team-02/main/docs/images/iter2-ci.png)
+![[CI run](https://raw.githubusercontent.com/snuhcs-course/swpp-2026-project-team-02/iter2/docs/images/iter2-ci.png)](https://raw.githubusercontent.com/snuhcs-course/swpp-2026-project-team-02/iter2/docs/images/iter2-ci.png)
 
 #### Iteration 1 results (reference only): Gemini scenario runs
 
@@ -272,7 +272,7 @@ These runners and their committed results were written in Iteration 1 (2026-10-0
 
 ### Iteration 2: plan generation performance test (already done)
 
-**Full report (Korean):** [[License Planner Task 3 performance report](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/main/docs/performance/License_Planner_Task3_Report_KO.pdf)](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/main/docs/performance/License_Planner_Task3_Report_KO.pdf). The reproduction package (inputs, measurement scripts, raw logs and re-aggregation tool) is in [`[docs/performance/](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/main/docs/performance)`](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/main/docs/performance).
+**Full report (Korean):** [[License Planner Task 3 performance report](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iter2/docs/performance/License_Planner_Task3_Report_KO.pdf)](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iter2/docs/performance/License_Planner_Task3_Report_KO.pdf). The reproduction package (inputs, measurement scripts, raw logs and re-aggregation tool) is in [`[docs/performance/](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/iter2/docs/performance)`](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/iter2/docs/performance).
 
 **One-line summary:** 77/85 live runs succeeded (90.6%), and all 77 successful plans passed the constraint check. Topic allocation was strongly negatively correlated with topic scores (r ≈ −0.82 to −1.00), meaning weak topics received more time as intended. All 8 failures were HTTP 502 caused by the agent exceeding `max_steps=6`; 5 of them were the tiny-capacity input.
 
