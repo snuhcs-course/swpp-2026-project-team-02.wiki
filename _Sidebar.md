@@ -1,2 +1,0 @@
-- [AI Collaboration Report - Iteration 2](AI-Collaboration-Report-Iteration-2)
-- [AI Collaboration Prompt Log - Iteration 2](AI-Collaboration-Prompt-Log-Iteration-2)
