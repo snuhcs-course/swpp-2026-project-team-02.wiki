@@ -61,7 +61,7 @@ Plans are not rewritten silently. If a goal changes, the original stays, the rev
 | Daily at 00:00 UTC (09:00 KST) | Full CI on the default branch, to catch toolchain drift | same |
 | Manual (`workflow_dispatch`) | Full CI | same |
 | Push to `main`, `iteration-3*` or a `v*` tag; manual | Signed `liveRelease` APK build | `.github/workflows/prod-apk.yml` |
-| Before each iteration deadline | Model scenario runs and a manual walkthrough on a physical device against the deployed server (these need an API key or a device, so they are not in CI) | Section 2.1 commands; [`[docs/iter3-HE/](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/iter3/docs/iter3-HE)`](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/iter3/docs/iter3-HE) |
+| Before each iteration deadline | Model scenario runs and a manual walkthrough on a physical device against the deployed server (these need an API key or a device, so they are not in CI) | Section 2.1 commands; [`[docs/iter3-HE/](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/iter3-he/docs/iter3-HE)`](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/iter3-he/docs/iter3-HE) |
 
 CI runs only for `main`. Work on `iteration-3*` branches is checked by running the commands in Section 2.1 locally before merging.
 
@@ -159,7 +159,7 @@ python -m scenarios.run_schedule_adjuster_test_cases        # schedule adjustmen
 
 Results are written to `scenarios/results/<module>/` (Git-ignored).
 
-**Manual device walkthrough** (before each deadline). Install the signed `liveRelease` APK on a physical device on mobile data and follow the fixed inputs in [`[docs/iter3-HE/02_he_cases.md](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iter3/docs/iter3-HE/02_he_cases.md)`](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iter3/docs/iter3-HE/02_he_cases.md):
+**Manual device walkthrough** (before each deadline). Install the signed `liveRelease` APK on a physical device on mobile data and follow the fixed inputs in [`[docs/iter3-HE/02_he_cases.md](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iter3-he/docs/iter3-HE/02_he_cases.md)`](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iter3-he/docs/iter3-HE/02_he_cases.md):
 
 1. Generate a plan.
 2. Close and reopen the app, and open the saved plan.
