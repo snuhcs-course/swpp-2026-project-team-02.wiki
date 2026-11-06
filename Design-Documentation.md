@@ -12,6 +12,8 @@
 
 The shared baseline is `main` at `dbf31ef` (PR #8 deployment/HE work and merged PR #10 evaluation documentation). Scheduler/CI changes are separately in open [PR #11](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/11), `iteration-3-scheduler` at `66a225d`. Calendar export is on `feat/calendar-export` at `bf72249`. Calendar reading is reported at local `3093bde`, not independently source-reviewed here. This page distinguishes the design target, implementation branches and dated runtime evidence; no single APK is claimed to contain every feature.
 
+The [P13 demo guide](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/dbb007028c31ae8e2a3eb35cafc155e4caeffe1e/docs/iter3-demo/README.md), merged in [PR #12](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/12), pins signed APK source `5216f41` / Prod APK #34. That build excludes calendar export and reading; the November 6 physical-device demo does not verify those feature branches.
+
 License Planner has three parts:
 
 - **Android app** (Kotlin, Jetpack Compose). Compose screens send user actions to `PlanFormViewModel`, which reads and writes data through repositories and saves the plan list on the device. The `demo` flavor plans on the device; the `live` flavor calls the backend.
