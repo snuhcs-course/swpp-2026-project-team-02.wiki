@@ -41,6 +41,9 @@ Full verbatim prompts are in the [Iteration 3 prompt log](AI-Collaboration-Promp
 
 ## 6. What Was Fixed by Hand and Why
 
+- **User-facing wording (손훈일).** To address HE feedback that the guidance sounded AI-generated, 손훈일 rewrote the user-facing text in `backend/license_planner/agent.py` and `backend/schedule_adjuster/tools.py` by hand. He reported these edits on 2026-11-06 as uncommitted work, pending a combined commit with other HE fixes; they are not attributed to a release commit here.
+- **Security-sensitive setup and documentation (손훈일).** He also handled SSH-key setup and `.gitignore` settings directly, and wrote the sensitive parts of the `deploy/` documentation by hand for security reasons.
+
 - **HTTP 307 on adjustment.** On a Galaxy S26 Ultra over 5G, adjustment returned HTTP 307 and succeeded after about four retries ([030]) and reappeared during HE ([093]). Agent investigations by 양진혁 and 조준우 found no cause, and a step-limit theory failed against the code: exceeding `max_steps` returns 502 (`backend/api_server.py:237-244`), not 307. It stays a documented limitation ([ITER3_SUBMISSION.md](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/09d66ef957ade70ef72dc42e3045d5ce4d604139/ITER3_SUBMISSION.md)).
 - **Schedule and scope.** 양진혁 rewrote the AI-generated schedule sheet's task allocation by hand, commenting on questionable items (2026-11-02). 남경민 chose the canonical HE inputs ([053]), aligned in [`24d9f9f`](https://github.com/snuhcs-course/swpp-2026-project-team-02/commit/24d9f9f).
 - **Server commands.** 조준우 ran the Nginx and systemd setup on `swpp-b` himself, pasting output back to Codex for diagnosis.
