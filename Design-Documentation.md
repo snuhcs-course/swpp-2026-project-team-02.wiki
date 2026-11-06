@@ -2,17 +2,17 @@
 >
 > | Version | Date | Changes |
 > | --- | --- | --- |
-> | Iteration 1 | 2026-10-02 | Initial structure (headings) |
-> | Iteration 2 | 2026-10-19 | Described the architecture, plan storage, the plan list and adjustment APIs, the integration demo mode, and the Iteration 2 design decisions |
-> | Iteration 3 | 2026-11-02 | Updated to `iteration-3-pr4-base`: OpenRouter model client, plans saved on the device, `demo`/`live` variants only (integration variant and `--demo` server removed), explicit reload after an uncertain adjustment, deployment architecture, and decisions D10–D12. Removed part A and practical-exam content. |
-> | Iteration 3 | 2026-11-03 | Updated the wireframe section to the reorganized Figma: four status tiers and the S/C/V/A/E/K/P screen IDs mapped to app routes |
-> | Iteration 3 | 2026-11-06 | Reconciled deployment/source provenance, scheduler deadline contract, one-way export and reported calendar reading. Checked Figma overview `2209:2393`; retained planned connected-calendar and check-in flows. |
+> | 1.0 | 2026-10-02 | Initial structure (headings) |
+> | 2.0 | 2026-10-19 | Described the architecture, plan storage, the plan list and adjustment APIs, the integration demo mode, and the Iteration 2 design decisions |
+> | 3.0 | 2026-11-02 | Updated to `iteration-3-pr4-base`: OpenRouter model client, plans saved on the device, `demo`/`live` variants only (integration variant and `--demo` server removed), explicit reload after an uncertain adjustment, deployment architecture, and decisions D10–D12. Removed part A and practical-exam content. |
+> | 3.1 | 2026-11-03 | Updated the wireframe section to the reorganized Figma: four status tiers and the S/C/V/A/E/K/P screen IDs mapped to app routes |
+> | 3.2 | 2026-11-06 | Reconciled deployment/source provenance, scheduler deadline contract, one-way export and reported calendar reading. Checked Figma overview `2209:2393`; retained planned connected-calendar and check-in flows. |
+
+> | 3.3 | 2026-11-06 | Added architecture diagrams and Android dependencies; aligned the current UI reference and privacy/retention limits. |
 
 # Design Overview
 
-The shared baseline is `main` at `59e7afd` (PR #8 deployment/HE, PR #10 AI evaluation, and PR #12 demo guide). Scheduler/CI changes are separately in open [PR #11](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/11), `iteration-3-scheduler` at `66a225d`. Calendar export is on `feat/calendar-export` at `bf72249`. Calendar reading is reported at local `3093bde`, not independently source-reviewed here. This page distinguishes the design target, implementation branches and dated runtime evidence; no single APK is claimed to contain every feature.
-
-The [demo guide](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/dbb007028c31ae8e2a3eb35cafc155e4caeffe1e/docs/iter3-demo/README.md) uses signed APK `5216f41` / Prod APK #34. Calendar export and reading are not included, so the November 6 device demo does not test those features.
+The Android app creates, displays and adjusts study plans through the Python API. Calendar export and calendar reading are separate integration work. The demo release contains the scheduler flow; integrated US-C8/US-C9 device acceptance is pending. [Testing §2.2](Testing-Documentation#22-results) records the exact branches, releases and runtime evidence.
 
 License Planner has three parts:
 
@@ -40,6 +40,23 @@ Android (liveRelease APK) --HTTP--> Nginx :80 /api/v1/ --> api_server.py 127.0.0
 - OpenRouter credentials are server-only (process environment or server-local configuration); never included in the Android app or documentation.
 - Setup, update and verification steps are in [deploy/README.md](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/66a225d8dee66b946887da7231fe397c87a92d4d/deploy/README.md).
 
+### Architecture diagram
+
+![Android, API, scheduling and storage architecture](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-02/images/iter3-architecture.png)
+
+The device plan store keeps the user's local plan list. The server's CSV store is shared and retains the newest 100 generated plans. Busy intervals are persisted as external rows and are publicly readable in the current unauthenticated deployment. Keeping event titles on the device reduces disclosed data but does not make busy times anonymous.
+
+### Plan data
+
+| Object | Owns / relates to |
+| --- | --- |
+| Device PlanSnapshot | Original creation request, current schedule rows and server CSV identity; one record per saved device plan. |
+| StudyPlanRequest | Certification, preparation/exam dates, authored assessment answers, weekly windows and optional busy intervals. |
+| ScheduleRow | Study or external ID, start/end times and topic; rows belong to one generated plan. |
+| Server CSV | The plan rows; same-file adjustment preserves the returned identity. Current release CSVs do not store the original exam deadline. |
+
+Server-authoritative deadline metadata is planned separately; the published demo source still uses the client's original exam date. It is not a database or a completed migration.
+
 ### Main flows
 
 **Plan generation**
@@ -47,7 +64,7 @@ Android (liveRelease APK) --HTTP--> Nginx :80 /api/v1/ --> api_server.py 127.0.0
 2. Enter the preparation and exam dates.
 3. Choose a level and answer the diagnostic questions.
 4. Set the weekly availability.
-5. In the reported calendar-reader branch, the user may explicitly load calendar busy intervals before generation; denial/empty states permit calendar-free continuation. Other reviewed branches still supply no device calendar events. The app calls `POST /study-plans` with whatever `busy_schedules` are available.
+5. In the reported calendar-reader branch, the user may explicitly load calendar busy intervals before generation; denial/empty states permit calendar-free continuation. The demo release supplies no device calendar events. The app calls `POST /study-plans` with whatever `busy_schedules` are available.
 6. The plan is shown by week and day and saved on the device.
 
 **Plan adjustment**
@@ -60,6 +77,20 @@ Android (liveRelease APK) --HTTP--> Nginx :80 /api/v1/ --> api_server.py 127.0.0
 # Frontend Design
 
 **Stack:** Kotlin, Jetpack Compose, Navigation Compose, a single `:app` module, minSdk 26, target SDK 36.
+
+### Android libraries
+
+| Library | Version in scheduler source | Purpose |
+| --- | --- | --- |
+| Jetpack Compose UI / Material3 | Compose BOM 2026.06.01 | Screen rendering and controls. |
+| Navigation Compose | 2.9.7 | Screen routes and back stack. |
+| Lifecycle ViewModel / runtime Compose | 2.10.0 | UI state and lifecycle integration. |
+| OkHttp | 5.4.0 | Live HTTP requests and timeouts. |
+| kotlinx.serialization JSON | 1.11.0 | Request/response DTO encoding. |
+| JUnit / MockWebServer / coroutines-test | 4.13.2 / 5.4.0 / 1.11.0 | JVM tests and controlled transport. |
+| AndroidX test runner / ext-junit | 1.7.0 / 1.3.0 | Instrumentation tests. |
+
+Source: `frontend/gradle/libs.versions.toml` and `frontend/app/build.gradle.kts` at the scheduler revision in Testing §2.2. Compose UI and Material3 versions are selected by the BOM.
 
 ### Architecture (MVVM)
 
@@ -119,7 +150,7 @@ Every screen uses the same example data: 계획 1 · 컴퓨터활용능력 2급,
 
 Compared with the original wireframe "08 Plan", the implemented plan screen drops the readiness badge, the practical-exam timeline, the reserve day and the per-session instructions.
 
-**Adjustment result text:** the intended localized old → new time description and generation label “계획 요약” remain a design direction. Source reviewed at `66a225d` still reads `plan.current.agentSummary` in `PlanAdjustmentScreen` and uses “AI가 작성한 설명” in `PlanScreen`. The previously mentioned local `d576a00` is not evidence that these copy changes shipped. Keep this implementation difference visible; generation summaries are assembled by server code, so the current label does not prove model authorship.
+**Adjustment result text:** the intended localized old → new time description and generation label “계획 요약” remain a design direction. Source reviewed at `66a225d` still reads `plan.current.agentSummary` in `PlanAdjustmentScreen` and uses “AI가 작성한 설명” in `PlanScreen`. Generation summaries are assembled by server code; the label remains a copy improvement item.
 
 #### Tier 2: calendar export (implemented, final device acceptance pending)
 
@@ -129,14 +160,14 @@ This is a one-way copy of all study sessions in the current plan, including past
 
 ### Reported calendar reading and deterministic scheduling
 
-The November 6 KakaoTalk report identifies local branch `codex/iteration-3-calendar-read`, commit `3093bde`, with `CalendarReadRepository`, `AndroidCalendarReadRepository`, `PlanFormViewModel` and `AvailabilityScreen` changes. It reports:
+The November 6 implementation report identifies local branch `codex/iteration-3-calendar-read`, commit `3093bde`, with `CalendarReadRepository`, `AndroidCalendarReadRepository`, `PlanFormViewModel` and `AvailabilityScreen` changes. It reports:
 
 - An explicit calendar-load action before generation, permission retry/settings and calendar-free continuation on denial or no events.
 - `CalendarContract.Instances` occurrences for recurring events, whole-day blocking for all-day events, and invalidation when preparation/exam dates change.
 - Busy time ranges passed as the existing `busy_schedules` contract without reading or sending personal event titles.
 - Demo/live unit tests and lint, 16 feature tests and emulator-provider checks using one normal, three recurring and one all-day occurrence. Physical-device checks were explicitly deferred.
 
-No matching remote reader branch was found during this review; these remain attributed teammate reports. They do not establish connected event links, updates of previously exported events, or saved-plan calendar-conflict recovery.
+Reader source publication remains pending; the November 6 status comes from the implementer's report. They do not establish connected event links, updates of previously exported events, or saved-plan calendar-conflict recovery.
 
 The source-reviewed scheduler at `66a225d` subtracts busy intervals from availability before both capacity calculation and placement. Intervals are `[start, end)`, so adjacent events are allowed and overlapping busy intervals must not remove capacity twice. It reuses the existing Python scheduler rather than adding an external dependency. The [approach and input contract](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/66a225d8dee66b946887da7231fe397c87a92d4d/docs/P30_SCHEDULER_APPROACH.md) document the decision and fixed-input checks.
 
@@ -154,35 +185,11 @@ The wireframe notes state two rules that the implementation keeps:
 - **Deterministic edge cases:** all failure and edge-case decisions (such as not enough time or no free slot) are made by deterministic code, not by the AI.
 - **Changing the exam date keeps the completed diagnosis.**
 
-### Figma reference review — 2026-11-06
+### Figma reference
 
-Design context and a screenshot of [overview `2209:2393`](https://www.figma.com/design/bBGUci8yPyPwFP6dHnUszW?node-id=2209-2393) were inspected. They retain S01–S06, C01–C10, V01–V03, A01–A09, one-way E01–E04, and the separate K01–K10/P01–P03 target flows. This review checked the overview and preserved the existing detailed frame mapping; it did not edit Figma or claim a new full-screen visual acceptance run. Implementation status comes from the source/evidence above, not from the presence of a wireframe.
+[Overview 2209:2393](https://www.figma.com/design/bBGUci8yPyPwFP6dHnUszW?node-id=2209-2393) maps the current S/C/V/A screens, one-way export E screens, and the planned K/P flows. Requirements §5 uses the same reference. The overview's example dates are illustrative; test inputs use the dates specified in Testing.
 
-### UI state model
-
-```kotlin
-sealed interface GenerationState { Idle; Loading; Success(response, isDemo); Failure(error); DemoShortfall(required, available) }
-sealed interface AdjustmentState { Idle; Loading; Success(targetScheduleId); Failure(error); DemoNoSlot; Reloading; ReloadFailure(error); Reloaded }
-```
-
-- **Errors:** `ApiError` distinguishes invalid input (422), not found (404), conflict (409), upstream (502/503), timeout and network errors. `ErrorMessages.kt` maps each one to a user message.
-- **Recovery:** a confirmed failure (422, 500, 502, 503) keeps the plan and selection and offers 다시 시도, which resends the identical request. An uncertain result (timeout, lost connection, unexpected 409, unreadable response) is never resent:
-  - The plan keeps its earlier rows and cannot be adjusted until the user taps 최신 계획 불러오기.
-  - That button sends `GET /study-plans?schedule_csv_file=<identifier>` and replaces the rows with the server's copy (`Reloading` → `Reloaded`, or `ReloadFailure`).
-  - The reload requirement is saved with the plan, so it survives an app restart.
-- **Device storage:** the whole plan list is one versioned JSON snapshot, replaced atomically (`AtomicFile`) in the app's private no-backup directory. It is saved after every generation, adjustment and reload, and the next action waits until the save finishes. The `demo` flavor and each live API base URL keep separate lists.
-- **Connections:** every request is sent with `Connection: close`, because reusing the socket that the Python server had just closed made an adjustment fail before it reached the server.
-- **Duplicate requests:** the adjust button is disabled while a request is in flight, which fixes a bug where the adjustment request was sent twice.
-
-### Build variants
-
-| Variant | Repositories | API base URL | Banner |
-| --- | --- | --- | --- |
-| `demoDebug` | Local deterministic planner and adjuster | none | "demo" on every screen |
-| `liveDebug` | HTTP to a local `api_server.py` | `http://10.0.2.2:8000/api/v1` (Android Emulator → host) | none |
-| `liveRelease` | HTTP to the deployed server | Set by the Prod APK workflow (`LIVE_API_BASE_URL`); the evaluator APK uses `http://swpp26t02.147-46-242-174.sslip.io/api/v1` | none |
-
-The base URL can be changed with the Gradle property `licensePlanner.apiBaseUrl`. Debug builds allow cleartext HTTP to local hosts and the deployed host; the release build allows it only to the deployed host. The signed release APK is built by the Prod APK workflow (`.github/workflows/prod-apk.yml`) on pushes to `main` and `iteration-3*`. The Iteration 2 `integration` flavor was removed.
+![Current Figma screen-flow overview](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-02/images/iter3-wireframe-overview.png)
 
 # Backend Design
 

@@ -11,7 +11,7 @@
 - **남경민 (Claude):** HE cases, device-test steps and the HE package ([PR #7](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/7)); the AI evaluation and `run_eval.py` (merged [PR #10](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/10)). Claude credit lines were removed before commit (prompts [040], [088]), so this report is their attribution record.
 - **양진혁 (Claude Code, Codex):** PR #8 integration fixes ([`e673372`](https://github.com/snuhcs-course/swpp-2026-project-team-02/commit/e673372), [`c997ba1`](https://github.com/snuhcs-course/swpp-2026-project-team-02/commit/c997ba1), [`8de1621`](https://github.com/snuhcs-course/swpp-2026-project-team-02/commit/8de1621)), calendar export ([`11dae93`](https://github.com/snuhcs-course/swpp-2026-project-team-02/commit/11dae93), branch `feat/calendar-export`), the first schedule-sheet draft, the HTTP 307 investigation and document checks.
 
-**Evaluation:** FAIL (weak-topic priority 48.4%/80% target; server/model unrecorded). Team coordination used [KakaoTalk](Meeting-Logs#iteration-3--asynchronous-coordination).
+**Evaluation:** FAIL (weak-topic priority 48.4%/80% target; server/model unrecorded). Progress reports and decisions are in the [coordination log](Meeting-Logs#iteration-3).
 
 ## 2. Prompt History
 
@@ -33,6 +33,8 @@
 - **Deployment docs written from assumptions.** Codex-prepared `deploy/` drafts on `codex/iteration-3-infra-prep` named `.169`, `swpp-a`, Gemini and `/srv/team/...`; the service used `swpp-b`/`.174` and OpenRouter Luna. 손훈일 caught this (Prompts 19–20); the guides were corrected ([`7134399`](https://github.com/snuhcs-course/swpp-2026-project-team-02/commit/7134399)).
 - **Wrong shell.** Bash instructions failed in 조준우's PowerShell until adapted to `$env:` assignments (October 30). Correction time was unrecorded.
 
+- **HTTP 307 on adjustment.** Galaxy S26 Ultra/5G adjustment needed four retries ([030]); 307 reappeared during HE ([093]). Agent investigations found no cause. Step-limit failure returns 502, not 307. The limitation remains ([ITER3_SUBMISSION.md](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/09d66ef957ade70ef72dc42e3045d5ce4d604139/ITER3_SUBMISSION.md)).
+
 ## 5. Prompt Revisions
 
 - **Before (손훈일, Prompt 1):** “10/30(금)까지의 Task를 위해 무엇을 수행해야 하는지 자세하게 알려줘”
@@ -45,12 +47,11 @@
 - **User-facing wording (손훈일).** To address HE feedback that the guidance sounded AI-generated, 손훈일 rewrote the user-facing text in `backend/license_planner/agent.py` and `backend/schedule_adjuster/tools.py` by hand. He reported these edits on 2026-11-06 as uncommitted work, pending a combined commit with other HE fixes; they are not attributed to a release commit here.
 - **Security-sensitive setup and documentation (손훈일).** He also handled SSH-key setup and `.gitignore` settings directly, and wrote the sensitive parts of the `deploy/` documentation by hand for security reasons.
 
-- **HTTP 307 on adjustment.** Galaxy S26 Ultra/5G adjustment needed four retries ([030]); 307 reappeared during HE ([093]). Agent investigations found no cause. Step-limit failure returns 502, not 307. The limitation remains ([ITER3_SUBMISSION.md](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/09d66ef957ade70ef72dc42e3045d5ce4d604139/ITER3_SUBMISSION.md)).
 - **Schedule and scope.** 양진혁 rewrote the AI-generated schedule sheet's task allocation by hand, commenting on questionable items (2026-11-02). 남경민 chose the canonical HE inputs ([053]), aligned in [`24d9f9f`](https://github.com/snuhcs-course/swpp-2026-project-team-02/commit/24d9f9f).
 - **Server commands.** 조준우 ran the Nginx and systemd setup on `swpp-b` himself, pasting output back to Codex for diagnosis.
 
 ## 7. Next Iteration
 
 - Keep AI credit rather than stripping it, and check who an AI-drafted message credits.
-- Require one human reviewer before any merge, docs included.
+- Apply the existing reviewer-approval and green-CI policy consistently to code and documentation changes.
 - Record the server commit and model with every evaluation run.

@@ -11,6 +11,7 @@ Plans are not rewritten silently. If a goal changes, the original stays, the rev
 | [3. AI Module Testing](#3-ai-module-testing) | Iteration 3 | 37-case evaluation complete; overall FAIL (T5); server/model identity unrecorded |
 | [4. Acceptance Testing](#4-acceptance-testing) | Iteration 3 / 4 | Plan done (Iteration 3); results in Iteration 4 |
 | [5. Alpha & Beta Testing](#5-alpha--beta-testing) | Iteration 5 | To be completed in Iteration 5 |
+| [6. Heuristic Evaluation](#6-heuristic-evaluation) | Iteration 3 | Three evaluators; major issues and improvement areas summarized |
 
 ---
 
@@ -141,7 +142,7 @@ python scripts/verify_test_evidence.py --scope android
 
 On Windows, use `.\gradlew.bat` instead of `bash ./gradlew` and `\` instead of `/` in the contract-check paths.
 
-**Fixed-backend Android E2E (scheduler branch).** From the repository root, start `python backend/test_support/fixed_live_e2e_server.py --host 0.0.0.0 --port 8000`; with an Android emulator running, use `cd frontend` and `bash ./gradlew --no-daemon :app:connectedLiveDebugAndroidTest`. Local emulator default is `http://10.0.2.2:8000/api/v1`. CI instead uses `adb reverse tcp:8000 tcp:8000` and `-PlicensePlanner.apiBaseUrl=http://127.0.0.1:8000/api/v1`. See the [pinned automation guide](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/66a225d8dee66b946887da7231fe397c87a92d4d/docs/TESTING_DOCUMENTATION.md) for the full workflow, report paths and fixture scope. These are reproduction instructions, not a new execution in this documentation pass.
+**Fixed-backend Android E2E (scheduler branch).** From the repository root, start `python backend/test_support/fixed_live_e2e_server.py --host 0.0.0.0 --port 8000`; with an Android emulator running, use `cd frontend` and `bash ./gradlew --no-daemon :app:connectedLiveDebugAndroidTest`. Local emulator default is `http://10.0.2.2:8000/api/v1`. CI instead uses `adb reverse tcp:8000 tcp:8000` and `-PlicensePlanner.apiBaseUrl=http://127.0.0.1:8000/api/v1`. See the [pinned automation guide](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/66a225d8dee66b946887da7231fe397c87a92d4d/docs/TESTING_DOCUMENTATION.md) for the full workflow, report paths and fixture scope. Execution results are recorded separately in §2.2.
 
 **Model scenario runs** (not in CI). These need `OPENROUTER_API_KEY` in the environment or `backend/.env`, network access and OpenRouter credit. Run from `backend/` as modules:
 
@@ -164,31 +165,60 @@ Results are written to `scenarios/results/<module>/` (Git-ignored).
 
 #### Iteration 3
 
-The following are recorded executions, cross-checked against the [automation evidence](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/66a225d8dee66b946887da7231fe397c87a92d4d/docs/TESTING_DOCUMENTATION.md) and [P30/live evidence](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/66a225d8dee66b946887da7231fe397c87a92d4d/docs/ITER3_TEST_AUTOMATION_AND_P30_EVIDENCE.md). Tests and live calls were not rerun for this documentation update. Test paths and flavors changed since Iteration 2, so counts are not directly comparable.
+The following are recorded executions, cross-checked against the [automation evidence](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/66a225d8dee66b946887da7231fe397c87a92d4d/docs/TESTING_DOCUMENTATION.md) and [P30/live evidence](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/66a225d8dee66b946887da7231fe397c87a92d4d/docs/ITER3_TEST_AUTOMATION_AND_P30_EVIDENCE.md). The table records the original executions. The separate November 6 read-only checks are listed below. Test paths and flavors changed since Iteration 2, so counts are not directly comparable.
 
 | Execution | Date / source | Result and boundary |
 | --- | --- | --- |
 | Local offline reproduction | 2026-11-05, `7c67a10` plus report-validator working tree | Backend 57 planner + 31 adjuster + 62 API = 150 tests passed. Android demo 193/live 191, failures/errors 0, one permission-dependent skip per flavor on Windows. |
 | CI #48 | `b599e4f`, [run 41963702935](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/41963702935) | Backend and Android passed. |
 | CI #57 | `e95db19`, [run 42013613486](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/42013613486) | Backend, Android and Android live E2E passed; API 35 fixed-fixture path, no OpenRouter/public server. |
-| CI #58 | `5216f41`, [run 42028945104](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/42028945104) | Three-job regression run passed. Source documentation dates #57/#58 November 5; the team progress message is titled November 6 but was posted November 5 at 21:46. Use the CI revision/run URL as the execution identity. |
+| CI #58 | `5216f41`, [run 42028945104](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/42028945104) | Three-job regression run passed. Executed November 5; the pinned run and source identify this regression result. |
 | Physical-device HE | 2026-10-30–31, signed APK run `41016125574`, Galaxy S26 Ultra / Android 17 / off-campus LG U+ 5G | Generation, app-restart lookup and recovery reported passed; adjustment conditional on about four retries after HTTP 307. [Device report](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/66a225d8dee66b946887da7231fe397c87a92d4d/docs/iter3-HE/03_device_verification.md). |
 | Calendar export | November 4 report by 손훈일, `codex/iteration-3-calendar-export`, PR #8 base `09d66ef` | Reported 60 feature tests passed, demo/live tests/lint/build passed (546 total tests, two skips), emulator provider inserted two study events and excluded a personal event. This is a separate branch/report, not the scheduler test count or a final physical-device pass. |
-| Calendar reader | November 6 report by 손훈일, local `3093bde` | Reported 16 feature tests passed, demo/live tests/lint and demo build/install passed; emulator provider showed one normal + three recurring + one all-day occurrence. Reader source was unavailable remotely in this review; physical-device/integrated acceptance explicitly pending. |
-| Public server + signed APK | 2026-11-06, signed source `5216f41`, [Prod APK #34](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/42028937748), public `.174` API | Emulator generation/reopen, deadline-insufficient adjustment with original entry retained, and saved adjusted-plan reopen recorded. The record reports matching server revision; this update did not inspect the live server. [Four screenshots](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/66a225d8dee66b946887da7231fe397c87a92d4d/docs/images/iter3-live). No physical-device or calendar-reader acceptance implied. |
-| Physical-device P13 demo | November 6, 18:11 KST; 남경민; signed `5216f41`, Prod APK #34; Galaxy S26 Ultra (SM-S948N), Android 17, LG U+ 5G (Wi-Fi off) | Reported generation, week browsing, reopening after app restart, adjustment from 11/9 19:00 to 11/27 19:00 (exam 11/30), and insufficient-time recovery. HTTP 307 did not recur; its cause remains unknown. [Guide](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/dbb007028c31ae8e2a3eb35cafc155e4caeffe1e/docs/iter3-demo/README.md), [video](https://drive.google.com/file/d/1iN3XWwX0RAyXgFX-ZcGzoq40OhipBL-8/view?usp=sharing) (not reviewed here). Calendar export/reading are absent; their device tests remain pending. |
+| Calendar reader | November 6 report by 손훈일, local `3093bde` | Reported 16 feature tests passed, demo/live tests/lint and demo build/install passed; emulator provider showed one normal + three recurring + one all-day occurrence. Source publication and integrated physical-device acceptance pending. |
+| Public server + signed APK | 2026-11-06, signed source `5216f41`, [Prod APK #34](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/42028937748), public `.174` API | Emulator generation/reopen, deadline-insufficient adjustment with original entry retained, and saved adjusted-plan reopen recorded. The record reports a matching server revision; direct SSH revision verification was unavailable on November 6. [Four screenshots](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/66a225d8dee66b946887da7231fe397c87a92d4d/docs/images/iter3-live). No physical-device or calendar-reader acceptance implied. |
+| Physical-device P13 demo | November 6, 18:11 KST; 남경민; signed `5216f41`, Prod APK #34; Galaxy S26 Ultra (SM-S948N), Android 17, LG U+ 5G (Wi-Fi off) | Reported generation, week browsing, reopening after app restart, adjustment from 11/9 19:00 to 11/27 19:00 (exam 11/30), and insufficient-time recovery. HTTP 307 did not recur; its cause remains unknown. [Guide](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/dbb007028c31ae8e2a3eb35cafc155e4caeffe1e/docs/iter3-demo/README.md), [video](https://drive.google.com/file/d/1iN3XWwX0RAyXgFX-ZcGzoq40OhipBL-8/view?usp=sharing). Calendar export/reading are absent; their device tests remain pending. |
 
-**Measured coverage (November 5 local report)**
+**Coverage against the existing targets - CI #58, November 5**
 
-| Report | Result | Relation to targets |
+Source: [CI #58](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/42028945104), revision `5216f41136a01218766ff5a3e13134d12704a972`. The `backend-coverage` and `android-reports` artifacts were downloaded on November 6. These are measurements from that run, not a rerun or measurements of later local edits.
+
+Combined coverage is **(covered statements/lines + covered branches) / (total statements/lines + total branches)**. Percentages below use the raw counts before rounding.
+
+| Layer | Covered / total statements or lines | Covered / total branches | Combined | Target | Result |
+| --- | --- | --- | --- | --- | --- |
+| Backend domain | 719/849 | 231/330 | 80.6% | 80% | Pass |
+| Backend API, reported files only | 288/404 | 84/148 | 67.4% | 60% | Reported subset passes; full layer unverified |
+| Android demo domain | 193/197 | 122/152 | 90.3% | 80% | Pass |
+| Android live domain | 193/197 | 122/152 | 90.3% | 80% | Pass |
+| Android demo data | 561/601 | 304/363 | 89.7% | 70% | Pass |
+| Android live data | 530/569 | 304/363 | 89.5% | 70% | Pass |
+| Android demo ViewModel | 217/229 | 149/170 | 91.7% | 70% | Pass |
+| Android live ViewModel | 217/229 | 149/170 | 91.7% | 70% | Pass |
+
+Aggregation uses `backend-coverage/coverage.xml` and `android-reports/reports/coverage/test/{demo,live}/debug/report.xml`. Backend domain includes `license_planner/` and `schedule_adjuster/` except `agent.py`, `settings.py` and `cli.py`; API includes `api_server.py`, `api_service.py`, `assessment_service.py` and the intended `study_plan_store.py`. Coverage.py XML line hits count covered statements; each branch line's `condition-coverage` supplies covered/total branch exits. Android domain/data use the matching package source-file LINE/BRANCH counters, and ViewModel uses source filenames ending in `ViewModel.kt`. Other UI files are excluded from that ViewModel denominator.
+
+`study_plan_store.py` and `openrouter_client.py` are missing from `.coveragerc`'s report include list. The full API target cannot be certified until plan-store coverage is included. Updating that build/test configuration is pending implementation; the target has not been lowered. The report validator checks report presence/denominators and test failures, and does not enforce percentage targets.
+
+![Iteration 3 backend coverage report](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-02/images/iter3-backend-coverage.png)
+
+![Iteration 3 Android coverage report](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-02/images/iter3-android-coverage.png)
+
+**Release and verification status - November 6**
+
+| Item | Evidence / current finding | Remaining check |
 | --- | --- | --- |
-| Backend | 1,642 statements, combined total 68%; XML line 70.77%, branch 58.92% | Aggregate only. It does not establish the separate domain 80% / API 60% targets. |
-| Android demo JaCoCo | 1,082/2,326 lines (46.5%), 253 project classes | Whole-app line denominator includes UI; not the domain/data/ViewModel target measurement. |
-| Android live JaCoCo | 1,051/2,294 lines (45.8%), 251 project classes | Layer targets and combined line/branch results were not reaggregated in the supplied summary. |
+| Demo delivery | `iteration-3-demo`, based on `66a225d`; its English root README links signed source `5216f41`, [Prod APK #34](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/42028937748) and the video. The two source revisions have identical application/build/test content; their difference is documentation. | Calendar features require a separate integrated build. |
+| Older APK compatibility | At published scheduler source `66a225d`, study adjustment requires `exam_date`. The old HE/client and export-branch client omit it. Use the signed scheduler APK for current demo adjustment; the old Drive HE APK is a historical artifact. | Stored-deadline compatibility/recreation work is planned in the scheduler follow-up; local edits are not a deployed fix. |
+| Calendar UAT | Export: `feat/calendar-export` / `bf72249`. Scheduler: PR #11 / `66a225d`. Reader: reported local `3093bde`; no matching remote branch on November 6. | Publish the reader, integrate one APK and run frozen US-C8/US-C9 on a physical device. |
+| AI evaluation identity | November 4 run: server revision unconfirmed, model unknown, temperature/decoding settings and deployed prompt version unrecorded. | Historical results are not fully reproducible. A future run needs a recorded manifest; current defaults cannot establish old runtime settings. |
+| Public connectivity | November 6 read-only `deploy/verify_public_api.py`: PASS, healthy public API and five questions. SSH revision query failed with connection reset. | Running server revision/configuration remains independently unverified. No production writes or model calls were made for these checks. |
+| Privacy | Unauthenticated `GET /study-plans` returned 100 plans containing 33 external-event rows on November 6. Only aggregate counts are reported here. | Busy times are publicly readable even without event titles; access control and retention policy remain unresolved. |
+| Retention | Code retains 100 generated CSVs in the shared store; the public list was at that limit. | No evidence ties a missing historical HE CSV to pruning. Check its exact identity and a 404 before concluding it was removed; no historical HE plan identifier is recorded in the device report. |
+| HTTP 307 | Historical intermittent adjustment error; later demo/evaluation runs did not reproduce it. | Cause and targeted fix/retest remain open. |
+| Frozen UAT risks | US-B6 criterion 5 depends on allocation quality that failed T5; US-C3 criterion 3 requires success without retry despite the intermittent 307. | Preserve criteria and record failures as failures. No first-attempt pass is inferred from a later retry. |
 
-The original layer targets remain unchanged. Their current pass/fail status is **unverified**, not inferred from a green CI badge. `scripts/verify_test_evidence.py` checks missing/empty reports, nonzero production denominators and JUnit failures/errors; it does not enforce those percentages. `study_plan_store.py` and `openrouter_client.py` remain outside `.coveragerc`'s report include list.
-
-Artifacts: `backend-coverage`, `android-reports`, `android-debug-apks`, `android-live-e2e-evidence` (7-day retention). The signed release artifact belongs to `prod-apk.yml` (30 days); debug APKs are not evaluator release artifacts. The HTTP 307 cause remains unresolved. Later non-reproduction does not close it.
+Artifacts have seven-day retention; signed APK artifacts have 30-day retention. Dated device and model records cover their stated flows only.
 
 #### Iteration 2: run on 2026-10-19, branch `iteration-2-demo`, commit `f1cc42e`
 
@@ -277,7 +307,7 @@ These runners and their committed results were written in Iteration 1 (2026-10-0
 | Gap | Impact | Action (owner, iteration) |
 | --- | --- | --- |
 | `study_plan_store.py` is not in the `include` list of `backend/.coveragerc` (`demo_agents.py`, also listed in Iteration 2, was removed; `openrouter_client.py`, added later, is also missing) | The plan store and model client are tested but their coverage is not measured | Add both to `.coveragerc` (Iter 3) |
-| Historical Iteration 2 backend API layer was at 56% against a 60% target; current layer reaggregation is not supplied | At the Iteration 2 measurement, `api_tests` exercised only the plan routes. Several parts of `api_server.py` were not run by those tests: config loading (`load_api_config`), server start-up (`main`), the CORS preflight (`do_OPTIONS`), the health, availability, certification and question GET routes, and their error branches. `api_server.py` was at 48%; current coverage by layer needs a new aggregation. | Add HTTP tests for these routes and error branches (Iter 3) |
+| Historical Iteration 2 API coverage was 56% against 60%; CI #58 reported subset is 67.4% | At the Iteration 2 measurement, `api_tests` exercised only the plan routes. Several parts of `api_server.py` were not run by those tests: config loading (`load_api_config`), server start-up (`main`), the CORS preflight (`do_OPTIONS`), the health, availability, certification and question GET routes, and their error branches. `api_server.py` was at 48%; the current full API denominator still needs the plan store. | Add HTTP tests for these routes and error branches (Iter 3) |
 | Historical Iteration 2 backend domain logic was at 77% against an 80% target; current layer reaggregation is not supplied | At the Iteration 2 measurement, most uncovered lines were input-validation branches. The legacy problem-results CSV reader in `license_planner/csv_io.py` (50%) had no tests. The checks in `license_planner/tools.py` (66%) that reject invalid AI tool arguments (bad topic mappings and weights) were not triggered in that run; current gaps need confirmation from current reports. | Add tests with invalid inputs and invalid tool arguments for these two files (Iter 3) |
 | Plan list is kept only for the current app process | Restarting the app clears the list, though server files remain | Resolved: plans are saved on the device (PR #4) and tested by `PlanPersistenceViewModelTest` and `AtomicFilePlanStoreTest` |
 | Live model planning, Compose interaction/rendering and calendar-provider behavior are outside the fixed-fixture CI path | Fixed E2E verifies HTTP/serialization/storage, not these experiences | Keep live-model evaluation and manual device/provider acceptance separate |
@@ -286,7 +316,7 @@ These runners and their committed results were written in Iteration 1 (2026-10-0
 
 ## 3. AI Module Testing
 
-The 37-case Iteration 3 evaluation is complete and merged in [PR #10](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/10). Its overall result is **FAIL (T5)**. The exact deployed revision and model were not recorded; the result is not evidence for the later scheduler branch. The historical Gemini evaluation below is preserved separately.
+The 37-case Iteration 3 evaluation is complete and merged in [PR #10](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/10). Its overall result is **FAIL (T5)**. Its provenance limits are listed in the release and verification table in §2.2. The historical Gemini evaluation below is preserved separately.
 
 ### Iteration 2: plan generation performance test (already done)
 
@@ -348,13 +378,13 @@ The 37-case Iteration 3 evaluation is complete and merged in [PR #10](https://gi
 
 ### Iteration 3 plan
 
-The original commitment was at least 30 frozen cases and thresholds committed before execution. The delivered [plan at `0f38942`](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/0f38942/docs/iter3-ai-eval/README.md) defines **37 cases**: weak-topic allocation 10, availability 8, busy events 6, input/capacity boundaries 6, adjustment 5, self-assessment text 2. [Results](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/d8f5de89d5ef33eb7581ca9ae3d040137dd7ee12/docs/iter3-ai-eval/RESULTS.md) and [raw records](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/d8f5de89d5ef33eb7581ca9ae3d040137dd7ee12/docs/iter3-ai-eval/results_20261104T141642) are at `d8f5de8`.
+The original commitment was at least 30 frozen cases and thresholds committed before execution. The plan/cases were committed at **14:12:58 KST on November 4** in `0f38942da605780ee6e3d8eafbf7035255ae0020`; the run directory records a **14:16:42 KST** start. The frozen input is [`docs/iter3-ai-eval/cases.json`](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/0f38942da605780ee6e3d8eafbf7035255ae0020/docs/iter3-ai-eval/cases.json). PR #10's original commits preserve this ordering; the later squash commit `dbf31ef` contains both plan and results and is not the pre-registration timestamp. The delivered [plan at `0f38942`](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/0f38942/docs/iter3-ai-eval/README.md) defines **37 cases**: weak-topic allocation 10, availability 8, busy events 6, input/capacity boundaries 6, adjustment 5, self-assessment text 2. [Results](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/d8f5de89d5ef33eb7581ca9ae3d040137dd7ee12/docs/iter3-ai-eval/RESULTS.md) and [raw records](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/d8f5de89d5ef33eb7581ca9ae3d040137dd7ee12/docs/iter3-ai-eval/results_20261104T141642) are at `d8f5de8`.
 
 Model-dependent cases run three times; deterministic rejections run once. The plan schedules 105 generation and 15 adjustment calls, sequentially with no automatic retry. Timeout is 120 seconds. One adjustment was not sent because its prerequisite generation failed: **119 actual requests = 105 generation + 14 adjustment**. Raw records contain 96 generation HTTP 200, six expected 422, three generation 502, and 14 adjustment HTTP 200; successful generation hard checks had zero violations. The planned adjustment denominator remains 15, so T8 counts the failed prerequisite as a failed attempt.
 
 ### Iteration 3 results — November 4, 14:16–14:50 KST
 
-Target: public `.174` API. The report names code baseline `main` / `09d66ef`, but `summary.json` explicitly records server commit as unconfirmed and model as `unknown`. Do not replace these with the configured default model or the later deployed revision.
+Target: public `.174` API. The report names code baseline `main` / `09d66ef`, but `summary.json` explicitly records server commit as unconfirmed and model as `unknown`. The configured default and later deployment do not establish this run's runtime identity.
 
 | Threshold | Frozen criterion | Recorded result | Verdict |
 | --- | --- | --- | --- |
@@ -379,7 +409,9 @@ Target: public `.174` API. The report names code baseline `main` / `09d66ef`, bu
 - Utilization median was 52.6%; mean fraction of sub-15-minute sessions was 20.8% (report-only goal ≤10%); maximum same-case topic-share range was 0.267. These remain improvement items.
 - The evaluator sends fixed busy-event inputs directly to the API. Its successful overlap checks do not establish Android permission behavior or actual device-calendar import.
 
-**Reproduction:** use the pinned evaluation README and `run_eval.py` from `docs/iter3-ai-eval/`. The live command is `python run_eval.py --base-url <public-api-url> --server-commit <verified-server-sha> --model <verified-model>`. It makes paid model calls and writes shared server plans; it was not executed during this documentation pass.
+**Reproducibility manifest for the next run:** record the server commit, runner/cases commit and hashes, model/provider, temperature and other decoding fields (explicitly distinguish omitted/provider-default values), reasoning effort, output-token and agent-step limits, effective prompt/tool-schema version or hashes, UTC/KST run times, inputs, request counts and raw responses. Model defaults in source are reference settings until the deployed process is verified. The November 4 missing values remain unknown; no retrospective values are asserted.
+
+**Reproduction:** use the pinned evaluation README and `run_eval.py` from `docs/iter3-ai-eval/`. The live command is `python run_eval.py --base-url <public-api-url> --server-commit <verified-server-sha> --model <verified-model>`. It makes paid model calls and writes shared server plans; a rerun requires a separate controlled evaluation window and recorded server configuration.
 
 ## 4. Acceptance Testing
 
@@ -397,11 +429,11 @@ Seven user stories from [Requirements → User Stories](Requirements-and-Specifi
 | US-C8 | Add study sessions to the phone calendar | Sessions appear where the user already looks |
 | US-C9 | Plan around existing phone calendar events | Main difference from generic study planners |
 
-**Additional expectations from the November 2 KakaoTalk assignment**
+**Additional planned coverage**
 
-The frozen seven-story table above is retained. The assignment also requested US-B7 insufficient-time recovery, stronger weakness-based allocation checks for US-B3, and reapplying calendar conflicts to a saved plan under US-C9. Record these as additional planned acceptance coverage; no pass is claimed and no frozen criterion is silently replaced. The AI-evaluation T5 failure is relevant to US-B3; the current input/submission check alone does not establish personalization.
+The frozen seven-story table above is retained. Additional work covers US-B7 insufficient-time recovery, stronger weakness-based allocation checks for US-B3, and future saved-plan calendar recovery. Saved-plan recovery is outside the frozen US-C9 new-plan criteria, consistent with Requirements §5.2. No acceptance pass is recorded for these additions. The AI-evaluation T5 failure is relevant to US-B3; the current input/submission check alone does not establish personalization.
 
-For the additional US-C9 saved-plan case: add an event overlapping an existing study session, explicitly reapply calendar changes, and verify only conflicting study moves, topics/durations and nonconflicting rows are preserved, and no-slot failure leaves the old plan unchanged. Calendar reading for a new plan and one-way export do not satisfy this case.
+For future saved-plan calendar recovery: add an event overlapping an existing study session, explicitly reapply calendar changes, and verify only conflicting study moves, topics/durations and nonconflicting rows are preserved, and no-slot failure leaves the old plan unchanged. Calendar reading for a new plan and one-way export do not satisfy this case.
 
 **Common setup**
 
@@ -411,7 +443,7 @@ For the additional US-C9 saved-plan case: add an event overlapping an existing s
 | Backend | Deployed server, `http://swpp26t02.147-46-242-174.sslip.io/api/v1` |
 | Device and network | Android phone on mobile data (Wi-Fi off) |
 | Tester | A team member who did not implement the story under test |
-| Certification and dates | 컴퓨터활용능력 2급 필기; preparation start 11/4, exam 11/25 (if these dates are in the past on the test day, shift both by the same number of weeks) |
+| Certification and dates | 컴퓨터활용능력 2급 필기; preparation start 11/9, exam 11/30 (if these dates are in the past on the test day, shift both by the same number of weeks) |
 | Experience level | "기본 기능은 알아요" |
 | Diagnostic answers | Q1 B, Q2 B, Q3 "I don't know yet", Q4 B, Q5 C |
 | Study times | Mon, Wed, Fri 19:00 for 1 h 30 min; Sat 10:00 for 2 h; other days 0 h |
@@ -451,7 +483,7 @@ A story passes only if every criterion listed for it is met in one run. The test
 **Criteria**
 1. While the plan is being generated, the app shows a progress message and does not close.
 2. The plan appears within 120 seconds. The time is recorded.
-3. Every session is between 11/4 and 11/24, on Mon, Wed, Fri or Sat, inside the entered study times, and no two sessions overlap.
+3. Every session is from 11/9 until before the exam on 11/30, on Mon, Wed, Fri or Sat, inside the entered study times, and no two sessions overlap.
 4. The user can move between weeks and see the sessions for each day.
 5. 함수와 데이터 관리 and 차트와 분석 each receive more total study time than 스프레드시트 기본.
 
@@ -534,3 +566,18 @@ The device HE, evaluation harness, fixed-fixture CI, public-server emulator and 
 ## 5. Alpha & Beta Testing
 
 *To be completed in Iteration 5.*
+
+
+## 6. Heuristic Evaluation
+
+The revised submitted **team2-iter3-he.xlsx** consolidates three evaluators: 이예원 (Team 16), 이민규 (Team 11), and 윤유상 (Team 9). Across the workbook's 33 records, 32 have ratings: 16 rated 0, six rated 1, seven rated 2 and three rated 3; one additional comment is unrated. The ten ratings at severity 2-3 are individual evaluator records, not ten distinct bugs.
+
+| Major issue / improvement area | Evaluation finding | Planned response and status |
+| --- | --- | --- |
+| Schedule usefulness and flexibility | Severity 3: unused availability, uneven distribution and fragmented adjustment results; cross-midnight input is limited. | Define allocation/block-length policy and reproduce adjustment differences on fixed inputs. Overnight availability needs an agreed frontend/backend contract. |
+| Help and calendar meaning | Severity 3/2: missing help and unclear calendar-add step. | Add a short example-based tutorial and explain device plan saving versus one-way calendar copies. Planned. |
+| Navigation and control | Severity 2: surprising Back behavior, draft continuation and lack of plan deletion. | Reproduce on the evaluated/current APKs; define draft and deletion scope before changing behavior. |
+| Result wording and saved state | Mixed English/technical wording and confusion about saving adjustment results. | Show clear old/new times and persistence state. Revised workbook reports local backend summary work; release/APK verification is pending. |
+| Input and error feedback | Study-time controls, apparent preselected answers and network/server error distinctions need checking. | Reproduce answer/state behavior and verify offline/timeout/HTTP recovery while preserving inputs. |
+
+The workbook's **Priority Findings**, **Evaluation Details** and **Improvement Plan** retain the evaluator-specific reasons, source cells and follow-up conditions. Backend wording/utilization-summary work is reported as local, uncommitted and undeployed, with 147 offline tests; it is not a released HE fix. The full improvement plan also retains question expansion, result accessibility and official-date selection as separate scope decisions. The failed AI weakest-topic criterion and unresolved HTTP 307 remain open alongside the usability findings.
