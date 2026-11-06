@@ -6,10 +6,11 @@
 > | Iteration 2 | 2026-10-19 | Described the architecture, plan storage, the plan list and adjustment APIs, the integration demo mode, and the Iteration 2 design decisions |
 > | Iteration 3 | 2026-11-02 | Updated to `iteration-3-pr4-base`: OpenRouter model client, plans saved on the device, `demo`/`live` variants only (integration variant and `--demo` server removed), explicit reload after an uncertain adjustment, deployment architecture, and decisions D10–D12. Removed part A and practical-exam content. |
 > | Iteration 3 | 2026-11-03 | Updated the wireframe section to the reorganized Figma: four status tiers and the S/C/V/A/E/K/P screen IDs mapped to app routes |
+> | Iteration 3 | 2026-11-06 | Reconciled deployment/source provenance, scheduler deadline contract, one-way export and reported calendar reading. Checked Figma overview `2209:2393`; retained planned connected-calendar and check-in flows. |
 
 # Design Overview
 
-This page describes `iteration-3-pr4-base`, the branch that the deployed server and the evaluator APK were built from. `main` has the same app and backend code (PR #4) without the deployment files.
+The shared baseline is `main` at `dbf31ef` (PR #8 deployment/HE work and merged PR #10 evaluation documentation). Scheduler/CI changes are separately in open [PR #11](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/11), `iteration-3-scheduler` at `66a225d`. Calendar export is on `feat/calendar-export` at `bf72249`. Calendar reading is reported at local `3093bde`, not independently source-reviewed here. This page distinguishes the design target, implementation branches and dated runtime evidence; no single APK is claimed to contain every feature.
 
 License Planner has three parts:
 
@@ -33,9 +34,9 @@ Android (liveRelease APK) --HTTP--> Nginx :80 /api/v1/ --> api_server.py 127.0.0
 ```
 
 - Public API: `http://swpp26t02.147-46-242-174.sslip.io/api/v1`. Port 8000 is not exposed.
-- The server runs a checkout of `iteration-3-pr4-base`; generated plan CSVs are stored inside that checkout.
-- The OpenRouter key exists only in the server's `backend/.env`.
-- Setup, update and verification steps are in [`[deploy/README.md](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iteration-3-pr4-base/deploy/README.md)`](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iteration-3-pr4-base/deploy/README.md).
+- The October 30 deployment used `iteration-3-pr4-base`. The November 6 live-verification record reports server and signed APK source `5216f41` on `iteration-3-scheduler`. These are dated records, not a fresh inspection of the running server. Generated plan CSVs remain inside the configured output directory and must be preserved on update.
+- OpenRouter credentials are server-only (process environment or server-local configuration); never included in the Android app or documentation.
+- Setup, update and verification steps are in [deploy/README.md](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/66a225d8dee66b946887da7231fe397c87a92d4d/deploy/README.md).
 
 ### Main flows
 
@@ -44,14 +45,14 @@ Android (liveRelease APK) --HTTP--> Nginx :80 /api/v1/ --> api_server.py 127.0.0
 2. Enter the preparation and exam dates.
 3. Choose a level and answer the diagnostic questions.
 4. Set the weekly availability.
-5. The app calls `POST /study-plans`.
+5. In the reported calendar-reader branch, the user may explicitly load calendar busy intervals before generation; denial/empty states permit calendar-free continuation. Other reviewed branches still supply no device calendar events. The app calls `POST /study-plans` with whatever `busy_schedules` are available.
 6. The plan is shown by week and day and saved on the device.
 
 **Plan adjustment**
 1. On the home screen, choose **Adjust a plan**.
 2. The app shows the plans saved on the device.
 3. Select a plan, then select a missed study session.
-4. The app calls `POST /schedules/adjust`.
+4. The app calls `POST /schedules/adjust`. On the scheduler branch it includes the saved creation request's `exam_date`; the backend rejects missing deadlines for study rows and refuses a continuation that cannot end by that deadline.
 5. The server updates the same file and returns the new rows, which the app displays and saves on the device.
 
 # Frontend Design
@@ -88,8 +89,8 @@ The UI follows the team's [Figma wireframes](https://www.figma.com/design/bBGUci
 | Tier | Status | Contents |
 | --- | --- | --- |
 | 1 · 구현됨 | Implemented (Android commit `25fc235`) | Saved plans (S01–S06), plan creation (C01–C10), plan viewing (V01–V03), plan adjustment (A01–A09) |
-| 2 · 구현됨 · 기기 검증 전 | Implemented on `feat/calendar-export` (`11dae93`), not merged to `main`; device check not done yet | Calendar export (E01–E04) |
-| 3 · 다음 계획 · 구현 전 | Agreed next scope; not in the app | Calendar interactions (K01–K10), study check-in (P01–P03) |
+| 2 · 구현됨 · 기기 검증 전 | Implemented on `feat/calendar-export` (`bf72249`, implementation `11dae93`); November 4 emulator-provider integration reported, final integrated physical-device acceptance pending | Calendar export (E01–E04) |
+| 3 · 다음 계획 · 구현 전 | Agreed design target; connected event-edit recovery and study check-in are not established as implemented. Reported read-only busy-event import is a separate, narrower feature. | Calendar interactions (K01–K10), study check-in (P01–P03) |
 | 4 · 장기 구상 · 현재 범위 아님 | Long-term vision; out of scope | The original A–C wireframes (01 Goal … 10a), kept for reference only |
 
 Every screen uses the same example data: 계획 1 · 컴퓨터활용능력 2급, preparation from 11월 4일, written exam on 11월 29일. In each section the main flow runs left to right and variants sit below their parent screen. Each frame has a note listing its links; prototype starting points are S01 홈, E01, K01, P01 and 01 Goal. A second page, **02 · Brand & assets**, holds the app icon (charcoal `#1A1A1A` and white, a planner with an ascending check) as the master and launcher foreground components.
@@ -116,13 +117,26 @@ Every screen uses the same example data: 계획 1 · 컴퓨터활용능력 2급,
 
 Compared with the original wireframe "08 Plan", the implemented plan screen drops the readiness badge, the practical-exam timeline, the reserve day and the per-session instructions.
 
-**Adjustment result text (decided):** the adjust response's `agent_summary` is model text that may be in English or contain dates like "11/04 19:00", so the app neither shows nor stores it. The app builds the line itself from the moved row, for example "차트와 분석 · 11월 4일 (수) 19:00 → 11월 27일 (금) 19:30", and shows it in the "계획이 조정됐어요" box (only the new time if the earlier row is unknown). The generation summary (`_build_summary`) is shown as "계획 요약" without an AI tag. No server change is needed. The code change is in commit `d576a00`, which has not been pushed yet; `feat/calendar-export` was branched before it, so `PlanAdjustmentScreen` may conflict when the two are merged.
+**Adjustment result text:** the intended localized old → new time description and generation label “계획 요약” remain a design direction. Source reviewed at `66a225d` still reads `plan.current.agentSummary` in `PlanAdjustmentScreen` and uses “AI가 작성한 설명” in `PlanScreen`. The previously mentioned local `d576a00` is not evidence that these copy changes shipped. Keep this implementation difference visible; generation summaries are assembled by server code, so the current label does not prove model authorship.
 
-#### Tier 2: calendar export (implemented, device check pending)
+#### Tier 2: calendar export (implemented, final device acceptance pending)
 
 E01 내보내기 진입 (plan screen with "캘린더에 N개 일정 추가") → E02 캘린더 선택 (permission check and request, denied, loading, read failure, no writable calendar, nothing to export) → E03 추가 확인 (separate demo variant) → E04 추가 결과 (adding, partly added, result unknown, cannot add to calendar, cannot export, calendar check failed). E01 also has variants for an adjusted saved plan, a disabled button and a plan with no study sessions.
 
 This is a one-way copy of all study sessions in the current plan, including past ones; existing events are not exported. The user must choose the destination calendar; there is no default. Each export creates new copies, and later adjustments do not change them, so the confirmation text must not suggest syncing, automatic updates or rollback.
+
+### Reported calendar reading and deterministic scheduling
+
+The November 6 KakaoTalk report identifies local branch `codex/iteration-3-calendar-read`, commit `3093bde`, with `CalendarReadRepository`, `AndroidCalendarReadRepository`, `PlanFormViewModel` and `AvailabilityScreen` changes. It reports:
+
+- An explicit calendar-load action before generation, permission retry/settings and calendar-free continuation on denial or no events.
+- `CalendarContract.Instances` occurrences for recurring events, whole-day blocking for all-day events, and invalidation when preparation/exam dates change.
+- Busy time ranges passed as the existing `busy_schedules` contract without reading or sending personal event titles.
+- Demo/live unit tests and lint, 16 feature tests and emulator-provider checks using one normal, three recurring and one all-day occurrence. Physical-device checks were explicitly deferred.
+
+No matching remote reader branch was found during this review; these remain attributed teammate reports. They do not establish connected event links, updates of previously exported events, or saved-plan calendar-conflict recovery.
+
+The source-reviewed scheduler at `66a225d` subtracts busy intervals from availability before both capacity calculation and placement. Intervals are `[start, end)`, so adjacent events are allowed and overlapping busy intervals must not remove capacity twice. It reuses the existing Python scheduler rather than adding an external dependency. The [approach and input contract](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/66a225d8dee66b946887da7231fe397c87a92d4d/docs/P30_SCHEDULER_APPROACH.md) document the decision and fixed-input checks.
 
 #### Tier 3: next plan (not implemented)
 
@@ -137,6 +151,10 @@ The original A–C wireframes (job posting and resume analysis, feasible certifi
 The wireframe notes state two rules that the implementation keeps:
 - **Deterministic edge cases:** all failure and edge-case decisions (such as not enough time or no free slot) are made by deterministic code, not by the AI.
 - **Changing the exam date keeps the completed diagnosis.**
+
+### Figma reference review — 2026-11-06
+
+Design context and a screenshot of [overview `2209:2393`](https://www.figma.com/design/bBGUci8yPyPwFP6dHnUszW?node-id=2209-2393) were inspected. They retain S01–S06, C01–C10, V01–V03, A01–A09, one-way E01–E04, and the separate K01–K10/P01–P03 target flows. This review checked the overview and preserved the existing detailed frame mapping; it did not edit Figma or claim a new full-screen visual acceptance run. Implementation status comes from the source/evidence above, not from the presence of a wireframe.
 
 ### UI state model
 
@@ -193,7 +211,7 @@ There is no automatic fallback to another model or to demo data. A missing key r
 
 # Database Design
 
-There is no database server. Data is kept in files on the server and in one JSON snapshot on the device. This suits a single-user app and is easy to inspect.
+There is no database server. Data is kept in shared files on the server and in one JSON snapshot on each device. There are no user accounts or server-side per-user isolation; a device-local plan list is not an access-control boundary.
 
 | Data | Location | Format |
 | --- | --- | --- |
@@ -249,12 +267,13 @@ Base path `/api/v1`. All bodies are JSON (UTF-8). Errors use the shape `{"error"
 
 ### `POST /schedules/adjust`
 
-Request:
+Request (scheduler branch; study rows require `exam_date`):
 
 ```json
 {
   "schedule_csv_file": "license_planner/output/study_plan_20261017T120000000000+0900_ab12cd34.csv",
   "schedule_id": "study-1",
+  "exam_date": "2026/11/30/09/00",
   "schedules": [{"schedule_id": "study-1", "start_date": "2026/10/19/18/00", "end_date": "2026/10/19/19/00", "topic": "Functions"}],
   "weekly_availability": {"monday": [{"start": "18:00", "end": "21:00"}]}
 }
@@ -262,19 +281,20 @@ Request:
 
 Response (200): the same `schedule_csv_file` and `schedule_csv_url`, plus the updated `schedules`, `schedule_csv`, `action` (`rescheduled_study` or `removed_external`), `target_schedule_id`, `agent_summary` and `tool_calls`.
 
-If `schedule_csv_file` is omitted, the legacy non-persistent mode is used: nothing is saved and the file fields are absent.
+If `schedule_csv_file` is omitted, the legacy non-persistent mode is used: nothing is saved and the file fields are absent. On the scheduler branch, the study-row deadline requirement also applies in this mode. Older clients without `exam_date` are incompatible with this study-adjustment request validation and receive 422. The server uses the supplied date; it is not stored in the CSV or independently authenticated.
 
 ### Status codes
 
 | Status / code | Meaning | App behavior |
 | --- | --- | --- |
-| 422 `INVALID_INPUT` | Invalid fields, duplicate IDs, missing target, unusable availability, or insufficient capacity before generation (`NOT_ENOUGH_TIME`) | Show a Korean explanation and keep the inputs |
+| 422 `INVALID_INPUT` | Invalid fields, duplicate IDs, missing target, unusable availability; scheduler study adjustments also reject a missing `exam_date` | Show a Korean explanation and keep the inputs |
+| 422 `NOT_ENOUGH_TIME` | Proven infeasibility before generation, or no deadline-bounded adjustment slot on the scheduler branch | Preserve inputs and existing plan; explain insufficient time before the exam |
 | 404 `PLAN_NOT_FOUND` | Plan file missing or pruned | Refresh the list |
 | 409 `PLAN_CONFLICT` | Stale snapshot or competing update | Offer 최신 계획 불러오기; never overwrite |
-| 500 `STORAGE_ERROR` | Unreadable or malformed plan file | Show a storage error |
+| 500 `STORAGE_ERROR` | Unreadable or malformed plan file | Current Android maps this to a generic server failure with retry; specific storage wording is not implemented |
 | 502 / 503 `UPSTREAM_ERROR` | Model provider failure (502) or missing key (503) | Show an error with retry |
 
-The full contract is in [`[backend/FRONTEND_INTEGRATION_GUIDE.md](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iteration-3-pr4-base/backend/FRONTEND_INTEGRATION_GUIDE.md)`](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iteration-3-pr4-base/backend/FRONTEND_INTEGRATION_GUIDE.md).
+The scheduler-branch contract is in [backend/FRONTEND_INTEGRATION_GUIDE.md](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/66a225d8dee66b946887da7231fe397c87a92d4d/backend/FRONTEND_INTEGRATION_GUIDE.md). The older `main` baseline must not be assumed to enforce the new study-adjustment deadline.
 
 # Key Design Decisions
 
@@ -292,3 +312,6 @@ The full contract is in [`[backend/FRONTEND_INTEGRATION_GUIDE.md](https://github
 | D10 | **(Iter 3)** One shared OpenRouter client; the model is chosen by server configuration (`OPENROUTER_MODEL`) | Call one provider's SDK directly from each agent | Both agents share one request path and error mapping, and the model can change without changing the app or the API contract. Uses only the standard library. |
 | D11 | **(Iter 3)** Save the plan list on the device as one atomically replaced JSON snapshot | Keep plans only in memory; import the server's list | Plans must survive closing the app. The server's list lacks the original creation inputs, and each device should see only its own plans. |
 | D12 | **(Iter 3)** Deploy behind Nginx on the course server over HTTP; the release APK allows cleartext only to that host | HTTPS with a custom domain; expose the Python server directly | The course server provides HTTP only. Nginx is the only public listener, and limiting cleartext to one host keeps the exception narrow. |
+| D13 | **(Iter 3, scheduler branch)** Extend the existing deterministic scheduler; subtract supplied busy intervals before capacity and placement | Import study-planner, PrepFlow or task_scheduler as dependencies | Reuses the Python request/storage contracts and keeps conflict rules testable without a model. External projects supplied ideas only. |
+| D14 | **(Iter 3, scheduler branch)** Require the original `exam_date` in study-adjustment requests and bound candidate end times by it | Unbounded continuation; redesign CSV storage | Addresses the 4/14 beyond-exam adjustments found in evaluation with a small contract change. Legacy clients must be updated; persisted server-side deadline metadata remains absent. |
+| D15 | **(Iter 3)** Keep one-way export, reported busy-event reading, and planned connected-calendar recovery distinct | Describe all calendar work as synchronization | Export has no persistent event link; reading busy intervals for generation does not implement later calendar-edit recovery. |

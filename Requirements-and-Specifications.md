@@ -1,51 +1,4 @@
-<html><head></head><body><h1>Requirements &amp; Specifications</h1>
-<blockquote>
-<p><strong>Revision history</strong></p>
-
-Version | Date | Changes
--- | -- | --
-Iteration 1 | 2026-10-09 | Initial MVP: certification selection, diagnostic assessment, weekly availability, AI study-plan generation
-Iteration 2 | 2026-10-19 | Added plan list, missed-session selection, plan adjustment and saving, conflict/timeout handling, and the deterministic integration demo. Recorded the plan-generation performance results and P0 improvements.
-Iteration 2 follow-up | 2026-10-22 | Updated P0 plan-generation improvement status from Git history: implemented on feat/iteration2-plan-adjustment; the iteration-2-demo snapshot remains at f1cc42e.
-2.2 | 2026-10-22 | Added full Connextra-form user stories and Given-When-Then acceptance criteria. Existing requirements and implementation details are retained.
-2.3 | 2026-10-22 | Clarified that the current MVP supports only the Computer Specialist Level 2 written exam and that additional certifications are a post-MVP extension.
-3.0 | 2026-11-02 | Added US-C9 (plan around existing calendar events). Selected the seven user stories for the User Acceptance Test (UAT); they are frozen from Iteration 3.
-3.1 | 2026-11-02 | Removed US-A1 (job-posting analysis) and US-A2 (certification recommendations) from scope. Rewrote the abstract, customer and competitive landscape to match. Split Section 9 into decided limits, known limitations and open decisions, and removed outdated items. Replaced "MVP" wording with the supported scope.
-3.2 | 2026-11-02 | Removed US-A3 and all practical-exam (실기) content: the app does not show stages it does not support. Brought requirements in line with iteration-3-pr4-base: OpenRouter model, plans saved on the device, demo/live variants only (the integration variant and --demo server were removed), merged FR-9/FR-10, explicit reload after an uncertain adjustment, deployment.
-
-
-<h2>8. Plan Generation Performance (Iteration 2)</h2>
-<p>Plan generation from the Iteration 1 demo (<code>iteration-1-demo</code> branch) was evaluated with two primary metrics:</p>
-<ol>
-<li><strong>Time distribution:</strong> the standard deviation of the share of each available window that is used for study.</li>
-<li><strong>Topic distribution:</strong> the correlation coefficient between the time allocated to each topic and the diagnostic results for that topic.</li>
-</ol>
-<p>Results, the reproduction procedure and the prioritized improvements are in the <a href="https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iter2/docs/performance/License_Planner_Task3_Report_KO.pdf">License Planner Task 3 performance report</a> (Korean). Summary:</p>
-<ul>
-<li>77/85 live runs succeeded (90.6%), and every successful plan was valid.</li>
-<li>Weak topics received more time (r ≈ −0.82 to −1.00).</li>
-<li>All 8 failures were HTTP 502 from the agent step limit, 5 of them on a 1-minute-capacity input.</li>
-</ul>
-<p>See <a>Testing Documentation §3</a>.</p>
-<p>The P0 improvements from the report became requirements FR-9 and FR-10 and were merged into <code>main</code> in PR #4 (<code>882f060</code>). These measurements used Gemini; the backend now uses an OpenRouter model, and the Iteration 3 AI evaluation is reported in <a>Testing Documentation §3</a>.</p>
-<h2>9. Scope Limits and Open Decisions</h2>
-<h3>9.1 Not supported</h3>
-<p>These are decided. The app does not do them.</p>
-<ul>
-<li><strong>Other certifications and the practical exam (실기):</strong> the app plans for the 컴퓨터활용능력 2급 written exam (필기) only and does not show other certifications or exam stages it cannot plan for.</li>
-<li><strong>Finding a certification (wireframe part A; former US-A1–A3):</strong> job-posting analysis, certification recommendations and the certification path overview were removed in Iteration 3 because they could not be built reliably within the course schedule. The user starts by choosing the certification.</li>
-<li><strong>User accounts:</strong> there is no login or per-user storage. Plans are saved on the device, and the server stores all plans in shared files.</li>
-<li><strong>Validated diagnostic:</strong> the questions are authored examples, not an official or validated diagnostic.</li>
-</ul>
-<h3>9.2 Known limitations</h3>
-<ul>
-<li><strong>Exam-date bound on adjustment:</strong> the plan file does not keep the exam date, so an adjustment can move a session past the exam.</li>
-</ul>
-<h3>9.3 Open decisions</h3>
-<ul>
-<li><strong>Question bank:</strong> five authored spreadsheet questions; computer-general questions are missing. Whether and how to expand it is undecided.</li>
-<li><strong>Re-planning rule:</strong> the wireframes move missed time to the nearest free slot before the exam; the backend moves it after the latest session of the same topic (FR-16). To be reconciled when US-C7 is built.</li>
-</ul></body></html># Requirements & Specifications
+# Requirements & Specifications
 
 > **Revision history**
 >
@@ -59,12 +12,13 @@ Iteration 2 follow-up | 2026-10-22 | Updated P0 plan-generation improvement stat
 > | 3.0 | 2026-11-02 | Added US-C9 (plan around existing calendar events). Selected the seven user stories for the User Acceptance Test (UAT); they are frozen from Iteration 3. |
 > | 3.1 | 2026-11-02 | Removed US-A1 (job-posting analysis) and US-A2 (certification recommendations) from scope. Rewrote the abstract, customer and competitive landscape to match. Split Section 9 into decided limits, known limitations and open decisions, and removed outdated items. Replaced "MVP" wording with the supported scope. |
 > | 3.2 | 2026-11-02 | Removed US-A3 and all practical-exam (실기) content: the app does not show stages it does not support. Brought requirements in line with `iteration-3-pr4-base`: OpenRouter model, plans saved on the device, `demo`/`live` variants only (the `integration` variant and `--demo` server were removed), merged FR-9/FR-10, explicit reload after an uncertain adjustment, deployment. |
+> | 3.3 | 2026-11-06 | Recorded branch-specific calendar/export and scheduler status, the completed AI evaluation and remaining verification gaps. Preserved the frozen UAT set and recorded additional November 2 expectations separately. |
 
 ## 1. Project Abstract
 
-License Planner turns a certification goal into a **personal study plan that fits the user's real schedule** and adapts when they fall behind. The user chooses a certification, answers a short diagnostic, and sets the times they can study. The app combines the diagnostic results with the user's availability and existing phone calendar events, and produces a day-by-day plan in which weaker topics get more time. When the user misses a session, the app moves it to another valid time and keeps one up-to-date plan, which can also be added to the phone calendar.
+License Planner turns a certification goal into a **personal study plan that fits the user's real schedule** and adapts when they fall behind. The user chooses a certification, answers a short diagnostic, and sets the times they can study. The app combines the diagnostic results with the user's availability and existing phone calendar events, and aims to produce a day-by-day plan in which weaker topics get more time. This personalization goal was not met consistently in the Iteration 3 evaluation (Section 9.2). When the user misses a session, the app moves it to another valid time and keeps one up-to-date plan, which can also be added to the phone calendar.
 
-The product flow, designed in the team's [[Figma wireframes](https://www.figma.com/design/bBGUci8yPyPwFP6dHnUszW/License-Planner-%E2%80%94-Team-2-Basic-Wireframes--Copy-?node-id=2005-260)](https://www.figma.com/design/bBGUci8yPyPwFP6dHnUszW/License-Planner-%E2%80%94-Team-2-Basic-Wireframes--Copy-?node-id=2005-260), is:
+The product flow, designed in the team's [Figma wireframes](https://www.figma.com/design/bBGUci8yPyPwFP6dHnUszW/License-Planner-%E2%80%94-Team-2-Basic-Wireframes--Copy-?node-id=2005-260), is:
 
 1. Choose the certification.
 2. Run a diagnostic assessment for it.
@@ -79,9 +33,19 @@ The product flow, designed in the team's [[Figma wireframes](https://www.figma.c
 - The backend computes topic-level strengths and weaknesses. An AI model decides how much to study per topic and per date.
 - The backend places the sessions inside the user's available time, outside existing events.
 
-**Iteration 3** deploys the backend to the course server and saves plans on the device so they survive an app restart. Calendar export and calendar-aware planning are in progress.
+**Iteration 3** deploys the backend to the course server and saves plans on the device so they survive an app restart. One-way calendar export is implemented on its feature branch; calendar reading is reported implemented on a separate local branch. The deterministic scheduler and its exam-date adjustment guard are implemented on `iteration-3-scheduler`. Integrated physical-device acceptance remains pending; these changes must not be treated as a single verified release. See the snapshot below.
 
 **Iteration 2** added a first version of step 6: the user opens a saved plan, selects a study session they missed, and the session is moved to a new valid time and saved to the same plan.
+
+### Iteration 3 snapshot — 2026-11-06
+
+| Area | Source and status | Evidence boundary |
+| --- | --- | --- |
+| Shared baseline | `main` at `dbf31ef`; PR #8 supplies deployment/HE work and [PR #10](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/10) merges the AI evaluation | Merging evaluation documentation does not fix the measured quality failures. |
+| Calendar export (US-C8) | `feat/calendar-export` at `bf72249`, including implementation `11dae93`; export integration and emulator-provider checks reported November 4 | One-way copies only; physical-device acceptance of the final integrated APK is not established. |
+| Scheduler and adjustment (US-C3/C4, US-C9 input handling) | [PR #11](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/11), `iteration-3-scheduler` at `66a225d`, open at this review | Fixed busy-interval API checks, CI and a separate November 6 signed-APK/public-server emulator record exist. |
+| Calendar reading (US-C9) | November 6 report by 손훈일: local `codex/iteration-3-calendar-read`, `3093bde` | Reported implementation and emulator-provider checks; no matching remote branch was found in this review. Source and physical-device integration remain unverified here. |
+| AI quality | [37-case evaluation](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/d8f5de89d5ef33eb7581ca9ae3d040137dd7ee12/docs/iter3-ai-eval/RESULTS.md), November 4 | Overall FAIL: weakest-topic priority 48.4% against 80%; no same-protocol post-fix rerun is recorded. |
 
 ## 2. Customer
 
@@ -108,7 +72,7 @@ Part A of the wireframes (finding a certification) is not part of the product (S
 
 "Status" shows what the Android app implements now.
 
-**UAT stories (frozen from Iteration 3):** US-B3, US-B5, US-B6, US-C3, US-C4, US-C8 and US-C9. Their test criteria and procedures are in [Testing Documentation → Acceptance Testing](Testing-Documentation#4-acceptance-testing). The other stories are not part of the UAT.
+**UAT stories (frozen from Iteration 3):** US-B3, US-B5, US-B6, US-C3, US-C4, US-C8 and US-C9. Their test criteria and procedures are in [Testing Documentation → Acceptance Testing](Testing-Documentation#4-acceptance-testing). The other stories are not part of this frozen UAT set. The November 2 KakaoTalk assignment also requested US-B7 insufficient-time recovery, stronger US-B3 allocation checks, and US-C9 conflict recovery for an existing plan. These additional expectations are retained as planned coverage in Testing Documentation; they do not silently replace the frozen set or establish implementation.
 
 The summary table below is retained. Full Connextra-form stories and Given-When-Then acceptance criteria have been added in Section 4.1.
 
@@ -128,12 +92,12 @@ The summary table below is retained. Full Connextra-form stories and Given-When-
 | US-C5 | C | learner | see a clear message when there is no plan, an adjustment is in progress, or an error occurs | I know what is happening and what to do next | Done (Iter 2) |
 | US-C6 | C | learner | mark today's session as done, partly done or missed, and record how long I studied | the plan reflects what I actually did | Planned (wireframe 09, 09b) |
 | US-C7 | C | learner | be offered choices when missed work no longer fits before the exam (use a spare day, add time, or postpone the exam) | I decide how to recover | Planned (wireframe 08a, 10a) |
-| US-C8 | C | learner | add my plan to my calendar | I get reminders where I already look | In progress (Iter 3, wireframe 08) |
-| US-C9 | C | learner with other commitments | have the app read my phone calendar and place sessions around my existing events | my plan does not conflict with my schedule | Planned (Iter 3, target 11/7) |
+| US-C8 | C | learner | add my plan to my calendar | I get reminders where I already look | Implemented on export branch; emulator integration reported, final physical-device acceptance pending |
+| US-C9 | C | learner with other commitments | have the app read my phone calendar and place sessions around my existing events | my plan does not conflict with my schedule | Partial: scheduler verified with fixed inputs; reader reported on local branch; integrated device acceptance pending |
 
 ### 4.1 Connextra User Stories and Acceptance Criteria
 
-The stories below expand the summary in Section 4 without replacing it. Each story follows the Connextra format and has at least one scenario-based acceptance criterion in Given-When-Then form. Status is as of 2026-11-02.
+The stories below expand the summary in Section 4 without replacing it. Each story follows the Connextra format and has at least one scenario-based acceptance criterion in Given-When-Then form. Status is updated to the branch-specific November 6 snapshot above. Passing assessment input checks does not establish correct weakness-based time allocation.
 
 #### US-B1 — Select a certification
 
@@ -232,10 +196,11 @@ The stories below expand the summary in Section 4 without replacing it. Each sto
 **Acceptance criteria:**
 - Given I have allowed calendar access and my calendar has events during my study times, when I generate a plan, then no study session overlaps those events and my other study times are still used.
 - Given I have not allowed calendar access, when I generate a plan, then the app tells me that my calendar was not checked and creates the plan from the study times I entered.
+- **Additional target from the November 2 coordination:** Given a new calendar event overlaps a saved study session, when I explicitly reapply calendar changes, then the conflicting study is moved to a valid free time while nonconflicting study, topics and durations remain unchanged; if no time fits, the original plan is preserved with an explanation. This saved-plan calendar recovery remains planned, not established by reading events for a new plan.
 
 ## 5. User Interface Requirements
 
-The screens below come from the team's [[Figma wireframes](https://www.figma.com/design/bBGUci8yPyPwFP6dHnUszW/License-Planner-%E2%80%94-Team-2-Basic-Wireframes--Copy-?node-id=2005-260)](https://www.figma.com/design/bBGUci8yPyPwFP6dHnUszW/License-Planner-%E2%80%94-Team-2-Basic-Wireframes--Copy-?node-id=2005-260) (frame "flow"). They define what each screen must show and how the user moves between screens. Screen IDs match the wireframe labels and the user stories in Section 4. The implementation status of every wireframe is tracked in [Design Documentation → Frontend Design](Design-Documentation#frontend-design).
+The screens below come from the team's [Figma wireframes](https://www.figma.com/design/bBGUci8yPyPwFP6dHnUszW/License-Planner-%E2%80%94-Team-2-Basic-Wireframes--Copy-?node-id=2005-260) (frame "flow"). They define what each screen must show and how the user moves between screens. Screen IDs match the wireframe labels and the user stories in Section 4. The implementation status of every wireframe is tracked in [Design Documentation → Frontend Design](Design-Documentation#frontend-design).
 
 ### 5.1 Overall flow
 
@@ -268,7 +233,7 @@ The app implements B-05 to B-08, a simplified C-09 and C-10, and the B-07a short
 - a plan list of plans saved on the device
 - an adjustment screen where the user selects one missed session
 
-In the `live` variant the shortfall is the backend's explanation shown on the generation error screen; the `demo` variant shows the 07a screen with an exam-date editor. Calendar export (B-08) is in progress. The AI hour estimate (B-06), AI study tips (B-08), daily check-in, partial-study logging and the recovery choices (09b, 08a, 10a) are planned. Per-screen status is in [Design Documentation → Frontend Design](Design-Documentation#frontend-design).
+In the `live` variant the shortfall is the backend's explanation shown on the generation error screen; the `demo` variant shows the 07a screen with an exam-date editor. Calendar export (B-08) is implemented on the export branch, with emulator-provider evidence and final integrated physical-device acceptance pending. Calendar reading is a separate reported local-branch feature, not connected synchronization. The AI hour estimate (B-06), AI study tips (B-08), daily check-in, partial-study logging and the recovery choices (09b, 08a, 10a) are planned. Per-screen status is in [Design Documentation → Frontend Design](Design-Documentation#frontend-design).
 
 ## 6. Functional Requirements
 
@@ -295,8 +260,8 @@ In the `live` variant the shortfall is the backend's explanation shown on the ge
 | FR-12 | `GET /api/v1/study-plans` returns saved plans, newest first, each with `schedule_csv_file`, `schedule_csv_url` and `schedules`. An empty store returns an empty list. `?schedule_csv_file=<identifier>` returns only that plan; the app uses it to reload one plan. |
 | FR-13 | The app treats `schedule_csv_file` as an opaque plan identifier and never constructs a filename itself. |
 | FR-14 | In the adjustment screen the user sees the plan's sessions and selects one missed study session (`study-N`). |
-| FR-15 | `POST /api/v1/schedules/adjust` receives `schedule_csv_file`, the target `schedule_id`, the complete displayed schedule, and optionally `weekly_availability`. |
-| FR-16 | A missed study session moves to the earliest valid interval after the latest session of the same topic. Its length, topic and ID stay the same, and all other rows are unchanged. If availability is given or saved, the new interval must fit it. |
+| FR-15 | `POST /api/v1/schedules/adjust` receives `schedule_csv_file`, the target `schedule_id`, the complete displayed schedule, and optionally `weekly_availability`. On the scheduler branch, study-row adjustments also require the original plan's `exam_date` (`YYYY/MM/DD/HH/MM`). Older clients omitting it receive 422; this is a branch-specific compatibility change. |
+| FR-16 | A missed study session moves to the earliest valid interval after the latest session of the same topic. Its length, topic and ID stay the same, and all other rows are unchanged. If availability is given or saved, the new interval must fit it. On the scheduler branch, the moved session must end no later than `exam_date`; if no slot fits, HTTP 422 `NOT_ENOUGH_TIME` is returned without changing the saved plan. |
 | FR-17 | A cancelled external event (`external-N`) is removed and all other rows are kept. |
 | FR-18 | On success the server atomically replaces the selected plan file and returns the updated rows. The plan identifier and download URL do not change. Other plans are not modified. |
 | FR-19 | If the submitted schedule differs from the saved file (stale snapshot), or another update was committed first, the server returns **409 `PLAN_CONFLICT`** and writes nothing. |
@@ -305,7 +270,14 @@ In the `live` variant the shortfall is the backend's explanation shown on the ge
 | FR-22 | The app shows distinct states: no plans, adjusting, adjusted, conflict (reload required), not found, and generic error with retry. It never falls back to demo data silently. |
 | FR-23 | **(Iteration 2, saved on the device)** The plan list is stored on the device and survives rotation, closing the app and process death. Each plan keeps its creation inputs and current rows. The `demo` variant and each live server keep separate lists. Uninstalling the app or clearing its data removes the list. |
 
-### 6.3 Build variants
+### 6.3 Calendar behavior
+
+| ID | Requirement and status |
+| --- | --- |
+| FR-24 | Export copies study sessions from the current plan to a user-selected writable Android calendar. The confirmation identifies the destination and session count; denied access or failed writes are explained. Existing personal events are not exported. Re-export creates new copies and later app adjustments do not update them. Implemented on the export branch; final integrated physical-device acceptance pending. |
+| FR-25 | Before generating a new plan, the calendar-reading flow lets the user explicitly load busy intervals for the preparation period. Permission denial and an empty calendar allow an informed calendar-free continuation. Personal event titles are not sent to the backend. Reported implemented at local `3093bde`; recurrence, all-day handling and request mapping require source and integrated device verification before US-C9 is accepted. |
+
+### 6.4 Build variants
 
 | Variant | Backend | Plan generation | Purpose |
 | --- | --- | --- | --- |
@@ -335,7 +307,7 @@ Plan generation from the Iteration 1 demo (`iteration-1-demo` branch) was evalua
 1. **Time distribution:** the standard deviation of the share of each available window that is used for study.
 2. **Topic distribution:** the correlation coefficient between the time allocated to each topic and the diagnostic results for that topic.
 
-Results, the reproduction procedure and the prioritized improvements are in the [[License Planner Task 3 performance report](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iter2/docs/performance/License_Planner_Task3_Report_KO.pdf)](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/iter2/docs/performance/License_Planner_Task3_Report_KO.pdf) (Korean). Summary:
+Results, the reproduction procedure and the prioritized improvements are in the [License Planner Task 3 performance report](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/66a225d8dee66b946887da7231fe397c87a92d4d/docs/performance/License_Planner_Task3_Report_KO.pdf) (Korean). Summary:
 - 77/85 live runs succeeded (90.6%), and every successful plan was valid.
 - Weak topics received more time (r ≈ −0.82 to −1.00).
 - All 8 failures were HTTP 502 from the agent step limit, 5 of them on a 1-minute-capacity input.
@@ -357,7 +329,11 @@ These are decided. The app does not do them.
 
 ### 9.2 Known limitations
 
-- **Exam-date bound on adjustment:** the plan file does not keep the exam date, so an adjustment can move a session past the exam.
+- **Weak-topic allocation:** the November 4 evaluation failed its 80% weakest-topic-priority target (44/91, 48.4%). Passing schedule constraints does not establish pedagogical adequacy. See [Testing §3](Testing-Documentation#3-ai-module-testing).
+- **Exam-date bound on adjustment:** the older evaluated API moved 4/14 adjusted sessions past the exam. The scheduler branch adds a required request `exam_date` and a deterministic bound (`7b4ad3f`), with a November 6 signed-APK/public-server emulator retest. The CSV still does not persist the deadline; the API relies on the client-supplied date. No full 37-case rerun is recorded after this fix.
+- **Calendar integration:** one-way export, reported event reading, busy-interval scheduling and connected calendar-edit recovery are distinct. No integrated physical-device US-C9 pass is established.
+- **HTTP 307:** intermittent adjustment failure was observed on a physical device. Later non-reproduction does not identify a cause or establish a fix.
+- **Release provenance:** results from different branches/APKs are not interchangeable. The November 6 live record identifies signed APK source `5216f41`; the November 4 AI evaluation leaves the actual server revision and model unknown.
 
 ### 9.3 Open decisions
 
