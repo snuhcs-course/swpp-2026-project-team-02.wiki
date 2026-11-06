@@ -10,9 +10,9 @@
 
 # Design Overview
 
-The shared baseline is `main` at `dbf31ef` (PR #8 deployment/HE work and merged PR #10 evaluation documentation). Scheduler/CI changes are separately in open [PR #11](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/11), `iteration-3-scheduler` at `66a225d`. Calendar export is on `feat/calendar-export` at `bf72249`. Calendar reading is reported at local `3093bde`, not independently source-reviewed here. This page distinguishes the design target, implementation branches and dated runtime evidence; no single APK is claimed to contain every feature.
+The shared baseline is `main` at `59e7afd` (PR #8 deployment/HE, PR #10 AI evaluation, and PR #12 demo guide). Scheduler/CI changes are separately in open [PR #11](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/11), `iteration-3-scheduler` at `66a225d`. Calendar export is on `feat/calendar-export` at `bf72249`. Calendar reading is reported at local `3093bde`, not independently source-reviewed here. This page distinguishes the design target, implementation branches and dated runtime evidence; no single APK is claimed to contain every feature.
 
-The [P13 demo guide](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/dbb007028c31ae8e2a3eb35cafc155e4caeffe1e/docs/iter3-demo/README.md), merged in [PR #12](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/12), pins signed APK source `5216f41` / Prod APK #34. That build excludes calendar export and reading; the November 6 physical-device demo does not verify those feature branches.
+The [demo guide](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/dbb007028c31ae8e2a3eb35cafc155e4caeffe1e/docs/iter3-demo/README.md) uses signed APK `5216f41` / Prod APK #34. Calendar export and reading are not included, so the November 6 device demo does not test those features.
 
 License Planner has three parts:
 

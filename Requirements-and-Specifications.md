@@ -41,11 +41,11 @@ The product flow, designed in the team's [Figma wireframes](https://www.figma.co
 
 | Area | Source and status | Evidence boundary |
 | --- | --- | --- |
-| Shared baseline | `main` at `dbf31ef`; PR #8 supplies deployment/HE work and [PR #10](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/10) merges the AI evaluation | Merging evaluation documentation does not fix the measured quality failures. |
+| Shared baseline | `main` at `59e7afd`: PR #8 deployment/HE, [PR #10](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/10) AI evaluation, and [PR #12](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/12) demo guide | The two documentation merges do not fix the measured AI quality failures. |
 | Calendar export (US-C8) | `feat/calendar-export` at `bf72249`, including implementation `11dae93`; export integration and emulator-provider checks reported November 4 | One-way copies only; physical-device acceptance of the final integrated APK is not established. |
 | Scheduler and adjustment (US-C3/C4, US-C9 input handling) | [PR #11](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/11), `iteration-3-scheduler` at `66a225d`, open at this review | Fixed busy-interval API checks, CI and a separate November 6 signed-APK/public-server emulator record exist. |
 | Calendar reading (US-C9) | November 6 report by 손훈일: local `codex/iteration-3-calendar-read`, `3093bde` | Reported implementation and emulator-provider checks; no matching remote branch was found in this review. Source and physical-device integration remain unverified here. |
-| P13 demo build | Signed source `5216f41`, Prod APK #34; November 6 18:11 physical-device demo reported by 남경민; [guide](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/dbb007028c31ae8e2a3eb35cafc155e4caeffe1e/docs/iter3-demo/README.md) merged in [PR #12](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/12) | This APK excludes calendar export and reading. The demo does not establish US-C8/US-C9 acceptance. |
+| P13 demo build | Signed source `5216f41`, Prod APK #34; 남경민 reported a physical-device run on November 6 at 18:11. [Demo guide](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/dbb007028c31ae8e2a3eb35cafc155e4caeffe1e/docs/iter3-demo/README.md) | Calendar export and reading are not included. US-C8/US-C9 testing remains pending. |
 | AI quality | [37-case evaluation](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/d8f5de89d5ef33eb7581ca9ae3d040137dd7ee12/docs/iter3-ai-eval/RESULTS.md), November 4 | Overall FAIL: weakest-topic priority 48.4% against 80%; no same-protocol post-fix rerun is recorded. |
 
 ## 2. Customer
