@@ -240,6 +240,8 @@ Two Iteration 2 P0 fixes are part of the planner (merged in PR #4):
 
 There is no automatic fallback to another model or to demo data. A missing key returns 503; provider, credit, rate-limit, network and malformed-reply failures return 502 and are not retried.
 
+### P10 topic allocation (Iteration 4)
+
 The Iteration 3 evaluation showed weak topics were not prioritized (T5 48.4%), so the topic split moved from the model to code. For a diagnosed request the model proposes only minutes per date (`daily_minutes`). `topic_budget.py` reserves one minute per topic, splits the rest by weight `2 − score/100` (0% → 2, 100% → 1), packs each topic into consecutive dates to avoid short fragments, and rejects any placement in which a weaker topic gets fewer minutes. Example: scores 0/50/100% and 183 minutes → 81/61/41. The model still chooses the total workload.
 
 # Database Design
