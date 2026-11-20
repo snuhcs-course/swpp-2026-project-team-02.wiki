@@ -245,6 +245,21 @@ Home → certification → preparation/exam dates → experience level → examp
 | A01-A09 Adjustment | Select one missed study session, show progress and result, preserve the earlier plan on failure, and offer explicit reload when the server result is uncertain. |
 | E01-E04 Calendar export | Choose a writable calendar, confirm the destination and count, and show full/partial/uncertain results. Export makes one-way copies. Integrated device acceptance is pending. |
 
+
+**Iteration 4 screens added to the flow** :
+
+| Screen | What the user must see |
+| --- | --- |
+| Study times (공부 시간) | Every window per weekday with 시간대 추가 / 수정 / 삭제; minutes 1–1439; a window ending the next day is labeled 다음 날. A week picker (`N / M주`) limited to the preparation period; each week is 기본 시간 or its own replacement (이번 주 시간 바꾸기, 이번 주 공부 안 함, 기본 시간으로 되돌리기). |
+| Creation draft | Back during setup can save a draft; home then offers 이어서 만들기. |
+| Calendar conflict review | Before generation, a conflict offers 겹치지 않게 계획 만들기, 하나씩 확인 and 공부 시간 수정; denied/failed reads show 캘린더 확인 안 됨 with 다시 확인, 취소, 확인 없이 계속. |
+| Study report | Under each study row: 공부 기록하기 / 기록 수정하기, available from the session's scheduled day; status plus actual minutes. |
+| Manual move | Choose a new date and time; overlap, past time, before start and after exam are refused; outside study windows or over a calendar event needs explicit confirmation. |
+| Remaining study re-plan | 남은 공부 다시 계획하기 shows planned / actual / remaining minutes per row and the total, then places all remaining minutes in one batch. |
+| Calendar notices | On app open, plans with sessions that now overlap a calendar event show counts; 시간 옮기기 or 그대로 두기. |
+| Contextual help, error details, weekly time graph | From the HE fixes (HE-01, HE-12, HE-13). |
+
+
 ### 5.2 Planned flows
 
 Connected calendar editing/recovery (K01-K10) and study check-in (P01-P03) remain planned. Reading busy intervals before creating a new plan is a narrower feature and does not implement either flow.
@@ -271,6 +286,12 @@ HE, demo and the planned UAT use preparation start **November 9, 2026** and exam
 | FR-8 | Each generated plan is saved as a CSV file. The server keeps the 100 most recent generated plans. |
 | FR-9 | **(Iteration 2, P0; merged into `main` in PR #4)** Before calling the model, the backend checks that the available time can hold the required topics. If it cannot, it returns HTTP 422 with a `NOT_ENOUGH_TIME` explanation (usable minutes and required topics) instead of HTTP 502. |
 | FR-10 | **(Iteration 2, P0; merged into `main` in PR #4)** After the schedule-building tool succeeds, the agent stops without further tool calls, so the request does not fail on the step limit. |
+| FR-26 | **(Iter 4)** The diagnostic shows 18 authored questions (nine 컴퓨터 일반, nine 스프레드시트 일반) covering eight topics. Reviewed questions have fixed topics; the model may classify only unreviewed ones. |
+| FR-27 | **(Iter 4, P10)** For a diagnosed request the model proposes only total and per-date minutes. The backend splits them into topic budgets (one minute per topic, the rest by weight `2 − score/100`, largest-remainder rounding), places each topic in contiguous blocks, and rejects a placement in which a weaker topic receives fewer minutes than a stronger one. |
+| FR-28 | **(Iter 4)** A study window is a start time and a duration of 1–1439 minutes and may end on the next day. A weekday may have several windows; effective windows (including next-day spill) must not overlap. |
+| FR-29 | **(Iter 4)** `availability_overrides` replaces whole weeks (keyed by Monday); `{}` means no study that week. The accepted base and overrides are returned as `availability_snapshot` and stored with the plan for later adjustment. |
+| FR-30 | **(Iter 4)** Before `POST /study-plans`, the app reads the device calendar for the effective study windows and, on conflict, lets the user avoid all conflicts, review them one by one or edit study times. Only busy start/end times are sent; titles, accounts and attendees are never read for comparison. |
+| FR-31 | **(Iter 4)** An unfinished creation flow can be saved as a device-local draft and resumed from home. |
 
 ### 6.2 Plan list and adjustment
 
@@ -289,6 +310,11 @@ HE, demo and the planned UAT use preparation start **November 9, 2026** and exam
 | FR-21 | After a timeout, lost connection, unexpected 409 or unreadable response, the result is unknown. The app keeps the earlier rows, never resends the request, and blocks further adjustment of that plan until the user taps **최신 계획 불러오기**, which reloads only that plan from the server. This requirement survives an app restart. |
 | FR-22 | The app shows distinct states: no plans, adjusting, adjusted, conflict (reload required), not found, and generic error with retry. It never falls back to demo data silently. |
 | FR-23 | **(Iteration 2, saved on the device)** The plan list is stored on the device and survives rotation, closing the app and process death. Each plan keeps its creation inputs and current rows. The `demo` variant and each live server keep separate lists. Uninstalling the app or clearing its data removes the list. |
+| FR-32 | **(Iter 4)** Each plan stores `exam_date`, `preparation_start` and `availability_snapshot` in a sidecar file (`.meta.json`) next to its CSV. Automatic and manual moves use the stored deadline; a request value must match it. Plans saved without a sidecar remain viewable, but their study sessions cannot be moved (422; create a new plan). |
+| FR-33 | **(Iter 4)** Manual move: `POST /schedules/adjust` with `mode: manual` moves one `study-N` row to `new_start_date` without a model call. Refused: past time, before preparation start, after the exam, overlap with another study row. Allowed only with explicit confirmation: outside study windows (`confirm_outside_availability`), overlapping a calendar row (`confirm_external_overlap`). |
+| FR-34 | **(Iter 4)** Remaining-work re-planning: `mode: remaining` places the remaining minutes of several study rows in one deterministic batch from `replan_from` within the plan's stored context. Done rows contribute 0, missed/unreported rows their scheduled minutes, partly done rows the difference. A first-fit failure leaves the plan unchanged. |
+| FR-35 | **(Iter 4)** Study reports (done / partly done / missed, positive whole minutes) are stored on the device with the plan and are not sent to the server. A new report is allowed from the session's scheduled local date. |
+| FR-36 | **(Iter 4)** On each foreground entry, if read permission already exists, the app checks upcoming study intervals against device events and shows plan-scoped conflict notices. It never requests permission, calls the backend or edits the calendar during this check. |
 
 ### 6.3 Calendar behavior
 
