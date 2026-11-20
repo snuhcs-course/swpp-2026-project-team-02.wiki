@@ -14,6 +14,8 @@
 > | 3.2 | 2026-11-02 | Removed US-A3 and all practical-exam (실기) content: the app does not show stages it does not support. Brought requirements in line with `iteration-3-pr4-base`: OpenRouter model, plans saved on the device, `demo`/`live` variants only (the `integration` variant and `--demo` server were removed), merged FR-9/FR-10, explicit reload after an uncertain adjustment, deployment. |
 > | 3.3 | 2026-11-06 | Recorded branch-specific calendar/export and scheduler status, the completed AI evaluation and remaining verification gaps. Preserved the frozen UAT set and recorded additional November 2 expectations separately. |
 > | 3.4 | 2026-11-06 | Aligned the UI reference and calendar acceptance scope, added privacy and retention limits, and linked release and verification details. |
+> | 4.0 | 2026-11-20 | Iteration 4: 18-question, eight-topic diagnostic; P10 topic budgets; multiple and overnight study windows, week overrides and creation drafts; device-local study reports (US-C6); manual moves and remaining-work re-planning; calendar conflict review at generation and on app open. Recorded UAT cycle 1 and the HE-driven changes. Frozen UAT set unchanged. |
+
 
 ## 1. Project Abstract
 
@@ -34,9 +36,27 @@ The product flow, designed in the team's [Figma wireframes](https://www.figma.co
 - The backend computes topic-level strengths and weaknesses. An AI model decides how much to study per topic and per date.
 - The backend places the sessions inside the user's available time, outside existing events.
 
+**Iteration 4** combines planning, adjustment and calendar features in one build (UAT tag `iter4-uat-20261115`, deployed November 15). The diagnostic now covers both written-exam subjects (18 questions, eight topics), and weaker topics get more time by code (P10). Users can set several and overnight study windows, record what they studied, move sessions by hand and re-plan remaining work. UAT cycle 1 ran on November 16.
+
 **Iteration 3** deploys the backend to the course server and saves plans on the device so they survive an app restart. One-way calendar export is implemented on its feature branch; calendar reading is reported implemented on a separate local branch. The deterministic scheduler and its exam-date adjustment guard are implemented on `iteration-3-scheduler`. Integrated physical-device acceptance remains pending; these changes must not be treated as a single verified release. See the snapshot below.
 
 **Iteration 2** added a first version of step 6: the user opens a saved plan, selects a study session they missed, and the session is moved to a new valid time and saved to the same plan.
+
+
+### Iteration 4 status - November 20
+
+| Area | Status |
+| --- | --- |
+| Diagnostic | 18 authored questions (nine per subject), eight topics; teammate content review of the questions still pending. |
+| Weak-topic allocation (P10) | Done: topic budgets from diagnostic scores; frozen AI evaluation T1–T8 PASS (T5 100%). |
+| Study times (US-B5) | Done: multiple windows per weekday, overnight windows, week-specific overrides, creation drafts. |
+| Calendar reading and conflict review (US-C9) | Done in the UAT build; physical-device test passed on 2026-11-12; UAT passed for two of two testers who reached it. |
+| Calendar export (US-C8) | Done in the UAT build; physical-device test and UAT passed. Re-export creates duplicate copies (documented). |
+| Study reports (US-C6) | Done, stored on the device only. |
+| Manual move and remaining-work re-planning (US-C6/C7 related) | Done: deterministic server placement, no model call. |
+| UAT cycle 1 | Accept with conditions: per-topic totals, first-attempt generation failure, one missing notice, time picker. See [Testing §4](Testing-Documentation#results-iteration-4). |
+| Merge to `main` | Pending: `main` is still at `e1f5cc3`; the integration branch must be merged with its evidence documents restored. |
+
 
 ### Iteration 3 status - November 6
 
