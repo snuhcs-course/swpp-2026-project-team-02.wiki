@@ -184,7 +184,7 @@ Iteration 3 had 150 backend tests; the new tests cover flexible study windows, m
 | Execution | Date / source | Result and boundary |
 | --- | --- | --- |
 | Calendar physical-device test (조준우, P13) | 2026-11-12, `e1f5cc3`, Galaxy S24+ / Android 14 | 8 of 8 checks passed: permission denial and recovery, timed / Busy all-day / recurring events avoided, Free all-day event not blocking, 16 sessions exported. Re-export creates duplicates (known). [Report](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/cc8b6ff/docs/iter4-calendar-device-test/RESULTS.md) |
-| UAT build freeze (손훈일) | 2026-11-15, `54db19b`, APK 0.1.0 | CI reported passing. Emulator on an external network: real-model generation and adjustment, plans kept after restart, calendar permission denial and recovery. Seven JVM storage tests fail on Windows only (open). |
+| UAT build freeze (손훈일) | 2026-11-15, `54db19b`, APK 0.1.0 | CI passed 1,028 Android JVM tests, 30 demo UI and 4 live instrumented cases ([run](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/43712319097)). Emulator on an external network: real-model generation and adjustment, plans kept after restart, calendar permission denial and recovery. Seven Windows JVM storage failures reported earlier that day did not recur (515 demo / 513 live JVM tests passed). |
 | UAT cycle 1 | 2026-11-16, `54db19b`, Galaxy S22 | 159 of 163 executed step runs passed; see [Results (Iteration 4)](#results-iteration-4). |
 
 #### Iteration 3
@@ -335,7 +335,6 @@ These runners and their committed results were written in Iteration 1 (2026-10-0
 | Historical Iteration 2 backend domain logic was at 77% against 80%; CI #58 reaches 80.6% | At the Iteration 2 measurement, most uncovered lines were input-validation branches. The legacy problem-results CSV reader in `license_planner/csv_io.py` (50%) had no tests. The checks in `license_planner/tools.py` (66%) that reject invalid AI tool arguments (bad topic mappings and weights) were not triggered in that run; remaining file-level gaps are visible in the CI #58 report. | Add tests with invalid inputs and invalid tool arguments for these two files (Iter 3) |
 | Plan list is kept only for the current app process | Restarting the app clears the list, though server files remain | Resolved: plans are saved on the device (PR #4) and tested by `PlanPersistenceViewModelTest` and `AtomicFilePlanStoreTest` |
 | Live model planning, Compose interaction/rendering and calendar-provider behavior are outside the fixed-fixture CI path | Fixed E2E verifies HTTP/serialization/storage, not these experiences | Keep live-model evaluation and manual device/provider acceptance separate |
-| **(Iter 4)** Seven JVM storage tests fail on Windows only (reported 2026-11-15) | Storage behavior on Windows developer machines is not verified | Fix or mark as platform-specific before merging into `main` (손훈일, Iter 5) |
 | **(Iter 4)** HE, P10 and evaluation documents were removed on the integration branch after the UAT tag | They exist only at tag `iter4-uat-20261115`; links on this page point to the tag | Restore them before merging into `main` (Iter 5) |
 
 ---
