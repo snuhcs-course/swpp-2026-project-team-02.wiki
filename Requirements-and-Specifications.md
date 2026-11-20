@@ -320,8 +320,8 @@ HE, demo and the planned UAT use preparation start **November 9, 2026** and exam
 
 | ID | Requirement and status |
 | --- | --- |
-| FR-24 | Export copies study sessions from the current plan to a user-selected writable Android calendar. The confirmation identifies the destination and session count; denied access or failed writes are explained. Existing personal events are not exported. Re-export creates new copies and later app adjustments do not update them. Implemented on the export branch; final integrated physical-device acceptance pending. |
-| FR-25 | Before generating a new plan, the calendar-reading flow lets the user explicitly load busy intervals for the preparation period. Permission denial and an empty calendar allow an informed calendar-free continuation. Personal event titles are not sent to the backend. Implementation and emulator checks reported; source publication and integrated device verification are pending. |
+| FR-24 | Export copies study sessions from the current plan to a user-selected writable Android calendar. The confirmation identifies the destination and session count; denied access or failed writes are explained. Existing personal events are not exported. Re-export creates new copies and later app adjustments do not update them. Integrated in the Iteration 4 build; physical-device test passed on 2026-11-12 and UAT steps 6.1–6.6 passed on 2026-11-16. |
+| FR-25 | Before generating a new plan, the calendar-reading flow lets the user explicitly load busy intervals for the preparation period. Permission denial and an empty calendar allow an informed calendar-free continuation. Personal event titles are not sent to the backend. Integrated in the Iteration 4 build and extended by FR-30/FR-36; physical-device test passed on 2026-11-12 and UAT steps 2.4–2.8 passed on 2026-11-16. |
 
 ### 6.4 Build variants
 
@@ -382,7 +382,11 @@ These are decided. The app does not do them.
 
 ### 9.2 Known limitations
 
-- **Weak-topic allocation:** the November 4 evaluation failed its 80% weakest-topic-priority target (44/91, 48.4%). Passing schedule constraints does not establish pedagogical adequacy. See [Testing §3](Testing-Documentation#3-ai-module-testing).
+- **Weak-topic allocation:** the November 4 evaluation failed its 80% weakest-topic target (48.4%). P10 enforces the order in code; the November 15 frozen re-evaluation passed T5 at 100%. **Remaining:** 37.2% of sessions are under 15 minutes and median utilization is 30.8%; whether the model's total workload is enough preparation is not established. See [Testing §3](Testing-Documentation#3-ai-module-testing).
+- **(Iter 4) Plan explanation:** UAT cycle 1 testers could not see per-topic totals and had to add minutes by hand (steps 1.9, 1.16). Per-topic totals in the summary are planned for cycle 2.
+- **(Iter 4) Review rounds (HE-14):** implemented on the HE branch but not part of the integrated build; how much of the entered time to use is an open decision (9.3).
+- **(Iter 4) Study reports** live only on the device; reinstalling or clearing app data removes them.
+- **(Iter 4) Re-export** of the same plan creates duplicate calendar copies; the app warns before exporting again.
 - **Exam-date bound on adjustment:** the older evaluated API moved 4/14 adjusted sessions past the exam. The scheduler branch adds a required request `exam_date` and a deterministic bound (`7b4ad3f`), with a November 6 signed-APK/public-server emulator retest. The CSV still does not persist the deadline; the API relies on the client-supplied date. No full 37-case rerun is recorded after this fix.
 - **Calendar integration:** one-way export, reported event reading, busy-interval scheduling and connected calendar-edit recovery are distinct. No integrated physical-device US-C9 pass is established.
 - **HTTP 307:** intermittent adjustment failure was observed on a physical device. Later non-reproduction does not identify a cause or establish a fix.
@@ -390,5 +394,6 @@ These are decided. The app does not do them.
 
 ### 9.3 Open decisions
 
-- **Question bank:** five authored spreadsheet questions; computer-general questions are missing. Whether and how to expand it is undecided.
+- **Question bank:** 18 authored questions sample every major section of the 2024–2026 written syllabus with one to four items each, so one answer can move a topic score a long way. Teammate content review pending; the 2027 syllabus update is planned separately.
+- **(Iter 4) Use of entered study time:** the model's workload leaves spare time (median utilization 30.8%). UAT and beta testing should establish whether learners mean entered time as a limit or a target before review rounds or a minimum workload are adopted.
 - **Re-planning rule:** the wireframes move missed time to the nearest free slot before the exam; the backend moves it after the latest session of the same topic (FR-16). To be reconciled when US-C7 is built.
