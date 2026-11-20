@@ -104,9 +104,9 @@ The summary table below is retained. Full Connextra-form stories and Given-When-
 | --- | --- | --- | --- | --- | --- |
 | US-B1 | B | learner | select the certification I am preparing for | the plan uses the right exam topics | Done (Iter 1; one certification is supported) |
 | US-B2 | B | learner | enter my preparation start date and exam date | the plan fits my preparation period | Done (Iter 1) |
-| US-B3 | B | learner | describe my level and answer diagnostic questions, including "I don't know yet" | the plan focuses on my weak topics | Done (Iter 1, C04) |
-| US-B4 | B | learner | see my results by topic and an estimated preparation time | I know where I stand | Partly done: topic results; AI time estimate planned (C05; estimate outside the current release) |
-| US-B5 | B | learner | set the weekday time windows when I can study | sessions are placed only when I am free | Done (Iter 1, C06) |
+| US-B3 | Done (Iter 4: 18 questions, eight topics; weak topics get more time by code, P10) |
+| US-B4 | Partly done: topic results; AI time estimate not planned for this release |
+| US-B5 | Done (Iter 4: several windows per day, overnight windows, week overrides) |
 | US-B6 | B | learner | generate a plan and browse it by week and day | I know what to study each day | Done (Iter 1, V01) |
 | US-B7 | B | learner | be told when my available time is not enough before the exam, with options such as changing the exam date or adding time | I can fix the input instead of getting a failure | Done: the backend returns an explanation before calling the model (FR-9) and the live app shows it in Korean with 입력 수정하기; the demo flavor also offers an exam-date change (C09-C10) |
 | US-C1 | C | learner | choose between creating a new plan and adjusting an existing one on the home screen | I can go straight to what I need | Done (Iter 2) |
@@ -114,10 +114,10 @@ The summary table below is retained. Full Connextra-form stories and Given-When-
 | US-C3 | C | learner | select a study session I missed and request an adjustment | the missed session is moved to a new valid time | Done (Iter 2; A01-A09 in simplified form) |
 | US-C4 | C | learner | see the updated plan, saved to the same plan | I keep one up-to-date plan | Done (Iter 2) |
 | US-C5 | C | learner | see a clear message when there is no plan, an adjustment is in progress, or an error occurs | I know what is happening and what to do next | Done (Iter 2) |
-| US-C6 | C | learner | mark today's session as done, partly done or missed, and record how long I studied | the plan reflects what I actually did | Planned (planned P01-P03) |
-| US-C7 | C | learner | be offered choices when missed work no longer fits before the exam (use a spare day, add time, or postpone the exam) | I decide how to recover | Planned (V01a, 10a) |
-| US-C8 | C | learner | add my plan to my calendar | I get reminders where I already look | Implemented on export branch; emulator integration reported, final physical-device acceptance pending |
-| US-C9 | C | learner with other commitments | have the app read my phone calendar and place sessions around my existing events | my plan does not conflict with my schedule | Partial: scheduler verified with fixed inputs; reader reported on local branch; integrated device acceptance pending |
+| US-C6 | Done (Iter 4: 다 했어요 / 일부 했어요 / 못 했어요 + minutes, from the session's day, saved on the device) |
+| US-C7 | Partly done (Iter 4: remaining-work re-planning in one batch; the choice between spare day / more time / later exam is not offered) |
+| US-C8 | Done (Iter 4: integrated; physical device 2026-11-12; UAT 2026-11-16) |
+| US-C9 | Done (Iter 4: conflict review before generation, notices on app open; UAT 2026-11-16) |
 
 ### 4.1 Connextra User Stories and Acceptance Criteria
 
