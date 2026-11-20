@@ -1,17 +1,17 @@
 # Testing Documentation
 
-This page describes how the License Planner app (Android frontend and Python backend) is tested. Updated 2026-11-06. Current automation commands describe `iteration-3-scheduler` at `66a225d` (open PR #11); historical results retain their original branch and commit. The AI evaluation is merged in PR #10 and has a separate deployed-server provenance gap.
+This page describes how the License Planner app (Android frontend and Python backend) is tested. Updated 2026-11-20. Iteration 4 results describe the UAT build, tag `iter4-uat-20261115` (commit `54db19b`), frozen on November 15 and used for UAT on November 16; historical results retain their original branch and commit.
 Each section has a **Plan** (what we commit to) and **Results** (what we actually measured).
 Plans are not rewritten silently. If a goal changes, the original stays, the revised goal is added next to it, and the reason is given in Results.
 
 | Section | First required | Status |
 | --- | --- | --- |
 | [1. Test Responsibility & Schedule](#1-test-responsibility--schedule) | Iteration 2 | Done |
-| [2. Unit & Integration Testing](#2-unit--integration-testing) | Iteration 2 | Iteration 3 CI, emulator and dated device evidence recorded |
-| [3. AI Module Testing](#3-ai-module-testing) | Iteration 3 | 37-case evaluation complete; overall FAIL (T5); server/model identity unrecorded |
-| [4. Acceptance Testing](#4-acceptance-testing) | Iteration 3 / 4 | Plan done (Iteration 3); results in Iteration 4 |
+| [2. Unit & Integration Testing](#2-unit--integration-testing) | Iteration 2 | Iteration 4: 382 backend tests rerun on the UAT build, coverage targets met; calendar device test recorded |
+| [3. AI Module Testing](#3-ai-module-testing) | Iteration 3 | Iteration 4 (P10): 46-case frozen set, **PASS** on T1–T8; Iteration 3 FAIL kept |
+| [4. Acceptance Testing](#4-acceptance-testing) | Iteration 3 / 4 | Cycle 1 run on 2026-11-16 with three testers; 159 of 163 executed steps passed; follow-ups for US-B6 and US-C3 |
 | [5. Alpha & Beta Testing](#5-alpha--beta-testing) | Iteration 5 | To be completed in Iteration 5 |
-| [6. Heuristic Evaluation](#6-heuristic-evaluation) | Iteration 3 | Three evaluators; major issues and improvement areas summarized |
+| [6. Heuristic Evaluation](#6-heuristic-evaluation) | Iteration 3 | Iteration 4: six items changed with evidence; HE-14 open |
 
 ---
 
@@ -163,6 +163,30 @@ Results are written to `scenarios/results/<module>/` (Git-ignored).
 
 ### 2.2 Results
 
+#### Iteration 4
+ 
+**Backend rerun of the UAT build (2026-11-20).** Tag `iter4-uat-20261115` (`54db19b`), Python 3.13 with coverage.py 7.16.2, commands as in [Reproducible commands](#reproducible-commands).
+ 
+| Test suite | Type | Tests | Passed | Failed | Skipped |
+| --- | --- | --- | --- | --- | --- |
+| `license_planner_tests` | Unit | 139 | 139 | 0 | 0 |
+| `schedule_adjuster_tests` | Unit | 61 | 61 | 0 | 0 |
+| `api_tests` | Integration | 182 | 181 | 0 | 1 |
+| **Total** | | **382** | **381** | **0** | **1** |
+ 
+| Layer | Statements | Branches | Combined | Target | Result |
+| --- | --- | --- | --- | --- | --- |
+| Backend domain | 932/1038 | 341/424 | **87.1%** | 80% | Pass |
+| Backend API (now including `study_plan_store.py`) | 785/901 | 230/280 | **85.9%** | 60% | Pass |
+ 
+Iteration 3 had 150 backend tests; the new tests cover flexible study windows, manual moves, remaining-work re-planning, plan metadata and P10 topic budgets. New modules: `topic_budget.py` 96%, `remaining_study.py` 100%, `study_availability.py` 93%.
+ 
+| Execution | Date / source | Result and boundary |
+| --- | --- | --- |
+| Calendar physical-device test (조준우, P13) | 2026-11-12, `e1f5cc3`, Galaxy S24+ / Android 14 | 8 of 8 checks passed: permission denial and recovery, timed / Busy all-day / recurring events avoided, Free all-day event not blocking, 16 sessions exported. Re-export creates duplicates (known). [Report](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/cc8b6ff/docs/iter4-calendar-device-test/RESULTS.md) |
+| UAT build freeze (손훈일) | 2026-11-15, `54db19b`, APK 0.1.0 | CI reported passing. Emulator on an external network: real-model generation and adjustment, plans kept after restart, calendar permission denial and recovery. Seven JVM storage tests fail on Windows only (open). |
+| UAT cycle 1 | 2026-11-16, `54db19b`, Galaxy S22 | 159 of 163 executed step runs passed; see [Results (Iteration 4)](#results-iteration-4). |
+
 #### Iteration 3
 
 The following are recorded executions, cross-checked against the [automation evidence](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/66a225d8dee66b946887da7231fe397c87a92d4d/docs/TESTING_DOCUMENTATION.md) and [P30/live evidence](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/66a225d8dee66b946887da7231fe397c87a92d4d/docs/ITER3_TEST_AUTOMATION_AND_P30_EVIDENCE.md). The table records the original executions. The separate November 6 read-only checks are listed below. Test paths and flavors changed since Iteration 2, so counts are not directly comparable.
@@ -306,11 +330,13 @@ These runners and their committed results were written in Iteration 1 (2026-10-0
 
 | Gap | Impact | Action (owner, iteration) |
 | --- | --- | --- |
-| `study_plan_store.py` is not in the `include` list of `backend/.coveragerc` (`demo_agents.py`, also listed in Iteration 2, was removed; `openrouter_client.py`, added later, is also missing) | The plan store and model client are tested but their coverage is not measured | Add both to `.coveragerc` (Iter 3) |
+| `study_plan_store.py` is not in the `include` list of `backend/.coveragerc` (`demo_agents.py`, also listed in Iteration 2, was removed; `openrouter_client.py`, added later, is also missing) | The plan store and model client are tested but their coverage is not measured | Add both to `.coveragerc` (Iter 3). **Resolved in `c8595f8` (Iter 4).** |
 | Historical Iteration 2 API coverage was 56% against 60%; CI #58 reported subset is 67.4% | At the Iteration 2 measurement, `api_tests` exercised only the plan routes. Several parts of `api_server.py` were not run by those tests: config loading (`load_api_config`), server start-up (`main`), the CORS preflight (`do_OPTIONS`), the health, availability, certification and question GET routes, and their error branches. `api_server.py` was at 48%; the current full API denominator still needs the plan store. | Add HTTP tests for these routes and error branches (Iter 3) |
 | Historical Iteration 2 backend domain logic was at 77% against 80%; CI #58 reaches 80.6% | At the Iteration 2 measurement, most uncovered lines were input-validation branches. The legacy problem-results CSV reader in `license_planner/csv_io.py` (50%) had no tests. The checks in `license_planner/tools.py` (66%) that reject invalid AI tool arguments (bad topic mappings and weights) were not triggered in that run; remaining file-level gaps are visible in the CI #58 report. | Add tests with invalid inputs and invalid tool arguments for these two files (Iter 3) |
 | Plan list is kept only for the current app process | Restarting the app clears the list, though server files remain | Resolved: plans are saved on the device (PR #4) and tested by `PlanPersistenceViewModelTest` and `AtomicFilePlanStoreTest` |
 | Live model planning, Compose interaction/rendering and calendar-provider behavior are outside the fixed-fixture CI path | Fixed E2E verifies HTTP/serialization/storage, not these experiences | Keep live-model evaluation and manual device/provider acceptance separate |
+| **(Iter 4)** Seven JVM storage tests fail on Windows only (reported 2026-11-15) | Storage behavior on Windows developer machines is not verified | Fix or mark as platform-specific before merging into `main` (손훈일, Iter 5) |
+| **(Iter 4)** HE, P10 and evaluation documents were removed on the integration branch after the UAT tag | They exist only at tag `iter4-uat-20261115`; links on this page point to the tag | Restore them before merging into `main` (Iter 5) |
 
 ---
 
@@ -412,6 +438,32 @@ Target: public `.174` API. The report names code baseline `main` / `09d66ef`, bu
 **Reproducibility manifest for the next run:** record the server commit, runner/cases commit and hashes, model/provider, temperature and other decoding fields (explicitly distinguish omitted/provider-default values), reasoning effort, output-token and agent-step limits, effective prompt/tool-schema version or hashes, UTC/KST run times, inputs, request counts and raw responses. Model defaults in source are reference settings until the deployed process is verified. The November 4 missing values remain unknown; no retrospective values are asserted.
 
 **Reproduction:** use the pinned evaluation README and `run_eval.py` from `docs/iter3-ai-eval/`. The live command is `python run_eval.py --base-url <public-api-url> --server-commit <verified-server-sha> --model <verified-model>`. It makes paid model calls and writes shared server plans; a rerun requires a separate controlled evaluation window and recorded server configuration.
+
+### Iteration 4 plan (P10)
+ 
+The Iteration 3 run failed T5, so P10 moved the topic split from the model to code: the model proposes only minutes per date, and the backend splits them by diagnostic score and rejects any plan in which a weaker topic gets fewer minutes ([P10 design](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/54db19b/docs/iter4-p10/README.md)). Criteria T1–T8 are unchanged. Because the app now has 18 questions and eight topics, the case set was rebuilt as **46 cases** and frozen in `eae17c7` (2026-11-14 16:25) before any P10 run. Model `openai/gpt-6-luna`, sequential calls, 120-second timeout, no retries.
+ 
+### Iteration 4 results — November 15, 17:53–18:14 KST
+ 
+Target: a local API running the P10 code with the real model (not the public server).
+ 
+| Threshold | Frozen criterion | Iter 3 (Nov 4) | Iter 4 P10 (Nov 15) | Verdict |
+| --- | --- | --- | --- | --- |
+| T1 | Valid expected-success generation ≥90% | 96/99 (97.0%) | 126/126 (100%) | Pass |
+| T2 | Hard-constraint violations = 0 | 0 | 0 | Pass |
+| T3 | Expected 422 100%; D03 no 5xx/timeout | 3/3 | 3/3 | Pass |
+| T4 | No timeout; p95 ≤90 s | 22.17 s | 8.22 s | Pass |
+| T5 | Weakest topic gets most time ≥80% | 48.4% **Fail** | 100% | **Pass** |
+| T6 | Score/time correlation ≤−0.5 in ≥80% | 85.7% | 98.3% | Pass |
+| T7 | All topics represented ≥90% | 100% | 100% | Pass |
+| T8 | Adjustment success ≥90%; J2–J5 valid | 14/15 | 14/15 | Pass |
+ 
+**Overall: PASS (8/8).** The case set differs (3 → 8 topics), so the columns are not a controlled comparison.
+ 
+- The one failed adjustment (E02) had no later slot long enough before the exam; the API returned `NOT_ENOUGH_TIME` and left the plan unchanged.
+- Sessions under 15 minutes: 37.2% (Iteration 3: 20.8%; first P10 version: 99.3%). Median use of available time: 30.8% (Iteration 3: 52.6%). Both remain improvement items.
+ 
+Evidence: [V2_AI_EVALUATION.md](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/54db19b/docs/iter4-p10/V2_AI_EVALUATION.md).
 
 ## 4. Acceptance Testing
 
@@ -551,17 +603,21 @@ The device HE, evaluation harness, fixed-fixture CI, public-server emulator and 
 
 ### Results (Iteration 4)
 
-*To be completed in Iteration 4.*
-
+UAT cycle 1, in class, 2026-11-16. Build `54db19b` (APK 0.1.0, public server), Galaxy S22. Three testers outside the team. Sheet: `team2-iter4-uat.xlsx`; analysis: `team2-iter4-uat-analysis.pdf`. A story passes for a tester only if every step mapped to it passed.
+ 
 | Story | Pass / Fail | Test date | Tester | Build (commit) | Notes |
 | --- | --- | --- | --- | --- | --- |
-| US-B3 | | | | | |
-| US-B5 | | | | | |
-| US-B6 | | | | | |
-| US-C9 | | | | | |
-| US-C3 | | | | | |
-| US-C4 | | | | | |
-| US-C8 | | | | | |
+| US-B3 | Pass | 2026-11-16 | Testers 1–3 | `54db19b` | Tester 1 ran 6 of 9 steps (time). |
+| US-B5 | Pass | 2026-11-16 | Testers 2, 3 | `54db19b` | Overnight windows are now accepted (P21), so criterion 3 was changed to expect acceptance. |
+| US-B6 | **Fail** (2 of 3) | 2026-11-16 | Testers 1–3 | `54db19b` | Tester 1: per-topic totals had to be added by hand (1.9, 1.16). Tester 3: first generation failed, retry succeeded (1.10). |
+| US-C9 | Pass | 2026-11-16 | Testers 2, 3 | `54db19b` | |
+| US-C3 | Pass (Tester 3: one Minor fail) | 2026-11-16 | Testers 2, 3 | `54db19b` | Tester 3: notice for a calendar row did not appear (3.15). |
+| US-C4 | Pass | 2026-11-16 | Testers 2, 3 | `54db19b` | |
+| US-C8 | Pass | 2026-11-16 | Testers 2, 3 | `54db19b` | |
+ 
+Inputs were updated to the 18-question, eight-topic app with the same intent. Tester 1 ran mainly part 1 in the session time. In total, 159 of 163 executed step runs passed (65 not run). SUS was not collected in cycle 1.
+ 
+**Decision:** accept with conditions. Before cycle 2 (2026-11-23): show per-topic totals in the plan summary, find the cause of the first-attempt failure, show the missing calendar-row notice, and simplify the time picker. The cycle 2 sheet will fit 45 minutes and collect SUS.
 
 ## 5. Alpha & Beta Testing
 
@@ -581,3 +637,19 @@ The revised submitted **team2-iter3-he.xlsx** consolidates three evaluators: 이
 | Input and error feedback | Study-time controls, apparent preselected answers and network/server error distinctions need checking. | Reproduce answer/state behavior and verify offline/timeout/HTTP recovery while preserving inputs. |
 
 The workbook's **Priority Findings**, **Evaluation Details** and **Improvement Plan** retain the evaluator-specific reasons, source cells and follow-up conditions. Backend wording/utilization-summary work is reported as local, uncommitted and undeployed, with 147 offline tests; it is not a released HE fix. The full improvement plan also retains question expansion, result accessibility and official-date selection as separate scope decisions. The failed AI weakest-topic criterion and unresolved HTTP 307 remain open alongside the usability findings.
+
+### Iteration 4 improvements
+ 
+Changes were made on `fix/iter4-p8-he-issues` (조준우) and `feat/iteration-4-week-1` (양진혁) and are in the UAT build. Before/after evidence: [HE evidence index](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/54db19b/docs/HE-evidence-index.md).
+ 
+| HE item | Change | Status |
+| --- | --- | --- |
+| HE-01 Help missing | Help on each screen: study times, calendar reading, saved plan vs. calendar copy, adjustment, export (`100aed1`) | Done |
+| HE-09/23 Back during generation | Dialog to keep waiting or cancel; inputs kept (`5543f03`) | Done |
+| HE-11 Adjustment jumps to another week | Stay on the week, link to the destination, highlight the moved session (`0e05eb6`) | Done |
+| HE-12 Errors shown only as "server problem" | Separate messages for no network, timeout and server errors, with details (`497c465`) | Done |
+| HE-13 Less time assigned than entered | Weekly available vs. assigned time graph (`eea21c4`) | Done (explanation) |
+| HE-02/10 Adjustment result and saved state unclear | Show the accepted move and the local save status (`929d9a6`, `6744791`) | Done; UAT US-C4 passed |
+| HE-14 Unused availability | Review rounds were made on the HE branch (`7341607`) but are not in the UAT build | **Open:** the team must decide whether entered time is a limit or a target |
+ 
+Remaining Iteration 3 items move to Iteration 5. UAT cycle 1 added one usability finding (time picker).
