@@ -72,7 +72,7 @@ Dates and times are KST. Iterations 3 and 4 used asynchronous progress updates a
 
 - Fix the UAT cycle 1 findings before cycle 2 (November 23): per-topic totals in the plan summary, the first-attempt generation failure, the missing calendar-row notice, the time picker.
 - Shorten the UAT sheet to fit 45 minutes and collect SUS.
-- Before merging into `main`, restore the HE, P10 and evaluation documents and fix the Windows storage tests.
+- Before merging into main, restore the HE, P10 and evaluation documents.
 - Decide whether entered study time is a limit or a target (HE-14).
 
 The records use team-supplied progress reports from September 25-November 20. Test claims remain tied to their build and device in Testing; an asynchronous update does not imply a separate live acceptance run.
