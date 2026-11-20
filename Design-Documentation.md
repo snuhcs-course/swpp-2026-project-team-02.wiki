@@ -8,6 +8,7 @@
 > | 3.1 | 2026-11-03 | Updated the wireframe section to the reorganized Figma: four status tiers and the S/C/V/A/E/K/P screen IDs mapped to app routes |
 > | 3.2 | 2026-11-06 | Reconciled deployment/source provenance, scheduler deadline contract, one-way export and reported calendar reading. Checked Figma overview `2209:2393`; retained planned connected-calendar and check-in flows. |
 > | 3.3 | 2026-11-06 | Added architecture diagrams and Android dependencies; aligned the current UI reference and privacy/retention limits. |
+> | 4.0 | 2026-11-20 | Iteration 4 integration (`feat/iteration-4-week-1`, UAT tag `iter4-uat-20261115`): P10 topic budgets, duration/overnight windows and week overrides, plan metadata sidecar, manual and remaining-work modes, device-local study reports and drafts, calendar conflict review and notices, HE changes. Decisions D16–D21. |
 
 # Design Overview
 
@@ -26,6 +27,8 @@ License Planner has three parts:
 **Principle:** the AI agent only *decides* (how much to study per topic and date, which tool to call).
 Deterministic Python code *computes and validates*: topic statistics, slot placement, conflict checks and CSV I/O.
 Every plan is checked against availability and busy events regardless of what the model returns.
+
+**Iteration 4 (November 20):** calendar reading, conflict review and export are now in the same build as planning and adjustment (UAT tag `iter4-uat-20261115`, `54db19b`). The principle above still holds and is stronger: with P10 the model no longer chooses topics for diagnosed requests; it proposes only how many minutes to study on each date.
 
 ### Deployment
 
@@ -53,6 +56,10 @@ The device plan store keeps the user's local plan list. The server's CSV store i
 | StudyPlanRequest | Certification, preparation/exam dates, authored assessment answers, weekly windows and optional busy intervals. |
 | ScheduleRow | Study or external ID, start/end times and topic; rows belong to one generated plan. |
 | Server CSV | The plan rows; same-file adjustment preserves the returned identity. Current release CSVs do not store the original exam deadline. |
+| Plan metadata sidecar **(Iter 4)** | `<plan>.meta.json` next to each server CSV: `exam_date`, `preparation_start`, `availability_snapshot` (base windows + week overrides). Written with the plan, read for every adjustment; makes the deadline server-authoritative (a request `exam_date` must match it). Plans saved before Iteration 4 have no sidecar: they stay viewable, but moving their study sessions returns 422 and the user must create a new plan. |
+| Study windows **(Iter 4)** | `{"start": "HH:MM", "duration_minutes": 1–1439}` per weekday, several per day, may end the next day; `availability_overrides` maps a Monday date to a replacement week (`{}` = no study). |
+| Study reports **(Iter 4)** | Device-local only, stored with the device plan snapshot: status (done / partly / missed) and actual minutes per study row; never sent to the server. |
+| Creation draft **(Iter 4)** | Device-local atomic snapshot of an unfinished creation flow; one draft per build/server list. |
 
 Server-authoritative deadline metadata is planned separately; the published demo source still uses the client's original exam date. It is not a database or a completed migration.
 
@@ -72,6 +79,18 @@ Server-authoritative deadline metadata is planned separately; the published demo
 3. Select a plan, then select a missed study session.
 4. The app calls `POST /schedules/adjust`. On the scheduler branch it includes the saved creation request's `exam_date`; the backend rejects missing deadlines for study rows and refuses a continuation that cannot end by that deadline.
 5. The server updates the same file and returns the new rows, which the app displays and saves on the device.
+
+**Plan generation (Iteration 4 changes)**
+1. Study times are edited as several windows per weekday plus optional week replacements.
+2. On 계획 만들기 the app reads the device calendar (with permission) for every effective study window. If events overlap, the user chooses 겹치지 않게 계획 만들기 (send busy intervals), 하나씩 확인 (keep or avoid each) or 공부 시간 수정. The app re-reads just before sending and returns to review if anything changed.
+3. The backend analyzes the diagnostic, the model proposes `daily_minutes`, and `topic_budget.py` turns them into topic budgets and contiguous blocks (P10, below).
+4. The response includes `availability_snapshot`; the server stores it and the dates in the sidecar.
+ 
+**After generation (Iteration 4)**
+- **Study report:** 공부 기록하기 under a study row (from its scheduled day) → status + minutes → saved on the device.
+- **Manual move:** choose a new start → `POST /schedules/adjust` `mode: manual` → deterministic checks → same-file replace. Outside-window or calendar-overlap moves need explicit confirmation flags.
+- **Remaining re-plan:** 남은 공부 다시 계획하기 → review planned/actual/remaining → `mode: remaining` batch → first-fit placement in the stored context → same-file replace, or no change on failure.
+- **Calendar notices:** on foreground entry with existing permission, upcoming study intervals are compared with device events; conflicts can be moved or explicitly kept (a local acknowledgment, stored as digests).
 
 # Frontend Design
 
@@ -151,7 +170,7 @@ Compared with the original wireframe "08 Plan", the implemented plan screen drop
 
 **Adjustment result text:** the intended localized old → new time description and generation label “계획 요약” remain a design direction. Source reviewed at `66a225d` still reads `plan.current.agentSummary` in `PlanAdjustmentScreen` and uses “AI가 작성한 설명” in `PlanScreen`. Generation summaries are assembled by server code; the label remains a copy improvement item.
 
-#### Tier 2: calendar export (implemented, final device acceptance pending)
+#### Tier 2: calendar export and reading (implemented; integrated in Iteration 4)
 
 E01 내보내기 진입 (plan screen with "캘린더에 N개 일정 추가") → E02 캘린더 선택 (permission check and request, denied, loading, read failure, no writable calendar, nothing to export) → E03 추가 확인 (separate demo variant) → E04 추가 결과 (adding, partly added, result unknown, cannot add to calendar, cannot export, calendar check failed). E01 also has variants for an adjusted saved plan, a disabled button and a plan with no study sessions.
 
@@ -174,7 +193,8 @@ The source-reviewed scheduler at `66a225d` subtracts busy intervals from availab
 
 - **Calendar interactions (K01–K10):** connect a plan to one writable Android calendar (Calendar Provider; Google Calendar for the first acceptance walkthrough). All upcoming study sessions are linked, the links survive restarts, and a linked event is updated when its session changes. On app open or resume (K03), the app reads calendar changes and lists them (K04). Moved sessions (K05), overlaps (K06), deleted events (K07) and new times (K08) are resolved one by one, and the result is saved (K09) with recovery screens (K10). Other events, including all-day ones, are read only as busy intervals, sent anonymously to the backend, and drawn as 사용 중. Calendar access and event IDs stay on the phone. This needs backend support for confirmed calendar edits, skipped sessions and anonymous busy intervals.
 - **Starting edit policies (to be validated):** renaming an event or changing its reminder keeps the user's edit and does not ask anything. Converting an event to all-day or recurring asks on the next app open; the saved study time is kept until the user picks a timed slot or restores the original event.
-- **Study check-in (P01–P03):** per-session 다 했어요 / 못 했어요 / 이미 아는 내용이에요. Reporting a missed session and rescheduling it are separate actions. Check-in state is kept separate from calendar and elapsed-time state.
+- **Study check-in (P01–P03):** per-session 다 했어요 / 못 했어요 / 이미 아는 내용이에요. Reporting a missed session and rescheduling it are separate actions. Check-in state is kept separate from calendar and elapsed-time state. *Iteration 4 implemented the basic version (다 했어요 / 일부 했어요 / 못 했어요 + minutes, saved on the device); 이미 아는 내용이에요 is not implemented.*
+
 
 #### Tier 4: long-term vision
 
@@ -203,6 +223,9 @@ The wireframe notes state two rules that the implementation keeps:
 | `license_planner/` | Planning agent (`agent.py`), tools (`tools.py`: certification profile, exam result analysis, schedule building), and scheduler (`scheduler.py`: places study minutes into windows outside busy periods). |
 | `schedule_adjuster/` | Adjustment agent and tools (`inspect_schedule`, `inspect_topic_schedule`, `reschedule_failed_study`, `remove_cancelled_external_schedule`). `schedule_logic.py` finds the new interval; `availability.py` applies weekly windows. |
 | `openrouter_client.py` | Sends Responses API requests with the tool declarations, reads the key only when a request is sent, and maps provider failures to `UPSTREAM_ERROR`. 45-second timeout per request. |
+| `license_planner/topic_budget.py` **(Iter 4)** | P10: splits the model's daily minutes into topic budgets from diagnostic scores, places each topic in contiguous blocks and checks that weaker topics never get fewer minutes. |
+| `study_availability.py` **(Iter 4)** | Shared study-window model for planner and adjuster: duration windows, overnight spill and week overrides. |
+| `schedule_adjuster/remaining_study.py` **(Iter 4)** | Places all remaining study minutes of a plan in one deterministic batch (`mode: remaining`). |
 
 ### Agent loop
 
@@ -217,6 +240,8 @@ Two Iteration 2 P0 fixes are part of the planner (merged in PR #4):
 
 There is no automatic fallback to another model or to demo data. A missing key returns 503; provider, credit, rate-limit, network and malformed-reply failures return 502 and are not retried.
 
+The Iteration 3 evaluation showed weak topics were not prioritized (T5 48.4%), so the topic split moved from the model to code. For a diagnosed request the model proposes only minutes per date (`daily_minutes`). `topic_budget.py` reserves one minute per topic, splits the rest by weight `2 − score/100` (0% → 2, 100% → 1), packs each topic into consecutive dates to avoid short fragments, and rejects any placement in which a weaker topic gets fewer minutes. Example: scores 0/50/100% and 183 minutes → 81/61/41. The model still chooses the total workload.
+
 # Database Design
 
 There is no database server. Data is kept in shared files on the server and in one JSON snapshot on each device. There are no user accounts or server-side per-user isolation; a device-local plan list is not an access-control boundary.
@@ -224,9 +249,10 @@ There is no database server. Data is kept in shared files on the server and in o
 | Data | Location | Format |
 | --- | --- | --- |
 | Generated plans (server) | `backend/license_planner/output/study_plan_<timestamp>_<random>.csv` | CSV `schedule_id,start_date,end_date,topic` |
+| Plan metadata (server) **(Iter 4)** | `backend/license_planner/output/<plan>.meta.json` | JSON: `exam_date`, `preparation_start`, `availability_snapshot`; read on every adjustment |
 | Plan list (device) | App's private no-backup directory, one file per demo build or live base URL | Versioned JSON snapshot: plan number, creation request, current rows, CSV text, summary, reload state |
 | Weekly availability profile | `backend/config/user_availability.json` | `{"weekly_availability": {"monday": [{"start": "18:00", "end": "21:00"}], ...}}` |
-| Certifications and topics | `backend/config/certifications.json` | JSON; the topics are 스프레드시트 기본, 함수와 데이터 관리, 차트와 분석 |
+| Certifications and topics | `backend/config/certifications.json` | JSON; eight topics since Iteration 4: 스프레드시트 기본, 함수와 데이터 관리, 차트와 분석, 페이지 설정과 인쇄, 매크로 활용, 컴퓨터 시스템 활용, 인터넷 자료 활용, 컴퓨터 시스템 보호 |
 | Question bank | `backend/assessment_questionnaire/questions.json` | JSON |
 
 ### Schedule row
@@ -261,7 +287,7 @@ Base path `/api/v1`. All bodies are JSON (UTF-8). Errors use the shape `{"error"
 | `POST /study-plans` | Generate and save a plan | 1 (response gained `schedule_csv_file`) |
 | `GET /study-plans` | List saved plans, newest first; `?schedule_csv_file=<identifier>` returns one plan (used by the app's reload) | 2 |
 | `GET /study-plans/{filename}` | Download a plan CSV | 1 |
-| `POST /schedules/adjust` | Move a missed study session or remove a cancelled external event; **persists to the selected plan** when `schedule_csv_file` is given | 1 (extended in 2) |
+| `POST /schedules/adjust` | Move a missed study session or remove a cancelled external event; **(Iter 4)** `mode: manual` moves one session to a chosen time and `mode: remaining` re-plans all remaining work, both without a model call; **persists to the selected plan** when `schedule_csv_file` is given | 1 (extended in 2 and 4) |
 
 ### `GET /study-plans`
 
@@ -301,6 +327,7 @@ If `schedule_csv_file` is omitted, the legacy non-persistent mode is used: nothi
 | 409 `PLAN_CONFLICT` | Stale snapshot or competing update | Offer 최신 계획 불러오기; never overwrite |
 | 500 `STORAGE_ERROR` | Unreadable or malformed plan file | Current Android maps this to a generic server failure with retry; specific storage wording is not implemented |
 | 502 / 503 `UPSTREAM_ERROR` | Model provider failure (502) or missing key (503) | Show an error with retry |
+| 422 manual-move codes **(Iter 4)** | Time in the past, before the start, after the exam, or overlapping a study session; outside study windows or over a calendar event needs explicit confirmation | Explain and keep the editor open; ask before resending with confirmation |
 
 The scheduler-branch contract is in [backend/FRONTEND_INTEGRATION_GUIDE.md](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/66a225d8dee66b946887da7231fe397c87a92d4d/backend/FRONTEND_INTEGRATION_GUIDE.md). The older `main` baseline must not be assumed to enforce the new study-adjustment deadline.
 
@@ -323,3 +350,9 @@ The scheduler-branch contract is in [backend/FRONTEND_INTEGRATION_GUIDE.md](http
 | D13 | **(Iter 3, scheduler branch)** Extend the existing deterministic scheduler; subtract supplied busy intervals before capacity and placement | Import study-planner, PrepFlow or task_scheduler as dependencies | Reuses the Python request/storage contracts and keeps conflict rules testable without a model. External projects supplied ideas only. |
 | D14 | **(Iter 3, scheduler branch)** Require the original `exam_date` in study-adjustment requests and bound candidate end times by it | Unbounded continuation; redesign CSV storage | Addresses the 4/14 beyond-exam adjustments found in evaluation with a small contract change. Legacy clients must be updated; persisted server-side deadline metadata remains absent. |
 | D15 | **(Iter 3)** Keep one-way export, reported busy-event reading, and planned connected-calendar recovery distinct | Describe all calendar work as synchronization | Export has no persistent event link; reading busy intervals for generation does not implement later calendar-edit recovery. |
+| D16 | **(Iter 4)** Code computes topic budgets from diagnostic scores; the model proposes only minutes per date | Stronger prompt instructions | Prompting alone failed T5 (48.4%); the code rule passed T5 at 100% under the same criteria. |
+| D17 | **(Iter 4)** Place each topic in contiguous blocks | Spread every topic across every day | The first P10 version made 99.3% of sessions shorter than 15 minutes; blocks reduced this to 37.2%. |
+| D18 | **(Iter 4)** Store exam date, start date and study windows in a sidecar file next to the CSV | Change the CSV format | Keeps plan files and IDs unchanged and makes the adjustment deadline server-side. |
+| D19 | **(Iter 4)** Manual moves and remaining-work re-planning run without the model | Ask the adjustment agent | The user already chose the time or the rule is fixed; code is faster and checkable. |
+| D20 | **(Iter 4)** Study reports stay on the device | Send them to the shared server | The server has no accounts or per-user privacy. |
+| D21 | **(Iter 4)** Check calendar conflicts only at plan creation and when the app opens, with the user's consent | Background sync | Needs no background permission and never edits the user's calendar. |
