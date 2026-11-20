@@ -1,6 +1,6 @@
 # Team Coordination Logs
 
-Dates and times are KST. Iteration 3 used asynchronous progress updates and task assignments. Each entry records the person, completed/reported work, next action and blocker. Detailed test/release evidence is in [Testing](Testing-Documentation#22-results).
+Dates and times are KST. Iterations 3 and 4 used asynchronous progress updates and task assignments. Each entry records the person, completed/reported work, next action and blocker. Detailed test/release evidence is in [Testing](Testing-Documentation#22-results).
 
 # Iteration 1
 
@@ -49,11 +49,30 @@ Dates and times are KST. Iteration 3 used asynchronous progress updates and task
 | November 6, 18:06 | 양진혁 | Requested the Iteration 3 manual-edit details for the AI report. | Consolidate documents and the submission package. |
 | November 6, 18:43-18:50 | 남경민 | Reported the signed-APK physical-device demo recorded at 18:11: generation, reopen, adjustment and insufficient-time recovery. | Calendar export/reader tests require an integrated build. |
 
+# Iteration 4
+ 
+| Posted | Person | Update | Next action / blocker |
+| --- | --- | --- | --- |
+| November 10 | 남경민 | Assigned week-1 work: UAT sheet, merge and deployment, HE fixes, P10, UAT build freeze on November 15. Asked everyone to enter estimated hours in the schedule. | UAT cases due November 11; sheet submitted November 13. |
+| November 11, 17:44 | 양진혁 | Merged PR #15: 18 questions and eight topics. | Write UAT cases for B3 and C3/C4/C6. |
+| November 11 | 손훈일 | Reviewed questions, restored the AI evaluation tools, deployed `e1f5cc3` to the course server (existing plans backed up) and handed the APK to 조준우. | Old plans have no exam date; P10 not yet implemented. |
+| November 12 | 조준우 | Calendar read/export test on a Galaxy S24+: 8 of 8 checks passed; report pushed (`cc8b6ff`). | Re-export creates duplicates. |
+| November 12–13 | 남경민 | Reviewed the UAT sheet against the app; fixed untestable inputs, step order and calendar steps; submitted the sheet. | Asked whether P21, A1 and P6 would reach the UAT build. |
+| November 13 | 양진혁 | Finished P21 (manual moves, overnight windows, with A1 week changes merged in) and P6 study reports. | — |
+| November 14 | 손훈일 | Finished P10 topic budgets; froze the 46-case evaluation set (`eae17c7`). | Real-model run blocked by a key quota. |
+| November 14 | 조준우 | HE fixes HE-01, 09/23, 11, 12, 13, 14 with before/after evidence on `fix/iter4-p8-he-issues`. | — |
+| November 15, 19:25 | 손훈일 | Opened PR #16. Real-model evaluation passed all eight criteria; short sessions 99.3% → 37.2%. | Seven Windows-only storage tests failing. |
+| November 15, 21:38 | 손훈일, 양진혁 | Combined the branches on `feat/iteration-4-week-1`, CI verified, froze the UAT build (tag `iter4-uat-20261115`) and deployed the server. | Keep server and APK fixed until UAT ends. |
+| November 16 | Team | UAT cycle 1 in class with three testers. | — |
+| November 17 | 남경민 | Collected results: 159 of 163 executed steps passed. TA notice: cycle 2 sheet must fit 45 minutes. | Rework the cycle 2 sheet. |
+| November 18 | 남경민 | Presented progress and UAT results at the TA meeting. | Fix UAT findings; Iteration 4 documents. |
+| November 20 | 남경민 | Wrote the UAT analysis and updated the wiki. | Demo branch and submission package. |
+
 ## Next actions
 
-- Publish and integrate the calendar reader, then verify US-C8/US-C9 on one signed APK and a disposable device calendar.
-- Investigate and retest weakest-topic allocation. The AI evaluation remains failed.
-- Investigate HTTP 307 when reproducible; later successful runs do not close it.
-- Keep the submission PDF/XLSX package aligned with the published documents and schedule.
+- Fix the UAT cycle 1 findings before cycle 2 (November 23): per-topic totals in the plan summary, the first-attempt generation failure, the missing calendar-row notice, the time picker.
+- Shorten the UAT sheet to fit 45 minutes and collect SUS.
+- Before merging into `main`, restore the HE, P10 and evaluation documents and fix the Windows storage tests.
+- Decide whether entered study time is a limit or a target (HE-14).
 
-The records use team-supplied progress reports from September 25-November 6. Test claims remain tied to their build and device in Testing; an asynchronous update does not imply a separate live acceptance run.
+The records use team-supplied progress reports from September 25-November 20. Test claims remain tied to their build and device in Testing; an asynchronous update does not imply a separate live acceptance run.
