@@ -2,6 +2,7 @@
 - [Requirements and Specifications](Requirements-and-Specifications)
 - [Design Documentation](Design-Documentation)
 - [Testing Documentation](Testing-Documentation)
+- [Beta Testing Plan](Beta-Testing-Plan)
 - [Meeting Logs](Meeting-Logs)
 
 **AI Collaboration Reports**
