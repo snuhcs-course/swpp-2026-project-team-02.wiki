@@ -1,5 +1,3 @@
-LICENSE PLANNER / TEAM 2
-
 # Beta Testing Plan
 
 ## 1. Beta objectives
