@@ -15,6 +15,7 @@
 > | 3.3 | 2026-11-06 | Recorded branch-specific calendar/export and scheduler status, the completed AI evaluation and remaining verification gaps. Preserved the frozen UAT set and recorded additional November 2 expectations separately. |
 > | 3.4 | 2026-11-06 | Aligned the UI reference and calendar acceptance scope, added privacy and retention limits, and linked release and verification details. |
 > | 4.0 | 2026-11-20 | Iteration 4: 18-question, eight-topic diagnostic; P10 topic budgets; multiple and overnight study windows, week overrides and creation drafts; device-local study reports (US-C6); manual moves and remaining-work re-planning; calendar conflict review at generation and on app open. Recorded UAT cycle 1 and the HE-driven changes. Frozen UAT set unchanged. |
+> | 5.0 | 2026-12-04 | Iteration 5: calendar-first UI; re-plans and moves previewed before saving; per-installation device token, owner-scoped plans, rename and deletion; reassessment during a plan (US-C10) and saved-plan management (US-C11) added; P9 recovery time, 30-minute minimum and 5-minute placement; HTTPS API. Recorded UAT cycle 2 and alpha testing. Frozen UAT set unchanged. |
 
 
 ## 1. Project Abstract
@@ -36,12 +37,28 @@ The product flow, designed in the team's [Figma wireframes](https://www.figma.co
 - The backend computes topic-level strengths and weaknesses. An AI model decides how much to study per topic and per date.
 - The backend places the sessions inside the user's available time, outside existing events.
 
+**Iteration 5** rebuilds the app around a calendar home (year, month, week and day) with a plan drawer, plan and session detail pages, and drag-to-move. Re-plans, exam-date changes, moves and reassessment are shown as a calendar preview and saved only after confirmation. Each installation has its own plans on the server, which can be renamed and deleted. A learner can reassess during a plan, and the topics of future sessions follow the new result. The API moved to HTTPS, which removed the injected HTTP 307 failures seen in UAT. UAT cycle 2 ran on November 23 and alpha testing on November 30; beta testing runs December 7–11.
+
 **Iteration 4** combines planning, adjustment and calendar features in one build (UAT tag `iter4-uat-20261115`, deployed November 15). The diagnostic now covers both written-exam subjects (18 questions, eight topics), and weaker topics get more time by code (P10). Users can set several and overnight study windows, record what they studied, move sessions by hand and re-plan remaining work. UAT cycle 1 ran on November 16.
 
 **Iteration 3** deploys the backend to the course server and saves plans on the device so they survive an app restart. One-way calendar export is implemented on its feature branch; calendar reading is reported implemented on a separate local branch. The deterministic scheduler and its exam-date adjustment guard are implemented on `iteration-3-scheduler`. Integrated physical-device acceptance remains pending; these changes must not be treated as a single verified release. See the snapshot below.
 
 **Iteration 2** added a first version of step 6: the user opens a saved plan, selects a study session they missed, and the session is moved to a new valid time and saved to the same plan.
 
+
+### Iteration 5 status - December 4
+
+| Area | Status |
+| --- | --- |
+| Calendar-first UI | Done: calendar home, plan drawer with D-N and visibility switch, plan detail (progress vs. expected pace, time per topic, reassessment history), session detail, combined progress, search. Submitted demo `iteration-5-demo` = alpha build `1115df2`; post-alpha fixes on `ui-redesign`. |
+| Previewed plan changes (US-C3, C4, C7) | Done: remaining re-plan, exam-date change and moves (drag, 날짜·시간 수정, 자동 수정하기) are previewed on the calendar before saving. Saves carry the plan revision; a stale screen gets 409 and nothing is overwritten. |
+| Reassessment during a plan (US-C10) | Done: follow-up questions, agent preview of new topics for future unreported sessions, signed confirmation. |
+| Saved-plan management (US-C11) | Done: per-installation device token, owner-scoped server storage, rename (device-local) and deletion with undo. |
+| Plan quality | P9 recovery time and weakest-first final review; 30-minute minimum session; 5-minute placement grid (27 of 42 all-metric passes on the frozen set; 28 before). |
+| Network | HTTPS through the school gateway; HTTP/1.1 client. Injected 307 resolved; intermittent "Connection reset" reported by one alpha tester, open. |
+| UAT cycle 2 (2026-11-23) | 69 of 79 executed steps passed; five of ten rejections were server failures caused by the injected 307, fixed afterwards. See [Testing §4](Testing-Documentation#results-iteration-5). |
+| Alpha (2026-11-30) | Three testers, 13 of 15 scenario runs completed, mean SUS 68.3. Main requests: explain the allocation and proposed moves, show why actions are disabled, larger touch targets. See [Testing §5](Testing-Documentation#5-alpha--beta-testing). |
+| Beta | 2026-12-07 – 12-11, signed LiveEvaluator APK (ONE Store review pending; direct link otherwise). See [Beta Testing Plan](Beta-Testing-Plan). |
 
 ### Iteration 4 status - November 20
 
@@ -107,17 +124,19 @@ The summary table below is retained. Full Connextra-form stories and Given-When-
 | US-B3 | B | learner | describe my level and answer diagnostic questions, including "I don't know yet" | the plan focuses on my weak topics | Done (Iter 4: 18 questions, eight topics; weak topics get more time by code, P10) |
 | US-B4 | B | learner | see my results by topic and an estimated preparation time | I know where I stand | Partly done: topic results; AI time estimate not planned for this release |
 | US-B5 | B | learner | set the weekday time windows when I can study | sessions are placed only when I am free | Done (Iter 4: several windows per day, overnight windows, week overrides) |
-| US-B6 | B | learner | generate a plan and browse it by week and day | I know what to study each day | Done (Iter 1, V01) |
+| US-B6 | B | learner | generate a plan and browse it by week and day | I know what to study each day | Done (Iter 1, V01; Iter 5: calendar year/month/week/day views, new plan shown as a preview to confirm or cancel) |
 | US-B7 | B | learner | be told when my available time is not enough before the exam, with options such as changing the exam date or adding time | I can fix the input instead of getting a failure | Done: the backend returns an explanation before calling the model (FR-9) and the live app shows it in Korean with 입력 수정하기; the demo flavor also offers an exam-date change (C09-C10) |
-| US-C1 | C | learner | choose between creating a new plan and adjusting an existing one on the home screen | I can go straight to what I need | Done (Iter 2) |
-| US-C2 | C | learner | see the list of plans I have generated | I can pick the plan to adjust | Done (Iter 2; saved on the device since Iter 3) |
-| US-C3 | C | learner | select a study session I missed and request an adjustment | the missed session is moved to a new valid time | Done (Iter 2; A01-A09 in simplified form) |
-| US-C4 | C | learner | see the updated plan, saved to the same plan | I keep one up-to-date plan | Done (Iter 2) |
+| US-C1 | C | learner | choose between creating a new plan and adjusting an existing one on the home screen | I can go straight to what I need | Done (Iter 2; Iter 5: the calendar home offers `+` → 학습 계획 생성, and plans open from the drawer) |
+| US-C2 | C | learner | see the list of plans I have generated | I can pick the plan to adjust | Done (Iter 2; saved on the device since Iter 3; Iter 5: plan drawer and 저장된 계획 with D-N and progress) |
+| US-C3 | C | learner | select a study session I missed and request an adjustment | the missed session is moved to a new valid time | Done (Iter 2; Iter 5: from the session page, by drag, 자동 수정하기 or 남은 진행도로 일정 다시 짜기, each previewed first) |
+| US-C4 | C | learner | see the updated plan, saved to the same plan | I keep one up-to-date plan | Done (Iter 2; Iter 5: preview on the calendar, saved by 적용하기 as one revisioned save) |
 | US-C5 | C | learner | see a clear message when there is no plan, an adjustment is in progress, or an error occurs | I know what is happening and what to do next | Done (Iter 2) |
-| US-C6 | C | learner | mark today's session as done, partly done or missed, and record how long I studied | the plan reflects what I actually did | Done (Iter 4: 다 했어요 / 일부 했어요 / 못 했어요 + minutes, from the session's day, saved on the device) |
-| US-C7 | C | learner | be offered choices when missed work no longer fits before the exam (use a spare day, add time, or postpone the exam) | I decide how to recover | Partly done (Iter 4: remaining-work re-planning in one batch; the choice between spare day / more time / later exam is not offered) |
+| US-C6 | C | learner | mark today's session as done, partly done or missed, and record how long I studied | the plan reflects what I actually did | Done (Iter 4; Iter 5: progress percent and plan progress against the expected pace; 남은 N분 이어서 공부하기 adds a follow-up session) |
+| US-C7 | C | learner | be offered choices when missed work no longer fits before the exam (use a spare day, add time, or postpone the exam) | I decide how to recover | Partly done (Iter 5: remaining re-plan and exam-date change are previewed; diagnosed plans keep recovery time (P9) that re-plans reuse; the three choices are not offered as one decision) |
 | US-C8 | C | learner | add my plan to my calendar | I get reminders where I already look | Done (Iter 4: integrated; physical device 2026-11-12; UAT 2026-11-16) |
-| US-C9 | C | learner with other commitments | have the app read my phone calendar and place sessions around my existing events | my plan does not conflict with my schedule | Done (Iter 4: conflict review before generation, notices on app open; UAT 2026-11-16) |
+| US-C9 | C | learner with other commitments | have the app read my phone calendar and place sessions around my existing events | my plan does not conflict with my schedule | Done (Iter 4: conflict review before generation, notices on app open; UAT 2026-11-16; Iter 5: phone events drawn on the calendar, overlap banner on the session page) |
+| US-C10 | C | learner | take a short reassessment during my plan and have future sessions follow the new result | my remaining study matches what I still find hard | Done (Iter 5) |
+| US-C11 | C | learner | rename and delete plans, and keep my plans separate from other people's | I can find the plan I am using | Done (Iter 5: device token per installation; no account or transfer) |
 
 ### 4.1 Connextra User Stories and Acceptance Criteria
 
@@ -223,13 +242,45 @@ The stories below expand the summary in Section 4 without replacing it. Each sto
 
 **Future scope, outside US-C9 acceptance:** saved-plan calendar recovery is specified separately below.
 
+#### US-C10 — Reassess during a plan (Iteration 5)
+
+**Story:** As a learner, I want to take a short reassessment while following my plan and have my future sessions follow the new result, so that my remaining study matches what I still find hard.
+
+**Acceptance criteria:**
+- Given a live plan with future unreported study sessions, when I answer the reassessment questions and request a preview, then the app shows which sessions would change topic without moving their times, and nothing is saved yet.
+- Given I confirm the preview with 이대로 바꾸기, then the plan saves exactly the previewed topics and adds a record with the date, score and per-topic change; given the preview has expired or the plan changed, then nothing is saved and the app explains why.
+
+#### US-C11 — Manage saved plans (Iteration 5)
+
+**Story:** As a learner, I want to rename and delete my plans and see only the plans made on my phone, so that I can find the plan I am using.
+
+**Acceptance criteria:**
+- Given I have several plans, when I open the plan drawer, then I see only plans created on this installation, each with its exam date and D-N.
+- Given I delete a plan, then it disappears with 실행 취소 for 8 seconds and is deleted from the server and this device afterwards; given the deletion fails, then the plan reappears with the reason.
+
+**Iteration 5 note on US-C1, US-C3 and US-C4:** the home screen is now the calendar, and an adjustment is confirmed from a calendar preview (적용하기) instead of a separate adjustment screen. The frozen criteria still apply to the outcome: the chosen flow opens, the missed session moves to a valid time, and the same plan is updated.
+
 ## 5. User Interface Requirements
 
 The reference is Figma page **01 · 화면 흐름 (기준)**, [overview 2209:2393](https://www.figma.com/design/bBGUci8yPyPwFP6dHnUszW?node-id=2209-2393). The original A-C concept screens are retained as long-term ideas. Their AI hour estimates, readiness predictions and daily logs are outside the current release.
 
 ![Current screen-flow wireframe overview](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-02/images/iter3-wireframe-overview.png)
 
-### 5.1 Current flow
+### 5.1 Current flow (Iteration 5, calendar-first)
+
+The Iteration 5 screens follow the team's web prototype (`calendar-prototype/`) instead of the Figma S/C/V/A frames. Calendar home → `+` 학습 계획 생성 (자격증 선택 → 진단 평가 → 시간·날짜 설정) → generated plan as a calendar preview (확정 / 취소) → plan detail and session detail. Re-plans, exam-date changes, moves and reassessment are shown as a preview first.
+
+| Screen | What the user must see |
+| --- | --- |
+| Calendar home | Year/month/week/day views; study sessions with report status; exam dates; phone events as read-only gray stripes; `!` on sessions with a calendar conflict; a legend (`?`). |
+| Plan drawer | Every plan of this installation with exam date and D-N, a visibility switch, a mark when behind; 저장된 계획, 전체 학습 현황. |
+| Creation | Three stages with back and ×; a half-hour study-time grid with exact-minute editing and per-week changes; the inputs are kept when a preview is cancelled or generation fails. |
+| Plan detail | Dates and D-N, progress against the expected pace, counts by status, time per topic, sessions, reassessment history; rename, delete (with undo), exam-date change, 남은 진행도로 일정 다시 짜기, export. A disabled action must say why (alpha finding). |
+| Session detail | Topic and status, date and time with 날짜·시간 수정 / 자동으로 옮기기, progress choices, overlap banner with 직접 수정하기 / 자동 수정하기, deletion. |
+| Change preview | The proposed sessions blink on the calendar with before/after information; 적용하기 saves, 취소 discards; a move that shortens a future block under 30 minutes lists those blocks first. |
+| Reassessment | Questions, a preview of topic changes, 이대로 바꾸기, and a read-only record afterwards. |
+
+#### Iteration 3–4 flow (superseded)
 
 Home → certification → preparation/exam dates → experience level → example questions → topic results → weekly study times → generation → weekly/day plan. From Home, saved plans → select a missed session → adjustment → updated plan.
 
@@ -315,6 +366,15 @@ HE, demo and the planned UAT use preparation start **November 9, 2026** and exam
 | FR-34 | **(Iter 4)** Remaining-work re-planning: `mode: remaining` places the remaining minutes of several study rows in one deterministic batch from `replan_from` within the plan's stored context. Done rows contribute 0, missed/unreported rows their scheduled minutes, partly done rows the difference. A first-fit failure leaves the plan unchanged. |
 | FR-35 | **(Iter 4)** Study reports (done / partly done / missed, positive whole minutes) are stored on the device with the plan and are not sent to the server. A new report is allowed from the session's scheduled local date. |
 | FR-36 | **(Iter 4)** On each foreground entry, if read permission already exists, the app checks upcoming study intervals against device events and shows plan-scoped conflict notices. It never requests permission, calls the backend or edits the calendar during this check. |
+| FR-37 | **(Iter 5)** Every plan route requires a per-installation device token (`Authorization: Bearer`). The server stores each token's plans separately and returns only that installation's plans. Missing or invalid tokens get 401. |
+| FR-38 | **(Iter 5)** `DELETE /study-plans/{filename}` deletes one of this installation's plans (204). The app hides the plan for 8 seconds with undo before sending the deletion. Plan names are device-local (1–40 characters). |
+| FR-39 | **(Iter 5)** Additions, deletions, exam-date changes and applied re-plan previews are saved with `mode: batch` and the plan's current revision; a stale revision returns 409 and saves nothing. |
+| FR-40 | **(Iter 5)** `remaining_preview` and `automatic_preview` propose placements without saving. The app shows them on the calendar and saves only after 적용하기, after checking that the previewed sessions, minutes and reports have not changed. |
+| FR-41 | **(Iter 5)** Reassessment: `GET /certifications/{id}/reassessment-questions`; `mode: reassessment` with `commit: false` returns an agent preview of new topics for future unreported sessions and a signed `preview_token`; `commit: true` saves the signed rows without another model call. An expired preview returns 422 `REASSESSMENT_PREVIEW_EXPIRED`. |
+| FR-42 | **(Iter 5)** Automatic placement does not leave or create a study block under 30 minutes. A learner's own move that would do so lists the affected blocks and needs confirmation. |
+| FR-43 | **(Iter 5)** Backend-proposed sessions start and end on 5-minute marks; times entered or chosen by the learner are not rounded. |
+| FR-44 | **(Iter 5, P9)** Diagnosed live plans with at least six study dates keep every fourth date before the final review and the last 60 minutes of the last study date free, end with a weakest-first final review and split blocks over 60 minutes. Re-plans first keep the same recovery time, then the tail only, then none. |
+| FR-45 | **(Iter 5)** Generation, adjustment and reassessment preview are limited per hour per installation, per client IP and per server process; over the limit the server returns 429 with `Retry-After`. |
 
 ### 6.3 Calendar behavior
 
@@ -329,7 +389,8 @@ HE, demo and the planned UAT use preparation start **November 9, 2026** and exam
 | --- | --- | --- | --- |
 | `demoDebug` | None | Local deterministic planner, labeled "demo" on every screen | Evaluation without a backend |
 | `liveDebug` | Local `api_server.py` (default `http://10.0.2.2:8000/api/v1`) | OpenRouter model, called by the backend | Development against a local backend |
-| `liveRelease` (signed) | Deployed server (`http://swpp26t02.147-46-242-174.sslip.io/api/v1` in the evaluator APK) | OpenRouter model, called by the backend | APK for evaluators and testers, built by the Prod APK workflow |
+| `liveRelease` (signed) | Deployed server (**Iter 5:** `https://team2.swpp-2026-b.snu.ac.kr/api/v1`; before 2026-11-30 `http://swpp26t02.147-46-242-174.sslip.io/api/v1`) | OpenRouter model, called by the backend | APK for evaluators and testers, built by the Prod APK workflow |
+| `liveEvaluator` **(Iter 5)** | Deployed server (HTTPS) | Same as `liveRelease` | Alpha/beta APK with opt-in Firebase Analytics and Crashlytics; signed by the Evaluator APK workflow |
 
 The `integration` variant and the `--demo` server mode from Iteration 2 were removed.
 
@@ -344,8 +405,9 @@ The `integration` variant and the `--demo` server mode from Iteration 2 were rem
 | NFR-5 | Reproducibility | The `demo` variant runs without a backend or credentials. The signed `liveRelease` APK runs the full flow against the deployed server with no local setup. |
 | NFR-6 | Testability | Every PR to `main` passes CI: backend unit and API tests, Android unit tests for the `demo` and `live` variants, FE ↔ BE contract check, build and lint. See [Testing Documentation](Testing-Documentation). |
 | NFR-7 | Compatibility | Android minSdk 26, target SDK 36. Backend uses only the Python standard library (Python 3.14). |
-| NFR-8 | Network security | The deployed server is reachable only through Nginx on port 80; the backend listens on `127.0.0.1:8000`. Because the course server uses HTTP, the release APK allows cleartext traffic only to the deployed host. |
+| NFR-8 | Network security | **(Iter 5)** The app reaches the API only over HTTPS; the school gateway terminates TLS and forwards to Nginx on the team VM, and release builds allow no cleartext traffic. The backend listens on `127.0.0.1:8000`. (Before Iteration 5: cleartext HTTP to the deployed host only.) |
 | NFR-9 | Privacy | Calendar import must be limited to busy intervals and temporary IDs; personal titles remain on the device. The shared HTTP evaluation server provides no private storage or user isolation; personal calendar use requires an access-control and retention decision. |
+| NFR-10 | Telemetry **(Iter 5)** | Only evaluator builds contain Firebase. Analytics is off until the tester opts in; crash reports need a separate send. Events carry no answers, plan contents, calendar details, exact schedule times or credentials. |
 
 ### Privacy and retention limits
 
@@ -377,23 +439,27 @@ These are decided. The app does not do them.
 
 - **Other certifications and the practical exam (실기):** the app plans for the 컴퓨터활용능력 2급 written exam (필기) only and does not show other certifications or exam stages it cannot plan for.
 - **Finding a certification (wireframe part A; former US-A1–A3):** job-posting analysis, certification recommendations and the certification path overview were removed in Iteration 3 because they could not be built reliably within the course schedule. The user starts by choosing the certification.
-- **User accounts:** there is no login or per-user storage. Plans are saved on the device, and the server stores all plans in shared files.
+- **User accounts:** there is no login. **(Iter 5)** A per-installation device token keeps each installation's plans separate on the server, but it is not an account: there is no sign-in, recovery or transfer to another phone, and reinstalling loses access to earlier plans.
 - **Validated diagnostic:** the questions are authored examples, not an official or validated diagnostic.
 
 ### 9.2 Known limitations
 
 - **Weak-topic allocation:** the November 4 evaluation failed its 80% weakest-topic target (48.4%). P10 enforces the order in code; the November 15 frozen re-evaluation passed T5 at 100%. **Remaining:** 37.2% of sessions are under 15 minutes and median utilization is 30.8%; whether the model's total workload is enough preparation is not established. See [Testing §3](Testing-Documentation#3-ai-module-testing).
-- **(Iter 4) Plan explanation:** UAT cycle 1 testers could not see per-topic totals and had to add minutes by hand (steps 1.9, 1.16). Per-topic totals in the summary are planned for cycle 2.
-- **(Iter 4) Review rounds (HE-14):** implemented on the HE branch but not part of the integrated build; how much of the entered time to use is an open decision (9.3).
+- **(Iter 4) Plan explanation:** UAT cycle 1 testers could not see per-topic totals and had to add minutes by hand (steps 1.9, 1.16). **(Iter 5)** Time per topic is now shown; alpha testers still asked why time was split this way and why a re-plan chose its time. Showing the allocation basis and a reason for each proposed move is open.
+- **(Iter 4) Review rounds (HE-14):** implemented on the HE branch but not part of the integrated build; how much of the entered time to use is an open decision (9.3). **(Iter 5)** P9 recovery time, the final review and the 30-minute minimum (FR-42, FR-44) address fragmentation and slack; the limit-or-target question remains open.
 - **(Iter 4) Study reports** live only on the device; reinstalling or clearing app data removes them.
 - **(Iter 4) Re-export** of the same plan creates duplicate calendar copies; the app warns before exporting again.
 - **Exam-date bound on adjustment:** the older evaluated API moved 4/14 adjusted sessions past the exam. The scheduler branch adds a required request `exam_date` and a deterministic bound (`7b4ad3f`), with a November 6 signed-APK/public-server emulator retest. The CSV still does not persist the deadline; the API relies on the client-supplied date. No full 37-case rerun is recorded after this fix.
 - **Calendar integration:** one-way export, reported event reading, busy-interval scheduling and connected calendar-edit recovery are distinct. No integrated physical-device US-C9 pass is established.
-- **HTTP 307:** intermittent adjustment failure was observed on a physical device. Later non-reproduction does not identify a cause or establish a fix.
+- **HTTP 307:** intermittent adjustment failure was observed on a physical device. Later non-reproduction does not identify a cause or establish a fix. **(Iter 5, resolved)** The 307 (and later 302) responses were injected on the cleartext network path and never reached the server; moving the API to HTTPS removed them (80 of 80 HTTPS checks on 2026-11-30). APKs built before 2026-11-30 still use the old host.
+- **(Iter 5) Connection reset:** one alpha tester saw an intermittent `java.net.SocketException: Connection reset`, apparently on the first request, even with the HTTP/1.1 client. Beta telemetry records request failures by operation.
+- **(Iter 5) Shared per-IP limit:** all phones reach the server through the school gateway, so the per-IP admission limit (FR-45) is effectively shared by every tester.
 - **Release provenance:** results from different branches/APKs are not interchangeable. The November 6 live record identifies signed APK source `5216f41`; the November 4 AI evaluation leaves the actual server revision and model unknown.
 
 ### 9.3 Open decisions
 
 - **Question bank:** 18 authored questions sample every major section of the 2024–2026 written syllabus with one to four items each, so one answer can move a topic score a long way. Teammate content review pending; the 2027 syllabus update is planned separately.
 - **(Iter 4) Use of entered study time:** the model's workload leaves spare time (median utilization 30.8%). UAT and beta testing should establish whether learners mean entered time as a limit or a target before review rounds or a minimum workload are adopted.
+- **(Iter 5) Fixed schedule vs. flexible goals:** all three alpha testers said a fixed timetable would be hard to follow, and one suggested deadline-style goals instead; beta asks how realistic the plan is before the plan format changes.
+- **(Iter 5) More certifications:** the Real Estate Agent and Assistant Housing Manager first-stage exams are beta candidates with local question banks ([Beta Testing Plan](Beta-Testing-Plan)); the supported scope (9.1) changes only after they are verified.
 - **Re-planning rule:** the wireframes move missed time to the nearest free slot before the exam; the backend moves it after the latest session of the same topic (FR-16). To be reconciled when US-C7 is built.
