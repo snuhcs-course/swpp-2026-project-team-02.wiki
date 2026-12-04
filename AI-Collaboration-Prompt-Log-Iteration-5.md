@@ -6,7 +6,7 @@ Back to the [Iteration 5 report](AI-Collaboration-Report-%E2%80%93-Iteration-5).
 
 ## 손훈일 · Codex (`gpt-6.2-sol`, `gpt-6.2-astra`)
 
-Source: `iteration5-prompt-log.txt`
+Source: Exported prompt log file from manually requesting it to Codex.
 
 **[Prompt 001 | 2026-11-21 17:02]**
 
