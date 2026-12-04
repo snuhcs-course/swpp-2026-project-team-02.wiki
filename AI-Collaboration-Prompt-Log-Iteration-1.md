@@ -6,7 +6,7 @@ The full prompt histories of 양진혁 and 남경민 could not be exported: the 
 
 ## 손훈일 · Codex (`gpt-6-astra`)
 
-Source: 손훈일's Codex session of October 9 (API contract analysis and Iteration 1 documents), 18 prompts.
+Source: 손훈일's Codex session of October 9 (API contract analysis and Iteration 1 documents).
 
 **[Prompt 01 | 2026-10-09 18:09]**
 
@@ -103,22 +103,6 @@ Source: 손훈일's Codex session of October 9 (API contract analysis and Iterat
 **[Prompt 14 | 2026-10-09 19:07]**
 
 > 좋아. 이제 Design Document를 제출 가능한 버전으로 작성해 줘
-
-**[Prompt 15 | 2026-10-09 19:25]**
-
-> 이건 동료의 AI Collaboration Report야. 해당 report와 형식을 일치해서 내 Report도 작성해줘. 단, 나머지 정보를 제외하고, 프로젝트를 분석해서 API contract를 설명해 달라고 한 첫 번째 프롬프트에 대한 정보만 포함해서 작성해줘
-
-**[Prompt 16 | 2026-10-09 19:30]**
-
-> 이건 AI Collaboration Report guideline과 팀원 모두의 report야. 3명의 report와 내가 작성을 요청한 내 report까지 포함해서 guideline을 만족하는 하나의 report로 합쳐줘. 이전에 내가 제외하라고 요청한 내용들과, 현재 AI collaboration report의 작성을 요청한 내용은 포함해서는 안돼
-
-**[Prompt 17 | 2026-10-09 19:51]**
-
-> 팀원들이 제공한 prompt history를 제거하지 말고 모두 포함해. 그 부분만 수정해서 여기에 출력해줘
-
-**[Prompt 18 | 2026-10-09 19:57]**
-
-> 설명은 적지 말고 히스토리만 남겨
 
 ## 조준우 · Codex (`gpt-6-luna`)
 
@@ -1824,48 +1808,6 @@ Source: 조준우's local Codex records for the project (10 threads, October 2�
 **[P0274 | 2026-10-07 19:10]**
 
 > demoDebug를 보낼 거야. 기능적 차이 알려줘.\
-
-**[P0276 | 2026-10-09 16:16]**
-
-> AI Collaboration-Report 써줘.
-
-**[P0277 | 2026-10-09 16:19]**
-
-> [Attached file: AI-Collaboration-Report.md]
->
-> 이게 팀원이 한 방식인데 이걸 참고해볼래?
-
-**[P0278 | 2026-10-09 16:20]**
-
-> 한글로 써줄래?
-
-**[P0280 | 2026-10-09 16:23]**
-
-> [Attached file: AI-Collaboration-Report.md]
->
-> 이 문서 대화 내역 기반으로 수정해볼래?
-
-**[P0282 | 2026-10-09 16:28]**
-
-> [Attached file: AI-Collaboration-Report.md]
->
-> 초기 모델에 대한 문서인데, 이 대화에서의 내용을 통해서 프로그램이 수정되었거든. 해당 문서를 업데이트해줘,
-
-**[P0283 | 2026-10-09 16:42]**
-
-> 토큰 사용량 집계 가능해?
-
-**[P0284 | 2026-10-09 16:43]**
-
-> AI-Collaboration-Report에는 꼭 토큰 사용량이 들어가야 해?
-
-**[P0285 | 2026-10-09 16:47]**
-
-> 지금 문서 내용을 일부 수정했는데, 다듬어 봐. 특히 결과 절에서 백엔드 구현에 대한 내용이 FE, BE 연결에 비해서 너무 적어.
-
-**[P0286 | 2026-10-09 16:50]**
-
-> APK 빌드는 네가 알려준대러 했는데 실 기기에서 실행하지는 않았고, 에뮬레이터에서 작동하는 것도 확인했어.
 
 ## 양진혁 · Claude Code (`claude-opus-5-5`) and Codex (`gpt-6.1-sol`)
 
