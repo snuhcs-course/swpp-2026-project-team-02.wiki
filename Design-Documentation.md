@@ -29,7 +29,7 @@ License Planner has three parts:
 Deterministic Python code *computes and validates*: topic statistics, slot placement, conflict checks and CSV I/O.
 Every plan is checked against availability and busy events regardless of what the model returns.
 
-**Iteration 5 (December 4):** the app was rebuilt around a calendar home that follows the team's web `calendar-prototype`, and every plan change is now previewed before it is saved. The server identifies each installation with a device token and keeps its plans apart from other installations. The principle above is unchanged: the reassessment agent only proposes new topics for future sessions, and code checks and places them. The submitted demo branch `iteration-5-demo` is the alpha build `1115df2`; fixes made after the alpha (December 1–2) are on `ui-redesign`.
+**Iteration 5 (December 4):** the app was rebuilt around a calendar home that follows the team's web `calendar-prototype`, and changes that move or re-place sessions are previewed on the calendar before they are saved. The server identifies each installation with a device token and keeps its plans apart from other installations. The principle above is unchanged: the reassessment agent only proposes new topics for future sessions, and code checks and places them. The submitted demo branch `iteration-5-demo` is the alpha build `1115df2`; fixes made after the alpha (December 1–2) are on `ui-redesign`.
 
 **Iteration 4 (November 20):** calendar reading, conflict review and export are now in the same build as planning and adjustment (UAT tag `iter4-uat-20261115`, `54db19b`). The principle above still holds and is stronger: with P10 the model no longer chooses topics for diagnosed requests; it proposes only how many minutes to study on each date.
 
@@ -98,27 +98,27 @@ Server-authoritative deadline metadata is planned separately; the published demo
 3. The backend analyzes the diagnostic, the model proposes `daily_minutes`, and `topic_budget.py` turns them into topic budgets and contiguous blocks (P10, below).
 4. The response includes `availability_snapshot`; the server stores it and the dates in the sidecar.
  
-**Plan creation (Iteration 5)**
-1. `+` or the drawer's 학습 계획 생성 starts three stages: 자격증 선택, 진단 평가, 시간·날짜 설정.
-2. Weekly study time is painted on a half-hour grid (minute-exact windows are kept, with 분 단위로 직접 입력하기 for exact edits), with optional per-week changes.
-3. The generated plan is already saved on the server. It opens on the calendar with every session blinking under 새 학습 계획 미리보기: 확정 keeps it; 취소 deletes it and returns to 공부 시간 with every input kept.
-4. Live plans that pass diagnosis keep recovery time (P9, below) and end with a weakest-first final review.
-
-**Changing a plan (Iteration 5).** Every change below is shown as an unsaved calendar preview, and nothing is saved until 적용하기. The save is one revisioned `batch` request.
-- **Report:** a session's page records 다 했어요 / 일부 했어요 / 못 했어요 (or a slider in 오늘의 일정).
-- **Follow-up:** after a partial or missed report, 남은 N분 이어서 공부하기 adds a session in the first free time. The original session and its report stay.
-- **Remaining re-plan:** 남은 진행도로 일정 다시 짜기 on the plan detail places every session's remaining minutes from now until the exam (`remaining_preview`).
-- **Exam-date change:** 수정 next to the exam date re-places sessions that would end after the new date. Sessions with no remaining minutes stay.
-- **Move:** drag a session (15-minute steps in week/day view), 날짜·시간 수정, or 자동 수정하기 (`automatic_preview`). Reported sessions move only within their own date. A move that would leave a future block under 30 minutes lists those blocks and asks first.
-- **Add / delete:** 학습 일정 추가 and deletion, with 8 seconds of undo before the deletion is sent.
-- **Reassessment:** a new set of questions, then an agent preview of new topics for future unreported sessions, then 이대로 바꾸기. Times do not move. The preview is signed, so confirming makes no second model call.
-- **Plan deletion:** the plan disappears with 8 seconds of undo, then it is deleted on the server and the device.
-
 **After generation (Iteration 4)**
 - **Study report:** 공부 기록하기 under a study row (from its scheduled day) → status + minutes → saved on the device.
 - **Manual move:** choose a new start → `POST /schedules/adjust` `mode: manual` → deterministic checks → same-file replace. Outside-window or calendar-overlap moves need explicit confirmation flags.
 - **Remaining re-plan:** 남은 공부 다시 계획하기 → review planned/actual/remaining → `mode: remaining` batch → first-fit placement in the stored context → same-file replace, or no change on failure.
 - **Calendar notices:** on foreground entry with existing permission, upcoming study intervals are compared with device events; conflicts can be moved or explicitly kept (a local acknowledgment, stored as digests).
+
+**Plan creation (Iteration 5)**
+1. `+` or the drawer's 학습 계획 생성 starts three stages: 자격증 선택, 진단 평가, 시간·날짜 설정.
+2. Weekly study time is painted on a half-hour grid (minute-exact windows are kept, with 분 단위로 직접 입력하기 for exact edits), with optional per-week changes.
+3. The generated plan is already saved on the server. It opens on the calendar with every session blinking under 새 학습 계획 미리보기: 확정 keeps it; 취소 deletes it and returns to 공부 시간 with every input kept.
+4. Diagnosed live plans keep recovery time (P9, below) and end with a weakest-first final review.
+
+**Changing a plan (Iteration 5).** Re-plans, exam-date changes, moves and reassessment are first shown as an unsaved preview on the calendar and saved only after 적용하기 (or 이대로 바꾸기). Edits to a saved plan carry its revision, so a stale screen cannot overwrite a newer plan.
+- **Report** (saved at once, device only): a session's page records 다 했어요 / 일부 했어요 / 못 했어요 (or a slider in 오늘의 일정).
+- **Follow-up:** after a partial or missed report, 남은 N분 이어서 공부하기 adds a session in the first free time. The original session and its report stay.
+- **Remaining re-plan:** 남은 진행도로 일정 다시 짜기 on the plan detail places every session's remaining minutes from now until the exam (`remaining_preview`).
+- **Exam-date change:** 수정 next to the exam date re-places sessions that would end after the new date. Sessions with no remaining minutes stay.
+- **Move:** drag a session (15-minute steps in week/day view), 날짜·시간 수정, or 자동 수정하기 (`automatic_preview`). Reported sessions move only within their own date. A move that would leave a future block under 30 minutes lists those blocks and asks first.
+- **Add / delete** (no preview): 학습 일정 추가 asks first if the time is outside the study windows or over another entry; a deletion can be undone for 8 seconds before it is sent.
+- **Reassessment:** a new set of questions, then an agent preview of new topics for future unreported sessions, then 이대로 바꾸기. Times do not move. The preview is signed, so confirming makes no second model call.
+- **Plan deletion:** the plan disappears with 8 seconds of undo, then it is deleted on the server and the device.
 
 # Frontend Design
 
@@ -156,7 +156,7 @@ The UI follows `calendar-prototype/` (the team's web prototype) instead of the I
 | Area | Screen | Notes |
 | --- | --- | --- |
 | Home | Calendar (year / month / week / day) | Opens on today's month. Shows study sessions with report status, phone events as gray stripes (read-only, titles kept in memory only), exam dates and `!` on sessions with a calendar conflict. Supports swipe paging, search and long-press drag. |
-| Drawer | Plan list | Each plan has a D-N, a visibility switch and a red dot when behind. It also offers 저장된 계획, 전체 학습 현황 and 사용 진단 (evaluator builds only). |
+| Drawer | Plan list | Each plan has a D-N, a visibility switch and a red dot when behind. It also offers 저장된 계획, 전체 학습 현황 and, in evaluator builds only, 테스트 참여 및 피드백 (opt-in usage diagnostics). |
 | Plan | Plan detail | Dates with D-N, progress against the expected pace, counts by status, time per topic, session list, reassessment history, rename, delete, exam-date change, 남은 진행도로 일정 다시 짜기, self-check and calendar export. |
 | Session | Session detail | Plan and topic with status, a time card (날짜·시간 수정, 자동으로 옮기기), progress choices, an overlap banner (직접 수정하기, 자동 수정하기) and deletion. |
 | Creation | Three-stage flow | Certification, then level and example questions, then results, dates and the study-time grid, then generation and the preview. |
@@ -272,7 +272,7 @@ The wireframe notes state two rules that the implementation keeps:
 | `api_admission.py` **(Iter 5)** | In-memory rolling one-hour admission limits per device owner, client IP and service for the budgeted POST routes. |
 | `schedule_adjuster/study_sessions.py` **(Iter 5)** | Shared placement rules: 30-minute minimum for automatic placement (`MIN_STUDY_SESSION_MINUTES`), 5-minute placement grid (`PLACEMENT_STEP_MINUTES`). |
 | `schedule_adjuster/reassessment*.py` **(Iter 5)** | Reassessment agent, preview signing and placement: changes topics of future unreported sessions without moving them, then validates the result. |
-| `license_planner/plan_quality.py` **(Iter 5)** | Plan-quality metrics used for the P9 evaluation (utilization, short sessions, recovery time, final review). |
+| `license_planner/plan_quality.py` **(Iter 5)** | P9 plan improvement: keeps recovery dates and the final window free, adds the weakest-first final review and splits blocks over 60 minutes. |
 
 ### Agent loop
 
@@ -338,11 +338,11 @@ Base path `/api/v1`. All bodies are JSON (UTF-8). Errors use the shape `{"error"
 | `GET /health` | Connectivity check, returns `{"status":"ok"}` | 1 |
 | `GET /certifications` | Selectable certifications | 1 |
 | `GET /certifications/{id}/questions` | Diagnostic questions, including answer keys for local scoring | 1 |
+| `GET /certifications/{id}/reassessment-questions` **(Iter 5)** | Follow-up questions for reassessment during a plan | 5 |
 | `GET /availability`, `PUT /availability` | Read or save the weekly availability profile | 1 |
 | `POST /study-plans` | Generate and save a plan | 1 (response gained `schedule_csv_file`) |
 | `GET /study-plans` | List saved plans, newest first; `?schedule_csv_file=<identifier>` returns one plan (used by the app's reload) | 2 |
 | `GET /study-plans/{filename}` | Download a plan CSV | 1 |
-| `GET /certifications/{id}/reassessment-questions` **(Iter 5)** | Follow-up questions for reassessment during a plan | 5 |
 | `DELETE /study-plans/{filename}` **(Iter 5)** | Delete one of this device's plans (204) | 5 |
 | `POST /schedules/adjust` | Move a missed study session or remove a cancelled external event; **(Iter 4)** `mode: manual` moves one session to a chosen time and `mode: remaining` re-plans all remaining work, both without a model call; **persists to the selected plan** when `schedule_csv_file` is given | 1 (extended in 2 and 4) |
 
@@ -397,8 +397,8 @@ If `schedule_csv_file` is omitted, the legacy non-persistent mode is used: nothi
 | 409 `PLAN_CONFLICT` | Stale snapshot or competing update | Offer 최신 계획 불러오기; never overwrite |
 | 500 `STORAGE_ERROR` | Unreadable or malformed plan file | Current Android maps this to a generic server failure with retry; specific storage wording is not implemented |
 | 502 / 503 `UPSTREAM_ERROR` | Model provider failure (502) or missing key (503) | Show an error with retry |
-| 401 `INVALID_DEVICE_TOKEN` / 429 `RATE_LIMITED` **(Iter 5)** | Missing or invalid device token; admission limit reached (`Retry-After` header) | Show the error with retry later |
 | 422 manual-move codes **(Iter 4)** | Time in the past, before the start, after the exam, or overlapping a study session; outside study windows or over a calendar event needs explicit confirmation | Explain and keep the editor open; ask before resending with confirmation |
+| 401 `INVALID_DEVICE_TOKEN` / 429 `RATE_LIMITED` **(Iter 5)** | Missing or invalid device token; admission limit reached (`Retry-After` header) | Show the error with retry later |
 
 The scheduler-branch contract is in [backend/FRONTEND_INTEGRATION_GUIDE.md](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/66a225d8dee66b946887da7231fe397c87a92d4d/backend/FRONTEND_INTEGRATION_GUIDE.md). The older `main` baseline must not be assumed to enforce the new study-adjustment deadline.
 
@@ -428,10 +428,10 @@ The scheduler-branch contract is in [backend/FRONTEND_INTEGRATION_GUIDE.md](http
 | D20 | **(Iter 4)** Study reports stay on the device | Send them to the shared server | The server has no accounts or per-user privacy. |
 | D21 | **(Iter 4)** Check calendar conflicts only at plan creation and when the app opens, with the user's consent | Background sync | Needs no background permission and never edits the user's calendar. |
 | D22 | **(Iter 5)** Calendar-first UI following the web prototype | Keep the step-by-step Iteration 4 screens | Learners plan around their week; UAT and HE showed that the plan list and adjustment screens hid where sessions went. |
-| D23 | **(Iter 5)** Every plan change is an unsaved calendar preview, saved only by 적용하기 | Save immediately and show the result | UAT cycle 2 testers could not tell what moved (3.7, 3.8); a preview shows it before anything changes. |
+| D23 | **(Iter 5)** Changes that move or re-place sessions are shown as an unsaved calendar preview and saved only by 적용하기 | Save immediately and show the result | UAT cycle 2 testers could not tell what moved (3.7, 3.8); a preview shows it before anything changes. |
 | D24 | **(Iter 5)** HTTPS through the school gateway; HTTP/1.1 client | Stay on cleartext HTTP; HTTP/2 | Injected 307/302 responses on the cleartext path broke requests; reused HTTP/2 connections were reset by the gateway. |
 | D25 | **(Iter 5)** Per-installation device token and owner-scoped plan directories | User accounts; keep the shared store | Gives each device its own plans and deletion without sign-in. It is not an account: no recovery or transfer. |
 | D26 | **(Iter 5)** Revisioned `batch` saves for all confirmed edits | One endpoint per edit type | One validated, atomic save path; stale screens are rejected with 409 instead of overwriting. |
 | D27 | **(Iter 5)** Signed reassessment preview, committed without a second model call | Re-run the agent on confirm | The saved plan equals the preview the learner approved. |
-| D28 | **(Iter 5)** 30-minute minimum and recovery time in diagnosed plans (P9) | Fill every free minute | HE-14 and the AI evaluation found fragmented sessions and no slack for missed study. |
+| D28 | **(Iter 5)** 30-minute minimum and recovery time in diagnosed plans (P9) | Fill every free minute | The Iteration 4 AI evaluation found 37.2% of sessions under 15 minutes, and plans left no time to catch up after missed study. |
 | D29 | **(Iter 5)** Backend-proposed times on a 5-minute grid, with a less-used-date tie-break | 1-minute placement | Times are easier to read and follow; the tie-break keeps plan quality (27 vs. 28 of 42). |
