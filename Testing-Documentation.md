@@ -1,6 +1,6 @@
 # Testing Documentation
 
-This page describes how the License Planner app (Android frontend and Python backend) is tested. Updated 2026-11-20. Iteration 4 results describe the UAT build, tag `iter4-uat-20261115` (commit `54db19b`), frozen on November 15 and used for UAT on November 16; historical results retain their original branch and commit.
+This page describes how the License Planner app (Android frontend and Python backend) is tested. Updated 2026-12-04. Iteration 5 adds UAT cycle 2 (2026-11-23), alpha testing (2026-11-30) and the beta plan. Iteration 4 results describe the UAT build, tag `iter4-uat-20261115` (commit `54db19b`), frozen on November 15 and used for UAT on November 16; historical results retain their original branch and commit.
 Each section has a **Plan** (what we commit to) and **Results** (what we actually measured).
 Plans are not rewritten silently. If a goal changes, the original stays, the revised goal is added next to it, and the reason is given in Results.
 
@@ -8,9 +8,9 @@ Plans are not rewritten silently. If a goal changes, the original stays, the rev
 | --- | --- | --- |
 | [1. Test Responsibility & Schedule](#1-test-responsibility--schedule) | Iteration 2 | Done |
 | [2. Unit & Integration Testing](#2-unit--integration-testing) | Iteration 2 | Iteration 4: 382 backend tests rerun on the UAT build, coverage targets met; calendar device test recorded |
-| [3. AI Module Testing](#3-ai-module-testing) | Iteration 3 | Iteration 4 (P10): 46-case frozen set, **PASS** on T1–T8; Iteration 3 FAIL kept |
-| [4. Acceptance Testing](#4-acceptance-testing) | Iteration 3 / 4 | Cycle 1 run on 2026-11-16 with three testers; 159 of 163 executed steps passed; follow-ups for US-B6 and US-C3 |
-| [5. Alpha & Beta Testing](#5-alpha--beta-testing) | Iteration 5 | To be completed in Iteration 5 |
+| [3. AI Module Testing](#3-ai-module-testing) | Iteration 3 | Iteration 4 (P10): 46-case frozen set, **PASS** on T1–T8; Iteration 3 FAIL kept. Iteration 5: 5-minute placement keeps 27 of 42 all-metric passes (28 before) |
+| [4. Acceptance Testing](#4-acceptance-testing) | Iteration 3 / 4 / 5 | Cycle 1 (2026-11-16): 159 of 163 executed steps passed. Cycle 2 (2026-11-23, reduced 49-step script): 69 of 79 executed steps passed; root cause of the server failures (injected HTTP 307) fixed afterwards |
+| [5. Alpha & Beta Testing](#5-alpha--beta-testing) | Iteration 5 | Alpha (2026-11-30, three testers): 13 of 15 scenario runs completed, mean SUS 68.3. Beta 2026-12-07 – 12-11 per the [Beta Testing Plan](Beta-Testing-Plan) |
 | [6. Heuristic Evaluation](#6-heuristic-evaluation) | Iteration 3 | Iteration 4: six items changed with evidence; HE-14 open |
 
 ---
@@ -464,6 +464,18 @@ Target: a local API running the P10 code with the real model (not the public ser
  
 Evidence: [V2_AI_EVALUATION.md](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/54db19b/docs/iter4-p10/V2_AI_EVALUATION.md).
 
+### Iteration 5: 5-minute placement (plan quality)
+
+Backend-proposed sessions now start and end on 5-minute marks (`PLACEMENT_STEP_MINUTES = 5`); learner-entered times are not rounded. Topic minutes are rebalanced in 5-minute units, and reassessment uses the same grid. The change was checked by replaying the 46 frozen cases offline with the P9 plan-quality metrics ([P9 evidence](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/07f40441b1342cc1aeebae5d3c6be8905834798e/docs/iter5-plan-quality/P9_V2_RESULTS.md)).
+
+| Version | Generated plans | All-metric passes | Off-grid start or end times |
+| --- | --- | --- | --- |
+| Before (1-minute placement) | 42 | 28 / 42 | present |
+| 5-minute grid only (`48a9cea`) | 42 | 21 / 42 | 0 |
+| 5-minute grid + spread tie-break (`3005d29`, deployed) | 42 | 27 / 42 | 0 |
+
+With the grid alone, equal-score candidates collapsed onto the same slots and lowered the spread metrics; a tie-break that prefers less-used dates restored all but one pass. The four expected rejections are unchanged.
+
 ## 4. Acceptance Testing
 
 ### Plan (Iteration 3)
@@ -618,9 +630,80 @@ Inputs were updated to the 18-question, eight-topic app with the same intent. Te
  
 **Decision:** accept with conditions. Before cycle 2 (2026-11-23): show per-topic totals in the plan summary, find the cause of the first-attempt failure, show the missing calendar-row notice, and simplify the time picker. The cycle 2 sheet will fit 45 minutes and collect SUS.
 
+### Results (Iteration 5)
+
+UAT cycle 2, in class, 2026-11-23. Live server build on a Galaxy S22. Two testers: 이은우 (Tester 1) and the TA (Tester 2). Sheet: `team2-iter5-uat.xlsx` (Summary sheet); analysis: `team2-iter5-uat-analysis.pdf`.
+
+**Changes from cycle 1.** In cycle 1 most testers did not finish in the session time: Tester 1 recorded 12 of 76 steps, and Testers 2 and 3 finished only after running past the allotted time. The step instructions were hard to follow and overlapped with UI problems. The script was therefore rewritten and reduced from 76 to 49 steps (plus step 0.1), covering the same requirements; preconditions now name the screen by its on-screen title. Before cycle 2 the app added per-topic study time (cycle 1 steps 1.9, 1.16) and the calendar-row notice (3.15), plus per-plan views, calendar free-time search after a no-fit, 30-minute minimum sessions and device-scoped saved plans with deletion. The first-attempt failure (1.10) was investigated but not yet fixed.
+
+**Change to the cycle 1 decision.** The cycle 1 decision said the cycle 2 sheet would fit 45 minutes and collect SUS. The sheet was cut to 49 steps for that reason, but SUS was **not** collected in cycle 2. It was collected in alpha testing instead (Section 5).
+
+| Requirement (stories) | Tester 1 | Tester 2 (TA) | Rejected steps |
+| --- | --- | --- | --- |
+| Skill diagnosis (US-B3) | **Fail** (8/9) | Pass (8/8, 1 not run) | 1.2 Severe: questions took over a minute, two server errors |
+| Overview of plan (US-B5, B6, C8, C9) | **Fail** (17/18, 2 not run) | Pass (13/13, 7 not run) | 2.12 Moderate: calendar permission retry differs from script |
+| Save re-schedule (US-C3, C4, C6) | **Fail** (5/12, 4 not run) | Pass (14/14, 2 not run) | 3.7, 3.8 (result not visible); 3.10–3.12 "unknown error"; 3.13 Severe (move never finished, Back did not work); 3.14 (re-plan disabled) |
+| Not enough time (US-B7) | Not run | Not run | – |
+| Multiple plan (US-C2, C4) | **Fail** (2/3, 1 not run) | Pass (2/2, 2 not run) | 5.3 Severe: reopening went to the wrong screen |
+
+Numbers are accepted / executed steps. A requirement passes for a tester only if every executed step mapped to it was accepted. In total 69 of 79 executed steps passed (87.3%; cycle 1: 97.5%); average satisfaction 3.77 (cycle 1: 3.80). All ten rejections came from Tester 1 (satisfaction 2.54); the TA accepted every executed step (5.00). Different testers and scripts mean the drop is not a measured regression.
+
+**Cause and fixes after cycle 2.** Five of the ten rejections (1.2, 3.10–3.13), including two of the three Severe ones, were server calls that failed or hung. The app used cleartext HTTP, and a device on the network path intermittently answered with an HTTP 307 and an empty body (no 307 appears in the server's Nginx logs). The API moved to `https://team2.swpp-2026-b.snu.ac.kr/api/v1`; on 2026-11-30, 80 of 80 HTTPS health checks succeeded while the old HTTP host still received injected redirects. The client also uses HTTP/1.1 and shows a detailed message for unknown errors. Steps 3.7, 3.8, 3.14 and 5.3 belong to screens replaced by the calendar UI redesign and must be re-verified; 2.12 needs a script update.
+
+**Decision:** accept with conditions. "Not enough time" (US-B7) and calendar export were not executed in cycle 2; they were covered by alpha scenarios S4 and S2. Re-verify the re-schedule and reopen steps on the redesigned app during beta.
+
 ## 5. Alpha & Beta Testing
 
-*To be completed in Iteration 5.*
+### 5.1 Alpha plan
+
+| Item | Value |
+| --- | --- |
+| Date | 2026-11-30, testers' own phones, no developer help during the scenarios |
+| Build | LiveEvaluator APK from `1115df2` (`ui-redesign`), versionCode 2, distributed directly as a file; live HTTPS server at `3005d29` |
+| Testers | 3 students outside the team (양해울, 정현우, 정해찬); self-rated match with the target user 3, 3 and 2 of 5; all three chose "None" for prior experience with this type of app |
+| Sheet | `Alpha Testing Sheet - Team 2.xlsx`: one worksheet per tester with completion per scenario, problems, SUS and five additional questions |
+| Telemetry | Firebase Analytics (opt-in from the side panel) and Crashlytics in the evaluator build; event delivery verified in DebugView on a team phone |
+
+| ID | Scenario (target minutes) | Completion criterion |
+| --- | --- | --- |
+| S1 | Skill diagnosis and plan generation (10) | Plan saved within the entered windows; the designated weaker topic gets at least as much time as the stronger one |
+| S2 | Review the plan alongside calendar commitments (7) | The overlapping session is identified; one exported session matches the app |
+| S3 | Record and reschedule a missed session (7) | The missed session appears at the applied time with topic and duration kept, also after relaunch |
+| S4 | Recover from insufficient study time (8) | The first attempt explains the shortfall and keeps the inputs; the second generates a 60-minute plan |
+| S5 | Reopen the intended saved plan (5) | The selected plan shows the same exam date and sessions after relaunch; the other plan remains |
+
+### 5.2 Alpha results
+
+| Scenario | 양해울 | 정현우 | 정해찬 | Completed |
+| --- | --- | --- | --- | --- |
+| S1 | Unaided | Unaided | Unaided | 3 / 3 |
+| S2 | Unaided | Unaided | Unaided | 3 / 3 |
+| S3 | With difficulty | With difficulty | **Gave up** | 2 / 3 |
+| S4 | Unaided | **Gave up** | Unaided | 2 / 3 |
+| S5 | Unaided | Unaided | Unaided | 3 / 3 |
+| **SUS** | 70.0 | 72.5 | 62.5 | mean **68.3** |
+
+13 of 15 scenario runs were completed (11 unaided, 2 with difficulty). Completion times were not recorded, so the target minutes could not be checked. One tester needed extra setup: the APK had to be transferred through a cloud drive before installation.
+
+### 5.3 Alpha findings
+
+| # | Finding | Evidence | Response |
+| --- | --- | --- | --- |
+| A1 | **S3 script did not match the app.** The script named "남은 공부 다시 계획하기", but the redesigned plan detail labels the action "남은 진행도로 일정 다시 짜기". One tester also found that action, self-check and calendar export disabled without a reason. | S3: two with difficulty, one gave up | Fix the beta task sheet wording; show why a plan action is disabled |
+| A2 | **A rescheduled session could be rescheduled again** from the original session. | S3 (정현우) | `093143b` (2026-12-01) counts minutes already taken over by follow-up sessions, so the remaining minutes shrink; verify in beta |
+| A3 | **S4 recovery path unclear.** One tester did not know how to return to the study-time step; deleting a plan and generating a shorter one showed no response. | S4 (정현우), Q1 | `ed76911` reopens the study-time step with its inputs after cancelling; the "no response" was not reproduced and will be checked against the per-IP request limit, which all clients behind the school gateway share |
+| A4 | **Unclear blocked move.** The overlap was shown, but the session said "지금은 이 학습 일정의 날짜와 시간을 수정할 수 없어요" without saying how to resolve it. | S2 (정해찬), SUS item 7 comment | Explain the reason and offer the next step in the overlap banner |
+| A5 | **Intermittent `java.net.SocketException: Connection reset`**, apparently on the first request, needing a retry. | S1 (정해찬) | Open; beta telemetry (`lp_request_result`) records request failures by operation |
+| A6 | **Small touch targets and nested scrolling**: the study-time grid cells, the middle area of manual move, and many short sessions on the calendar. | S1, S2, S4 comments (all three testers) | Usability backlog for beta |
+| A7 | **"이번 주만 바꾸기" vs "매주 기본"** was hard to understand; switching back seemed to discard the weekly override. | Q1 (양해울) | Show the difference between the default and this week's override |
+| A8 | **The plan does not explain itself.** Testers asked why time was split this way and why the reschedule chose that time. One confirmed that weaker topics got more time, one found the split appropriate, and one expected a bigger difference and found the split fairly even. | Q3, Q4 (all three) | Show the allocation basis (diagnosis score per topic) before confirming, and a reason for each proposed move |
+| A9 | **Fixed schedules are hard to follow.** All three said they study irregularly; suggestions were deadline-style goals, a warning when the entered time is far too short for the diagnosis, practice-exam work near the exam instead of topic order, and more certifications. | Q2, Q5, free comments | Inputs for beta questions and Iteration 6 scope; more certifications are beta candidates |
+
+What testers liked: automatic plans from the diagnosis, easy spotting of conflicting or overdue sessions, and re-planning after falling behind.
+
+### 5.4 Beta
+
+Beta runs 2026-12-07 – 12-11; objectives, participants, telemetry and triage are in the [Beta Testing Plan](Beta-Testing-Plan). A release-signed LiveEvaluator APK (GitHub Actions "Evaluator APK", run 47247670101, same code as the alpha build) was submitted to ONE Store on 2026-12-04 and is in store review; if it is not approved by the start date, the same signed APK is distributed by invitation link. The beta task sheet should use the labels shown in the beta build (A1), repeat S3 and S4, and record the time for each task.
 
 
 ## 6. Heuristic Evaluation
