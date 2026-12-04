@@ -18,3 +18,4 @@ This index links to the team’s AI Collaboration Reports. Each iteration has a 
 
 - [Iteration 2 prompt log](AI-Collaboration-Prompt-Log-Iteration-2)
 - [Iteration 3 prompt log](AI-Collaboration-Prompt-Log-Iteration-3)
+- [Iteration 4 prompt log](AI-Collaboration-Prompt-Log-Iteration-4)
