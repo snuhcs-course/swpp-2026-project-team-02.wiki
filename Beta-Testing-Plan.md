@@ -1,75 +1,79 @@
 # Beta Testing Plan
 
+> **Revision history**
+>
+> | Version | Date | Changes |
+> | --- | --- | --- |
+> | 1.0 | 2026-11-29 | Initial plan: objectives, participants and distribution, candidate scope, LiveEvaluator telemetry and consent, planning and AI quality evaluation, feedback and triage |
+> | 2.0 | 2026-12-07 | Replaced the single scripted session with goal-only missions during five days of free use (start, during the week, last day, optional). Added a sustained-use objective, SUS target and alpha follow-up table (A1–A8). Moved SUS and closing questions to a Google Form exit survey; the task sheet became one shared Google Sheet with a tab per tester. Recorded the beta build (`main` at `0f88d37`), Google Drive distribution, contact channels, team contacts and 30-day retention; removed references to the alpha build, `ui-redesign` and PR #22. |
+
+Beta runs **7–11 December 2026** as five days of free use guided by goal-only missions. The alpha (2026-11-30, [Testing Documentation §5](Testing-Documentation#5-alpha--beta-testing)) used one scripted session that named the buttons to press, so "unaided" completion did not show whether users could find features, and its S3 script did not match the app (A1). Beta missions state only the goal and the success condition; testers find the way in the app themselves, use it freely for the rest of the week and log one line a day.
+
 ## 1. Beta objectives
 
 | Question and rationale | Evidence and success criterion |
 | --- | --- |
-| **Can users create and find a plan unaided?** A plan is useful only if users can get back to it. | At least 80% of testers who start the core task create a plan and reopen it after restarting the app without help. Count each tester once and capture the first point of difficulty. |
-| **Can users adapt a plan safely?** Missed study and new diagnostic results should lead to a usable change. | At least 80% of starters complete each assigned adjustment or reassessment task and verify it after reopening. Require zero confirmed lost plans or unintended changes to protected sessions. |
-| **Is the app stable and responsive?** Slow or failed requests can prevent task completion. | Target ANR rate <1% and zero observed fatal crashes during core tasks. Targets for live API p95 are 30 s for generation, 15 s for adjustment and 30 s for reassessment preview. Report sample sizes and timeouts. |
+| **Can users create and find a plan unaided?** A plan is useful only if users can get back to it. | At least 80% of testers create a plan (S1) and find it again after restarting the app (S5) on their own (result "스스로 해냄"). Count each tester once and capture the first point of difficulty. |
+| **Can users adapt a plan safely?** Missed study and new diagnostic results should lead to a usable change. | At least 80% of testers who attempt S3 (move missed study to another free time) and S6 (re-diagnose and apply to the remaining plan) succeed on their own or after some searching, and the result survives a relaunch. Report "찾다가 포기" separately with where testers got stuck. Require zero confirmed lost plans or unintended changes to recorded sessions. |
+| **Do users keep using the plan?** Alpha testers said fixed schedules are hard to follow (A9). | At least half of opted-in testers are active on 3 or more of the 5 beta days (`lp_active_day`), with daily check-ins recorded on the task sheet. Reported as descriptive evidence. |
+| **Is the app stable and responsive?** Slow or failed requests can prevent task completion; alpha saw `Connection reset` (A5). | Zero observed fatal crashes during tasks; ANR rate <1% when a denominator is available. Live API p95 targets: 30 s generation, 15 s adjustment, 30 s reassessment preview. Report request failure share by operation, sample sizes and timeouts. |
+| **Is it usable and useful?** Alpha mean SUS was 68.3. | Mean SUS ≥ 70 and median usefulness ≥ 4 of 5 (exit survey). |
 
-## 2. Participants and distribution
+## 2. Participants and schedule
 
-Run beta testing from 7-11 December 2026. Recruit five out-of-class volunteers through personal invitations, with three as the minimum. Seek Android users with varied certification-prep experience. Report this cohort separately from the roughly three assigned classmates. Participants use their own phones with a 15-20 minute task sheet and no developer assistance.
+Recruit five out-of-class volunteers through personal invitations, with three as the minimum, and report them separately from the roughly three assigned classmates. Seek Android users with varied certification-prep experience. Testers use their own phones (Android 8.0 or later), synthetic exam dates, study times and answers, and get no developer help during tasks.
 
-Use a closed beta with an approved ONE Store build if available, or an invitation-only link to a signed APK. Provide Android 8.0 or later (API 26), network and version checks, installation steps, and optional calendar permission instructions. Use synthetic exam dates, study times and answers.
+| When | What the tester does | Time | Recorded |
+| --- | --- | --- | --- |
+| **Start** (first day) | Install, usage-diagnostics opt-in (requested, optional), **S1** make a two-week Computer Specialist Level 2 written-exam plan, **S5** restart and find the plan again | 15 min | Result (on own / after searching / gave up / not tried), minutes, where stuck |
+| **During the week** (until Thu 10) | Free use. Record today's sessions once a day and log one line; at any point do **S3** (move missed study) and **S6** (re-diagnose and apply) | 2–3 min/day + missions | Daily log, mission results, `lp_active_day`, task and request outcomes |
+| **Last day** (Thu 10 – Fri 11) | Exit survey (Google Form, linked to the sheet by the tester's name) | 10 min | SUS, usefulness, open answers |
+| **Optional** (any time) | **S2** calendar conflicts and export, **S4** a plan with too little time, **S7** a Real Estate Agent or Assistant Housing Manager plan | — | Result only |
 
-**Core tasks.** Create a Computer Specialist Level 2 written-exam plan, restart and reopen it, move a missed session, then preview, apply and reopen a reassessed plan. Offer calendar conflict and offline recovery as optional tasks. Record independent completion per tester on the task sheet.
+Missions never name screens or buttons. Diagnostic answers are free; an optional fixed answer pattern lets a tester check that a weaker topic gets at least as much time (S1) and that a reassessment shifts time toward a newly weak topic (S6).
 
-## 3. Candidate scope and release checks
+A tester who can join only on 11 December does the start missions, S3, S6 and the last-day questions in one sitting, with S3 on today's session; report that tester separately and do not count them toward the three-person minimum.
 
-**Implemented on main.** Device-scoped plans and deletion, plan generation and adjustment, and agent-assisted reassessment with a signed preview and confirmed save. [PR #20](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/20) is merged. The current Computer Specialist bank has 18 initial and 18 distinct follow-up items, with one follow-up set.
+The release-signed LiveEvaluator APK (`LicensePlanner-beta-0f88d37.apk`) is distributed through an invitation-only Google Drive link; if the replacement ONE Store binary is approved during the beta, it can be offered as an in-place update (same signing key, higher version code). The Korean participant guide (`BETA_PARTICIPANT_GUIDE_KO.md`) covers installation, consent, data handling and problem reports; the task sheet is one shared Google Sheet in which each tester duplicates the TESTER TEMPLATE tab under their own name to record missions and the daily log, and the exit survey holds SUS and the closing questions.
 
-**Integration candidates.** The P9 buffer and review changes are under review in [PR #22](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/22). The calendar-first UI and evaluator instrumentation are on [ui-redesign](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/7f24b2ea866e6669985f5553d55b3412b294863e). Assign tasks for summary, progress, search, undo or batch editing only after the corresponding flow is verified in the chosen APK.
+## 3. Build and scope
 
-**Certification scope.** Alpha covers the Computer Specialist Level 2 written exam. The Real Estate Agent and Assistant Housing Manager first-stage exams are beta candidates with local question banks. Assign those beta tasks after verifying Android selection, source display, diagnosis, generation and any advertised reassessment.
+**Beta build.** LiveEvaluator APK built by GitHub Actions "Evaluator APK" from `main` at `0f88d37` (PR #30), phase `beta`, with the in-app problem-report form prefilled with build and device. Analytics event delivery was confirmed on a team phone on 2026-12-06 (`lp_task_start`, `lp_task_result` and `lp_request_result` logged with `phase=beta`). The server is updated to the same `main` revision on 7 December; record the deployed commit and note any tester activity before the update.
 
-Select the beta build after integration and regression checks. Record APK version, signing fingerprint, server commit, API origin and enabled tasks. Verify a clean install, in-place update and external-network use.
+**Scope.** Calendar-first UI, device-saved plans, generation, check-ins, continuing missed study, manual moves, reassessment with a consented AI preview, calendar conflict review and export. Three certifications are selectable: Computer Specialist Level 2 written exam (required missions), and the Real Estate Agent and Assistant Housing Manager first-stage exams (optional free use, attributed public questions).
 
-## Telemetry and readiness
+Record APK version, signing fingerprint, server commit and API origin. Verify a clean install, an in-place update and use on an external network before enrolling testers.
 
-### 4. Telemetry and instrumentation
+## 4. Alpha follow-up
 
-The [LiveEvaluator build](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/7f24b2ea866e6669985f5553d55b3412b294863e/frontend/README.md#evaluator-builds) contains Firebase Analytics and Crashlytics. Collect beta evidence from a signed evaluator build configured for the beta phase. Ordinary Live Release builds omit these SDKs. Confirm delivery from a real phone before enrolling testers.
+| Alpha finding | Beta check |
+| --- | --- |
+| A1 S3 script did not match the app | Missions name no labels; S3 result and where testers searched |
+| A2 a rescheduled session could be rescheduled again | No duplicate continuation of the same missed session in S3 or daily use |
+| A3 S4 recovery path unclear | S4 (optional): tester returns to the study-time step with inputs kept |
+| A4 blocked move gave no reason | Problem reports and S2 notes mention no unexplained block |
+| A5 intermittent `Connection reset` | `lp_request_result` failure share by operation; reload prompts reported by testers |
+| A7, A8 weekly override and allocation reasons unclear | Exit-survey questions Q4–Q6 on why time was split, replanning and study-time editing |
+
+## 5. Telemetry and instrumentation
+
+The LiveEvaluator build contains Firebase Analytics and Crashlytics; ordinary release builds omit them.
 
 | Metric | Definition and capture |
 | --- | --- |
-| **ANR rate** | Crashlytics captures eligible ANR reports. Target <1% of active monitored installations affected during beta when a compatible denominator is available. Report affected installations, coverage and the denominator source. With incomplete reporting or an incompatible denominator, report the submitted incident count and mark the rate unavailable. |
-| **Crash reports** | Count fatal incidents and affected installations by build and OS in Crashlytics. Reports wait on the device for the tester to send or delete them. Check that a controlled QA crash is visible after restart and submission. |
-| **Feature usage and outcomes** | Use `lp_task_start` and `lp_task_result` to count starts and outcomes by task and phase. Report success, failure, cancellation and expected rejection separately. Compare aggregate starts with results. Use the task sheet for per-tester completion and abandonment. |
-| **Active installations** | Count opted-in installations active in the beta window as available in Firebase using `lp_active_day`. Report daily activity separately from the participant roster and note collection gaps. |
-| **API response time** | Use `lp_request_result` for elapsed time from dispatch through complete response or failure. Report median and p95 by operation, with sample size and outcome. Track timeout count and user-perceived delays separately using task outcomes or the task sheet. |
+| **Feature usage and outcomes** | `lp_task_start` / `lp_task_result` by task (`generate`, `plan_reopen`, `study_check_in`, `remaining_study`, `reassess_*`, `calendar_*`) and phase. Report success, failure, cancellation and expected rejection separately; use the sheet for per-tester mission results. |
+| **Active days** | `lp_active_day`, once per installation per day. Report active days per opted-in installation next to the sheet's daily log. |
+| **API response time and failures** | `lp_request_result`: elapsed time and outcome per operation. Report median, p95, sample size, timeouts and failure share. |
+| **Crashes and ANRs** | Crashlytics. Automatic collection stays off; reports wait on the device until the tester sends or deletes them, so report submitted incidents and mark rates unavailable when coverage is incomplete. |
 
-#### Consent and data handling
+**Consent and data handling.** Analytics starts off and requires opt-in; crash reports need a separate send action. Telemetry carries no answers, plan contents, calendar details, exact times or credentials. The reassessment preview asks first and sends topic-level scores, study quantities and the length and topic of changeable sessions to the server's OpenRouter model. Raw data is limited to the four team members and deleted within 30 days after beta (by 2027-01-10); aggregate findings stay in the report.
 
-Explain data fields, purpose and withdrawal through the participation notice and tester guide. Analytics starts off and requires opt-in. Crash and ANR reports require a separate send action. Keep telemetry free of raw answers, plan contents, calendar details, exact schedule times and API credentials. Limit raw access to named team members and apply the planned 30-day retention after beta. Keep aggregate findings for the report.
+## 6. Planning and AI quality
 
-Explain live model processing separately. The app asks before sending a reassessment preview, and the server sends the model topic-level scores, study quantities and revisable block summaries. Keep telemetry, app API requests and observer notes separate when interpreting the results.
+Offline evaluation stays with the team and is reported separately from tester results: replay the fixed generation and adjustment cases (42 generated plans, four documented rejections, zero overlaps and weak-topic order violations), the replanning scenarios on `main`, and the two opposite mixed-score reassessment profiles five times each (target 9/10 valid previews, protected rows and time windows intact, preview and save agree). Record build, server revision, planner mode and model ID, and count model errors and timeouts as failed live runs.
 
-#### Pre-beta instrumentation check
+## 7. Feedback, bug handling and exit
 
-On a test phone, record a known sequence of starts, outcomes and live requests. Compare event counts and elapsed times in Firebase, inspect transmitted fields, then repeat with collection off. Use a separate QA build and verification project for a controlled crash and ANR. Check send and delete behavior after restart. Keep QA traffic out of beta metrics.
+Testers report problems through the in-app form (build and device prefilled), the team's open chat room or the Slack testing channel. Team contacts: 남경민, 손훈일, 양진혁, 조준우. The exit survey (Google Form sent before the last day, no sign-in; testers enter their name to link it to the sheet) collects active days, completed missions, SUS, usefulness and questions on finding features, following the plan for several days, allocation reasons, replanning and study-time editing. Sheets and responses carry names only to link records (testers can see each other's tabs in the shared sheet, so nothing beyond the name is collected there); they follow the same 30-day retention, and reports use Tester 1, 2, … instead of names.
 
-Exercise offline and timeout recovery and confirm that the app keeps its saved plan and can retry or reload. Document actual event delivery after reconnect and any missing data. Release the instrumented beta after all four required streams are observed. Treat small-cohort stability results as descriptive and report collection coverage.
-
-## Evaluation and triage
-
-### 5. Planning and AI quality
-
-Record the build, server revision, planner mode and model ID. Separate offline scheduling, fixed HTTP fixtures and live model calls. Count model errors and timeouts as failed live runs.
-
-| Evaluation | Procedure and threshold |
-| --- | --- |
-| **Generation and adjustment** | Replay 46 fixed cases. Require 42 generated plans, the four documented rejections, zero overlaps and zero weak-topic order violations. With P9, target 28/42 all-metric passes and 36/42 plans with at least 90% of eligible sessions movable. Report utilization, short sessions and final review separately. |
-| **Agent reassessment** | Apply two mixed-score profiles with opposite weaknesses to the same saved plan five times each. Target 9/10 valid previews with plausible weak-topic allocation. Require protected rows, time windows and mixed-score remaining time to stay intact, preview and save to agree, and zero new rows under 15 minutes. Test all-high and all-low profiles separately. Verify that any permitted reduction appears in the preview and matches saved metadata. |
-| **Safety and usefulness** | Check that stale or rejected previews leave the plan intact. Ask for a 1-5 usefulness rating with median 4 as an exploratory target. Reproduce outliers with synthetic inputs and classify failures by input, scheduling, provider, save or UI. Treat quiz changes as limited evidence. |
-
-[P9 integration evidence](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/07f40441b1342cc1aeebae5d3c6be8905834798e/docs/iter5-plan-quality/P9_V2_RESULTS.md) records 28/42 all-metric passes, which sets the beta target above the earlier 17/42 result. The utilization target pass count fell from 40 to 38/42. [PR #20 real-model evidence](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/fdf232aa99f21df3ca6ab9ab86f89e31a4dafc9b/docs/reassessment-time-conservation-exception.md) shows 600 to 150 minutes for all-high scores and 600 minutes retained for all-low scores.
-
-### 6. Feedback, bug handling and exit
-
-Use a private form for completion, usefulness and an optional comment. Use the in-app report link when configured. Collect steps, expected and actual behavior, build, OS, approximate time and redacted screenshots. Offer a follow-up with consent and compare findings by cohort and task.
-
-Triage daily in GitHub Issues with sanitized details, severity, assignee and build. **P0** data loss or privacy exposure pauses the affected flow. **P1** crashes, ANRs or blocked core tasks get same-day triage. **P2** defects are prioritized by impact and frequency.
-
-Reproduce on the affected build, repeat the task on the fix, and check telemetry and regressions. Record unresolved issues and close confirmed P0 and P1 issues before widening distribution.
+Triage daily in GitHub Issues with sanitized details, severity, assignee and build. **P0** data loss or privacy exposure pauses the affected flow. **P1** crashes, ANRs or blocked core tasks get same-day triage. **P2** defects are prioritized by impact and frequency. Reproduce on the affected build, retest on the fix and check telemetry for regressions; ship a fixed build only after re-running the affected mission, and note the build each tester used.
