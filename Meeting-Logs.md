@@ -68,6 +68,28 @@ Dates and times are KST. Iterations 3 and 4 used asynchronous progress updates a
 | November 18 | 남경민 | Presented progress and UAT results at the TA meeting. | Fix UAT findings; Iteration 4 documents. |
 | November 20 | 남경민 | Wrote the UAT analysis and updated the wiki. | Demo branch and submission package. |
 
+# Iteration 5
+
+| Posted | Person | Update | Next action / blocker |
+| --- | --- | --- | --- |
+| November 21, 19:47 | 손훈일 | Assigned November 21–25 work: alpha survey and ONE Store registration (P2), question-bank format and preparation (P3–P5), UAT sheet cut to 50 steps or fewer with clearer user actions (P6), plan-quality metrics and improvement (P7–P9), reassessment UI/API contract and implementation (P10–P12). | Estimates due November 22; UAT cycle 2 November 23; TA meeting November 25. |
+| November 22, 15:48 | 손훈일, 남경민 | Confirmed the ONE Store registration screenshot had been submitted. | — |
+| November 23 | Team | UAT cycle 2 in class with the reduced 49-step sheet; two testers (이은우, TA). 69 of 79 executed steps passed; five of ten rejections were failed or hanging server calls. | Find the cause of the server failures. |
+| November 24, 21:13 | 손훈일 | Requested standup logs by noon November 25 for the TA meeting materials and APK. | — |
+| November 25, 11:59 | 남경민 | P7 metrics finalized (weak-topic allocation, utilization, short sessions, conflicts, movability, spacing, final review, subject balance). P8 on 46 cases: no conflicts and weak-topic order kept, but plans filled 100% of available time, so missed sessions could not move; 0 of 42 passed all metrics. P9 recovery days and final review: 17 of 42. | Decide whether plans fill all available time; 14 existing tests assume they do. |
+| November 25, 12:29 | 조준우 | P12 reassessment backend: reassessment questions, preview/commit through `mode: reassessment`, server-side answer check, topic re-split of future unreported sessions; Windows test fixes; 490 backend tests passed on Linux. PR #18, CI passed after adding the branch trigger. | — |
+| November 25, 13:34 | 양진혁 | Reassessment on Android (다시 진단하기, preview, apply), 18 draft follow-up questions, shared FE/BE fixture; nine review fixes. Same branch: 30-minute sessions, device-scoped plans and deletion, free-time follow-up sessions. | Emulator and Figma check, live server, full Android tests. |
+| November 25 | Team | TA meeting: UAT cycle 2 results, implementation status and the plan-quality evaluation method. | Schedule for alpha and beta. |
+| November 27, 08:00 | 손훈일 | Assigned November 27–29 work: reassessment allocation without short sessions (조준우), plan slack and P9 (남경민), prototype UI port on `ui-redesign` with plan deletion, summary and progress (양진혁). | Branches shared November 28; results by November 29 18:00, then APK and deployment. |
+| November 29, 00:48 | 조준우 | Reassessment allocation: high-score reduction rules, minimum and capped additions for weak topics, agent-proposed topic budgets placed by the backend. Real-model A/B run: additions spread across all weak topics, no new sessions under 15 minutes. 543 backend tests passed. PR #20, CI passed. | — |
+| November 29, 18:03 | 남경민 | P9 on `feat/p9-plan-buffer`: plans with six or more study days keep slack. 42 cases: median movable sessions 0% → 100%, no conflicts or order violations, 27 of 42 passed all metrics. | Check real app data after deployment. |
+| November 29, 18:22 | 양진혁 | UI port: calendar home and plan menu joined with the assessment; batch edits and remaining-study preview APIs local. In progress: view switching, swipe, plan hiding, phone events, date detail, search, plan summary, progress, undo. | — |
+| November 29, 18:34–22:49 | 손훈일, 양진혁 | 손훈일 noted the UI port was larger than planned and offered device testing and independent parts. 양진혁 pointed to `14f27e0` and `80c8330` (batch edits, exam-date change, remaining preview, revision conflicts). 손훈일 pushed the UI backend, including `automatic_preview`, to `ui-redesign-BE` with its API contract. | UI follows the contract; deploy before alpha. |
+| November 30 | 손훈일 | Moved the API to HTTPS (`team2.swpp-2026-b.snu.ac.kr`); the server-failure cause was a 307 injected on the cleartext path. Deployed `3005d29` and built the alpha evaluator APK (`1115df2`). | — |
+| November 30 | Team | Alpha test with three students: 13 of 15 scenario runs completed, mean SUS 68.3. | S3 wording, explanation of the allocation, connection reset. |
+| December 2 | 양진혁 | Asked someone with server log access to check issue #24. | No one was able to check the server log immediately; check on 12/5. |
+| December 4 | 손훈일 | Built the release-signed evaluator APK (Actions run 47247670101) and submitted it to ONE Store. | Store review; direct APK link as fallback. |
+
 ## Next actions
 
 - Fix the UAT cycle 1 findings before cycle 2 (November 23): per-topic totals in the plan summary, the first-attempt generation failure, the missing calendar-row notice, the time picker.
