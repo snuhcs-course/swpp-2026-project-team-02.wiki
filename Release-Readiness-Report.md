@@ -6,9 +6,9 @@ Team 2 · Beta 7–11 December 2026 · Written 13 December 2026
 
 Post-beta changes address reported problems with calendar conflicts, moving sessions and finding reassessment. The automated regression suites passed (§4). Server-side response times from the production access log stay within the plan limits (plan generation p95 3.6 s, AI-backed adjustments p95 14.3 s), with no server errors. Before broader distribution, we recommend investigating the two reassessment reports, measuring latency on the device and checking whether learners continue using their plans over several weeks.
 
-**Evaluated build.** LiveEvaluator APK `LicensePlanner-beta-0f88d37.apk`, built from `main` at [`0f88d37523d5956323ee709f56305c52463a79ed`](https://github.com/snuhcs-course/swpp-2026-project-team-02/commit/0f88d37) (PR #30), release-signed and distributed through an invitation-only Google Drive link. Live server `https://team2.swpp-2026-b.snu.ac.kr/api/v1`.
+**Evaluated build.** LiveEvaluator APK `LicensePlanner-beta-0f88d37.apk`, built from `main` at [`0f88d37523d5956323ee709f56305c52463a79ed`](https://github.com/snuhcs-course/swpp-2026-project-team-02/commit/0f88d37) (PR #30), release-signed and distributed through an invitation-only Google Drive link (version 0.1.0, version code 5). Live server `https://team2.swpp-2026-b.snu.ac.kr/api/v1`, updated to the same commit on 7 December at 08:47 KST, before testers started.
 
-**Final build (submitted as `team2-final.apk`).** `main` at [`04bf7df163acc175f7ef87050ec311104123b97d`](https://github.com/snuhcs-course/swpp-2026-project-team-02/commit/04bf7df) (11 December). It adds PR #31 and #32, which fix beta findings (§4). These fixes were checked with unit and emulator tests, not by testers. The live server has run the same commit since 12 December 00:07 KST (service active, `/health` ok).
+**Final build (submitted as `team2-final.apk`).** `main` at [`04bf7df163acc175f7ef87050ec311104123b97d`](https://github.com/snuhcs-course/swpp-2026-project-team-02/commit/04bf7df) (11 December). It adds PR #31 and #32, which fix beta findings (§4). These fixes were checked with unit and emulator tests, not by testers. Signed live release APK built by GitHub Actions ([run 48779527374](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/48779527374)), version 0.1.0, version code 63. The live server has run the same commit since 12 December 00:07 KST (service active, `/health` ok). Both APKs are signed with the team key (certificate SHA-256 `a4e7bf2b5a84a47cc0c41b304019a2fcfa28c9968a649a4ffad5597156838669`).
 
 **Plan.** [Beta Testing Plan](Beta-Testing-Plan) v2.0. Earlier evidence: [Testing Documentation](Testing-Documentation).
 
@@ -25,7 +25,7 @@ Post-beta changes address reported problems with calendar conflicts, moving sess
 | Item | Value |
 | --- | --- |
 | Beta period | Mon 7 – Fri 11 December 2026: five days of free use with goal-only missions |
-| Testers | 7 in total: 3 assigned classmates (the alpha testers, Testers 1–3) and 4 testers from outside the class (Testers 4–7), above the plan's minimum of 3. Testers 1–6 kept task sheets; Tester 7 used the app and submitted only the exit survey. Reported as Tester 1–7 under the plan's privacy rule. |
+| Testers | 7 in total: 3 assigned classmates (the alpha testers, Testers 1–3) and 4 testers from outside the class (Testers 4–7), above the plan's minimum of 3. Testers 1–6 kept task sheets; Tester 7 used the app and submitted only the exit survey. Reported as Tester 1–7 under the plan's privacy rule. Tester 6 joined only on 11 December and did all missions in one sitting; as the plan requires, Tester 6 is reported separately (§2.2) and not counted toward the minimum of three external testers, which Testers 4, 5 and 7 still meet. All testers used the beta build `0f88d37`; no fixed build was distributed during the beta. |
 | Devices | Testers' own Samsung Galaxy phones (Android 13–17 where reported); all six task-sheet participants opted in to usage diagnostics |
 | Data | Shared task sheet (missions and daily log), exit survey (SUS), Firebase Analytics event report for 7–11 December, Crashlytics, production nginx access log for 7–11 December |
 
@@ -70,7 +70,23 @@ The strongest evidence concerns completing tasks during a short trial. Only two 
 | `lp_request_result` (an API call finished) | 103 | 7 |
 | `lp_adjustment_stage` (a stage of a move or re-plan) | 83 | 7 |
 
-The event totals do not separate features or outcomes. The 17-event difference between starts and results cannot be classified as failures. The table below counts distinct testers reporting an attempt, so repeated uses are not counted. Per-feature event counts remain unavailable.
+The event totals do not separate features or outcomes, because the task and result parameters were not registered in Analytics. The 17-event difference between starts and results cannot be classified as failures.
+
+**Usage counts per feature** come from the production access log instead (app requests only, 7–11 December). They cover the features that call the server; check-ins, phone calendar import and export, and reminders run on the phone and are not counted. Team devices share the school gateway address and cannot be removed.
+
+| Feature (server request) | Uses | Outcome |
+| --- | --- | --- |
+| Start a diagnostic (load questions) | 21 | 21 succeeded |
+| Generate a plan | 20 | 19 created; 1 refused (422, the S4 too-little-time case) |
+| Open saved plans (plan list) | 29 | 29 succeeded |
+| Start a self-reassessment (load reassessment questions) | 19 | 19 succeeded |
+| Adjust a plan (move, auto move, re-plan, reassessment preview and apply) | 70 | 55 succeeded; 14 refused (422); 1 stale save rejected (409) |
+| — of which involved the model (≥ 1 s) | 10 | 10 succeeded |
+| Delete a plan | 4 | 4 succeeded |
+
+All adjustment modes use one endpoint, so they cannot be counted separately, and one reassessment appears as two requests (preview and apply). No request failed with a server error or timed out (§2.3).
+
+The table below counts distinct testers reporting an attempt in the task sheet, so repeated uses are not counted.
 
 | Feature (mission) | Testers who used it | Completed |
 | --- | --- | --- |
@@ -82,7 +98,9 @@ The event totals do not separate features or outcomes. The 17-event difference b
 | Too little time (S4, optional) | 3 | 2; one tester got a plan where a rejection was expected (D1) |
 | Other certification (S7, optional) | 3 | 3 |
 
-**Active days** (daily log): Testers 2 and 3 used the app on 3 days, Testers 1 and 4 on 2, and Testers 5 and 6 on 1. Most testers began mid-week (start dates 7–11 December), which caps the possible days. The per-installation `lp_active_day` count was not exportable.
+Tester 6, who joined on 11 December only, completed S1 and S5 (S1 after searching) and S3 and S6 (both after searching) in that one sitting; excluding Tester 6, S1 and S5 were done unaided by 5 of 5 and S3 and S6 completed by 5 of 5.
+
+**Active days** (daily log): Testers 2 and 3 used the app on 3 days, Testers 1 and 4 on 2, and Testers 5 and 6 on 1. Most testers began mid-week (start dates 7–11 December), which caps the possible days. Active days and user counts come from the task sheet: 12 tester-days in total (1, 0, 3, 4 and 4 testers on 7–11 December). Analytics counts are not used for users because they include team devices and cannot be matched to testers.
 
 **App-specific metric:** the weighted mission score, 89.6% (§1). All 24 required mission runs took no longer than the expected minutes.
 
@@ -91,8 +109,8 @@ The event totals do not separate features or outcomes. The 17-event difference b
 | Metric | Target | Result |
 | --- | --- | --- |
 | Crash reports | Review each | 0 received (three testers chose to send pending reports) |
-| ANR rate | < 1% | **0%**: 0 ANRs over 12 user-days. Following the Android vitals definition, the denominator is daily active users per device; we count tester-days with recorded use in the task sheet (§2.2: 3 + 3 + 2 + 2 + 1 + 1). With so small a denominator a single ANR would have meant 8%, so the result is uncertain |
-| Request failures by operation | Report | 0 server errors (HTTP 5xx) in 163 app requests. 15 adjustment refusals (14 × 422, 1 × 409) and 1 generation refusal (422); the plan was left unchanged each time |
+| ANR rate | < 1% | **0%**: 0 ANRs over 12 user-days. Following the Android vitals definition, the denominator is daily active users per device; we count tester-days with recorded use in the task sheet (§2.2: 3 + 3 + 2 + 2 + 1 + 1). With so small a denominator a single ANR would have meant 8%, so the result is uncertain. (The plan said to mark the rate unavailable when coverage is incomplete; we report it with the sheet-based denominator instead.) |
+| Request failures by operation | Report | 0 server errors (HTTP 5xx) and 0 timeouts in 163 app requests (longest request 14.7 s). 15 adjustment refusals (14 × 422, 1 × 409) and 1 generation refusal (422); the plan was left unchanged each time |
 | Response time | Course: < 500 ms. Plan: p95 30 s generation, 15 s adjustment, 30 s reassessment preview | Server-side p95 below; within the plan limits, not within 500 ms for model calls |
 
 Server-side request times from the production access log, app requests only, 7–11 December:
@@ -117,12 +135,12 @@ The model (`openai/gpt-6-luna` through OpenRouter) does two jobs. It proposes ho
 
 ### 3.1 Controlled evaluation (frozen cases, criteria set before each run)
 
-| Evaluation | Criterion | Result | Verdict |
-| --- | --- | --- | --- |
-| Plan generation, 46 frozen cases (Iteration 4, P10) | T1–T8, e.g. weakest topic gets most time ≥ 80%, 0 hard-constraint violations, p95 ≤ 90 s | 8 of 8 thresholds; weakest topic first 100% (was 48.4% when the model split topics); p95 8.22 s | Pass |
-| Plan quality, 42 generated plans (P9 v2, 5-minute grid) | 0 conflicts, 0 weak-order violations | 0 and 0; 27 of 42 pass every quality metric | Pass on safety; quality partial |
-| Live reassessment, 10 runs on 5 cases (5 December) | ≥ 9 of 10 valid previews; protected rows and windows intact | 9 of 10 replanned; 1 upstream model error left the plan unchanged; 0 correctness violations | Pass |
-| Real model, 3 certifications (10 December, test server) | Preview is read-only; saved plan equals preview | Passed for all three certifications across generation, preview, confirmation and remaining-study placement | Pass |
+| Evaluation | Revision and model | Criterion | Result | Verdict |
+| --- | --- | --- | --- | --- |
+| Plan generation, 46 frozen cases (Iteration 4, P10) | `54db19b` (tag `iter4-uat-20261115`) | T1–T8, e.g. weakest topic gets most time ≥ 80%, 0 hard-constraint violations, p95 ≤ 90 s | 8 of 8 thresholds; weakest topic first 100% (was 48.4% when the model split topics); p95 8.22 s | Pass |
+| Plan quality, 42 generated plans (P9 v2, 5-minute grid) | Deterministic placement, no model call | 0 conflicts, 0 weak-order violations | 0 and 0; 27 of 42 pass every quality metric | Pass on safety; quality partial |
+| Live reassessment, 10 runs on 5 cases (5 December) | `db93ada`, `openai/gpt-6-luna` | ≥ 9 of 10 valid previews; protected rows and windows intact | 9 of 10 replanned; 1 upstream model error left the plan unchanged; 0 correctness violations | Pass |
+| Real model, 3 certifications (10 December, test server) | `1605e24` with the #31 date-cutoff changes, `openai/gpt-6-luna` | Preview is read-only; saved plan equals preview | Passed for all three certifications across generation, preview, confirmation and remaining-study placement | Pass |
 
 Details: [Testing Documentation §3](Testing-Documentation#3-ai-module-testing), [P9 v2 results](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/04bf7df/docs/iter5-plan-quality/P9_V2_RESULTS.md), [replanning results](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/04bf7df/docs/replanning-evaluation/RESULTS.md).
 
@@ -211,5 +229,5 @@ If development continued after the course, we would do the following, in order:
 ### Planned measurements and unplanned findings
 
 - **Planned and reported:** mission outcomes S1–S7, weighted mission score, active days, SUS, usefulness, crash and ANR reports, the controlled AI evaluations in §3.1.
-- **Planned but not obtained:** per-operation outcomes and on-device latency from Analytics (BigQuery export unavailable), an ANR rate over a larger sample, and five external testers (four took part). Server-side latency and error share were recovered from the access log instead.
+- **Planned but not obtained:** per-operation outcomes and on-device latency from Analytics (BigQuery export unavailable), an ANR rate over a larger sample, five external testers (four took part), and the exit-survey questions on allocation reasons, replanning and study-time editing (Q4–Q6), which were left out of the final form. Beta defects were fixed through PRs #31 and #32 without separate GitHub Issues, and no fixed build was redistributed for a mission re-run. Server-side latency and error share were recovered from the access log instead.
 - **Unplanned findings:** public holidays shown as conflicts (D3); a plan accepted with far too little time (D1); one in five adjustment requests refused by the server (§2.3); in-class testers (also alpha testers) rating usability higher than external testers (mean SUS 81.7 versus 64.4).

@@ -3,7 +3,7 @@
 **In short**
 - Five days of free use (7–11 December 2026) with goal-only missions S1–S7: the missions say what to achieve, not which buttons to press. The build was the signed LiveEvaluator APK from `0f88d37`.
 - Success criteria: ≥ 80% of testers create and reopen a plan unaided; ≥ 80% adapt it; half are active on 3 days; 0 crashes; mean SUS ≥ 70.
-- Results are in the [Release Readiness Report](Release-Readiness-Report): creation and usability met their targets. Adaptation met the completion threshold, with persistence incompletely verified. Daily logs fell short of the sustained-use target. ANR rate and latency remain unverified.
+- Results are in the [Release Readiness Report](Release-Readiness-Report): creation and usability met their targets. Adaptation met the completion threshold, with persistence incompletely verified. Daily logs fell short of the sustained-use target. Server-side p95 met the latency limits (from the access log; on-device time unmeasured), and the ANR rate was 0% over only 12 tester-days.
 
 <details>
 <summary><b>Revision history</b></summary>
