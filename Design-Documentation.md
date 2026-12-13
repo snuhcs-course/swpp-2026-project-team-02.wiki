@@ -1,15 +1,29 @@
-> **Revision history**
->
-> | Version | Date | Changes |
-> | --- | --- | --- |
-> | 1.0 | 2026-10-02 | Initial structure (headings) |
-> | 2.0 | 2026-10-19 | Described the architecture, plan storage, the plan list and adjustment APIs, the integration demo mode, and the Iteration 2 design decisions |
-> | 3.0 | 2026-11-02 | Updated to `iteration-3-pr4-base`: OpenRouter model client, plans saved on the device, `demo`/`live` variants only (integration variant and `--demo` server removed), explicit reload after an uncertain adjustment, deployment architecture, and decisions D10–D12. Removed part A and practical-exam content. |
-> | 3.1 | 2026-11-03 | Updated the wireframe section to the reorganized Figma: four status tiers and the S/C/V/A/E/K/P screen IDs mapped to app routes |
-> | 3.2 | 2026-11-06 | Reconciled deployment/source provenance, scheduler deadline contract, one-way export and reported calendar reading. Checked Figma overview `2209:2393`; retained planned connected-calendar and check-in flows. |
-> | 3.3 | 2026-11-06 | Added architecture diagrams and Android dependencies; aligned the current UI reference and privacy/retention limits. |
-> | 4.0 | 2026-11-20 | Iteration 4 integration (`feat/iteration-4-week-1`, UAT tag `iter4-uat-20261115`): P10 topic budgets, duration/overnight windows and week overrides, plan metadata sidecar, manual and remaining-work modes, device-local study reports and drafts, calendar conflict review and notices, HE changes. Decisions D16–D21. |
-> | 5.0 | 2026-12-04 | Iteration 5 (`iteration-5-demo` = alpha build `1115df2`; later work on `ui-redesign`): calendar-first UI, HTTPS behind the school gateway, per-installation device token and owner-scoped plans with deletion, revisioned `batch` edits and previews, signed reassessment, P9 recovery time, 30-minute minimum and 5-minute placement grid, evaluator telemetry. Decisions D22–D29. |
+# Design Documentation
+
+**Build scope.** Beta evidence covers `0f88d37`. Current behavior includes [#31](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/31) and [#32](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/32) at `04bf7df`. Dated iteration sections preserve earlier behavior.
+
+**In short**
+- Three parts: a Kotlin/Compose Android app (MVVM) that keeps plans and study records on the phone; a Python API behind the school's HTTPS gateway; and an OpenRouter model called only by the server (Design Overview).
+- The model proposes daily study minutes and, after a reassessment, new topics. Code splits minutes by diagnostic score, places sessions on a 5-minute grid, and rejects any plan with overlaps or a weaker topic getting less time (Backend Design).
+- Schedule adjustments are previewed before saving. Batch saves carry the plan revision, so a save from an outdated screen gets HTTP 409. Reassessment previews are signed, so confirming one does not call the model again (API Design, Key Design Decisions).
+
+<details>
+<summary><b>Revision history</b></summary>
+
+| Version | Date | Changes |
+| --- | --- | --- |
+| 1.0 | 2026-10-02 | Initial structure (headings) |
+| 2.0 | 2026-10-19 | Described the architecture, plan storage, the plan list and adjustment APIs, the integration demo mode, and the Iteration 2 design decisions |
+| 3.0 | 2026-11-02 | Updated to `iteration-3-pr4-base`: OpenRouter model client, plans saved on the device, `demo`/`live` variants only (integration variant and `--demo` server removed), explicit reload after an uncertain adjustment, deployment architecture, and decisions D10–D12. Removed part A and practical-exam content. |
+| 3.1 | 2026-11-03 | Updated the wireframe section to the reorganized Figma: four status tiers and the S/C/V/A/E/K/P screen IDs mapped to app routes |
+| 3.2 | 2026-11-06 | Reconciled deployment/source provenance, scheduler deadline contract, one-way export and reported calendar reading. Checked Figma overview `2209:2393`; retained planned connected-calendar and check-in flows. |
+| 3.3 | 2026-11-06 | Added architecture diagrams and Android dependencies; aligned the current UI reference and privacy/retention limits. |
+| 4.0 | 2026-11-20 | Iteration 4 integration (`feat/iteration-4-week-1`, UAT tag `iter4-uat-20261115`): P10 topic budgets, duration/overnight windows and week overrides, plan metadata sidecar, manual and remaining-work modes, device-local study reports and drafts, calendar conflict review and notices, HE changes. Decisions D16–D21. |
+| 5.0 | 2026-12-04 | Iteration 5 (`iteration-5-demo` = alpha build `1115df2`; later work on `ui-redesign`): calendar-first UI, HTTPS behind the school gateway, per-installation device token and owner-scoped plans with deletion, revisioned `batch` edits and previews, signed reassessment, P9 recovery time, 30-minute minimum and 5-minute placement grid, evaluator telemetry. Decisions D22–D29. |
+| 6.0 | 2026-12-13 | Three live exams, saved-plan creation flow, calendar behavior and reminders through #32. |
+
+</details>
+
 
 # Design Overview
 
@@ -25,7 +39,7 @@ License Planner has three parts:
   - `openrouter_client.py`: the shared model client (OpenRouter Responses API)
 - **OpenRouter**, called only from the backend over HTTPS. The model is `openai/gpt-6-luna` unless the server sets `OPENROUTER_MODEL`.
 
-**Principle:** the AI agent only *decides* (how much to study per topic and date, which tool to call).
+**Principle:** the AI agent only *proposes* (minutes per date, new topics after a reassessment, which tool to call); since P10 the split by topic is computed by code.
 Deterministic Python code *computes and validates*: topic statistics, slot placement, conflict checks and CSV I/O.
 Every plan is checked against availability and busy events regardless of what the model returns.
 
@@ -107,7 +121,7 @@ Server-authoritative deadline metadata is planned separately; the published demo
 **Plan creation (Iteration 5)**
 1. `+` or the drawer's 학습 계획 생성 starts three stages: 자격증 선택, 진단 평가, 시간·날짜 설정.
 2. Weekly study time is painted on a half-hour grid (minute-exact windows are kept, with 분 단위로 직접 입력하기 for exact edits), with optional per-week changes.
-3. The generated plan is already saved on the server. It opens on the calendar with every session blinking under 새 학습 계획 미리보기: 확정 keeps it; 취소 deletes it and returns to 공부 시간 with every input kept.
+3. Generation saves the plan before 학습 계획 요약 appears. 일정 미리보기 opens the calendar. 확정 keeps the plan. 이전 단계 returns to the summary, where 삭제하고 돌아가기 removes the plan after confirmation and restores the inputs.
 4. Diagnosed live plans keep recovery time (P9, below) and end with a weakest-first final review.
 
 **Changing a plan (Iteration 5).** Re-plans, exam-date changes, moves and reassessment are first shown as an unsaved preview on the calendar and saved only after 적용하기 (or 이대로 바꾸기). Edits to a saved plan carry its revision, so a stale screen cannot overwrite a newer plan.
@@ -115,12 +129,18 @@ Server-authoritative deadline metadata is planned separately; the published demo
 - **Follow-up:** after a partial or missed report, 남은 N분 이어서 공부하기 adds a session in the first free time. The original session and its report stay.
 - **Remaining re-plan:** 남은 진행도로 일정 다시 짜기 on the plan detail places every session's remaining minutes from now until the exam (`remaining_preview`).
 - **Exam-date change:** 수정 next to the exam date re-places sessions that would end after the new date. Sessions with no remaining minutes stay.
-- **Move:** drag a session (15-minute steps in week/day view), 날짜·시간 수정, or 자동 수정하기 (`automatic_preview`). Reported sessions move only within their own date. A move that would leave a future block under 30 minutes lists those blocks and asks first.
+- **Move:** drag a session (15-minute steps in week/day view), 날짜·시간 수정, or 자동 수정하기 (`automatic_preview`). A reported session from a past date can move only within that date. Today's sessions can move earlier today. Moving a recorded session to a future date requires consent to reset its report to 미확인. Only a successful date change clears that report. Cancellation and same-day edits preserve it. A move that would leave a future block under 30 minutes lists those blocks and asks first.
 - **Add / delete** (no preview): 학습 일정 추가 asks first if the time is outside the study windows or over another entry; a deletion can be undone for 8 seconds before it is sent.
 - **Reassessment:** a new set of questions, then an agent preview of new topics for future unreported sessions, then 이대로 바꾸기. Times do not move. The preview is signed, so confirming makes no second model call.
 - **Plan deletion:** the plan disappears with 8 seconds of undo, then it is deleted on the server and the device.
 
 # Frontend Design
+
+### Changes after the beta
+
+- Live loads three certification banks. The diagnostic separates required questions from adaptive follow-ups. The summary displays the server’s topic allocation explanation when available and retains the basic breakdown otherwise.
+- The Sunday-first availability grid maps each date to its Monday-based storage week. The device excludes recognized all-day holiday feeds from busy intervals while retaining them for display. Unknown feeds remain busy.
+- [Study reminders](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/04bf7df/docs/study-schedule-reminders.md) use Android AlarmManager. The default is ten minutes before study. Per-session overrides use plan and session IDs. Only saved changes update alarms. Missing permissions retain preferences without scheduling notifications.
 
 **Stack:** Kotlin, Jetpack Compose, Navigation Compose, a single `:app` module, minSdk 26, target SDK 36.
 
@@ -159,7 +179,7 @@ The UI follows `calendar-prototype/` (the team's web prototype) instead of the I
 | Drawer | Plan list | Each plan has a D-N, a visibility switch and a red dot when behind. It also offers 저장된 계획, 전체 학습 현황 and, in evaluator builds only, 테스트 참여 및 피드백 (opt-in usage diagnostics). |
 | Plan | Plan detail | Dates with D-N, progress against the expected pace, counts by status, time per topic, session list, reassessment history, rename, delete, exam-date change, 남은 진행도로 일정 다시 짜기, self-check and calendar export. |
 | Session | Session detail | Plan and topic with status, a time card (날짜·시간 수정, 자동으로 옮기기), progress choices, an overlap banner (직접 수정하기, 자동 수정하기) and deletion. |
-| Creation | Three-stage flow | Certification, then level and example questions, then results, dates and the study-time grid, then generation and the preview. |
+| Creation | Three-stage flow | Certification, then level and example questions, then results, dates and the study-time grid, then generation, summary and calendar preview. |
 | Combined | 전체 학습 현황 | Progress and sessions summed over the visible plans. |
 
 Back from a detail keeps the calendar view, date and scroll position.
@@ -307,7 +327,7 @@ There is no database server. Data is kept in shared files on the server and in o
 | Plan metadata (server) **(Iter 4)** | `backend/license_planner/output/<plan>.meta.json` | JSON: `exam_date`, `preparation_start`, `availability_snapshot`; read on every adjustment |
 | Plan list (device) | App's private no-backup directory, one file per demo build or live base URL | Versioned JSON snapshot: plan number, creation request, current rows, CSV text, summary, reload state |
 | Weekly availability profile | `backend/config/user_availability.json` | `{"weekly_availability": {"monday": [{"start": "18:00", "end": "21:00"}], ...}}` |
-| Certifications and topics | `backend/config/certifications.json` | JSON; eight topics since Iteration 4: 스프레드시트 기본, 함수와 데이터 관리, 차트와 분석, 페이지 설정과 인쇄, 매크로 활용, 컴퓨터 시스템 활용, 인터넷 자료 활용, 컴퓨터 시스템 보호 |
+| Certifications and topics | `backend/config/certifications.json` | JSON for three live exams. Computer Specialist has eight topics: 스프레드시트 기본, 함수와 데이터 관리, 차트와 분석, 페이지 설정과 인쇄, 매크로 활용, 컴퓨터 시스템 활용, 인터넷 자료 활용, 컴퓨터 시스템 보호 |
 | Question bank | `backend/assessment_questionnaire/questions.json` | JSON |
 
 ### Schedule row

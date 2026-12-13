@@ -1,8 +1,14 @@
+**Team 2 · Final documents**
+
 - [Home](Home)
 - [Requirements and Specifications](Requirements-and-Specifications)
 - [Design Documentation](Design-Documentation)
 - [Testing Documentation](Testing-Documentation)
+- [Release Readiness Report](Release-Readiness-Report)
 - [Beta Testing Plan](Beta-Testing-Plan)
+
+**Project history**
+
 - [Meeting Logs](Meeting-Logs)
 
 **AI Collaboration Reports**

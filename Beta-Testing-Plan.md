@@ -1,11 +1,19 @@
 # Beta Testing Plan
 
-> **Revision history**
->
-> | Version | Date | Changes |
-> | --- | --- | --- |
-> | 1.0 | 2026-11-29 | Initial plan: objectives, participants and distribution, candidate scope, LiveEvaluator telemetry and consent, planning and AI quality evaluation, feedback and triage |
-> | 2.0 | 2026-12-07 | Replaced the single scripted session with goal-only missions during five days of free use (start, during the week, last day, optional). Added a sustained-use objective, SUS target and alpha follow-up table (A1–A8). Moved SUS and closing questions to a Google Form exit survey; the task sheet became one shared Google Sheet with a tab per tester. Recorded the beta build (`main` at `0f88d37`), Google Drive distribution, contact channels, team contacts and 30-day retention; removed references to the alpha build, `ui-redesign` and PR #22. |
+**In short**
+- Five days of free use (7–11 December 2026) with goal-only missions S1–S7: the missions say what to achieve, not which buttons to press. The build was the signed LiveEvaluator APK from `0f88d37`.
+- Success criteria: ≥ 80% of testers create and reopen a plan unaided; ≥ 80% adapt it; half are active on 3 days; 0 crashes; mean SUS ≥ 70.
+- Results are in the [Release Readiness Report](Release-Readiness-Report): creation and usability met their targets. Adaptation met the completion threshold, with persistence incompletely verified. Daily logs fell short of the sustained-use target. ANR rate and latency remain unverified.
+
+<details>
+<summary><b>Revision history</b></summary>
+
+| Version | Date | Changes |
+| --- | --- | --- |
+| 1.0 | 2026-11-29 | Initial plan: objectives, participants and distribution, candidate scope, LiveEvaluator telemetry and consent, planning and AI quality evaluation, feedback and triage |
+| 2.0 | 2026-12-07 | Replaced the single scripted session with goal-only missions during five days of free use (start, during the week, last day, optional). Added a sustained-use objective, SUS target and alpha follow-up table (A1–A8). Moved SUS and closing questions to a Google Form exit survey; the task sheet became one shared Google Sheet with a tab per tester. Recorded the beta build (`main` at `0f88d37`), Google Drive distribution, contact channels, team contacts and 30-day retention; removed references to the alpha build, `ui-redesign` and PR #22. |
+
+</details>
 
 Beta runs **7–11 December 2026** as five days of free use guided by goal-only missions. The alpha (2026-11-30, [Testing Documentation §5](Testing-Documentation#5-alpha--beta-testing)) used one scripted session that named the buttons to press, so "unaided" completion did not show whether users could find features, and its S3 script did not match the app (A1). Beta missions state only the goal and the success condition; testers find the way in the app themselves, use it freely for the rest of the week and log one line a day.
 
