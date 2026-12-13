@@ -1,7 +1,7 @@
 # Testing Documentation
 
 **In short**
-- At `04bf7df`, CI passed 710 backend tests and four evidence-validator tests with 88% combined backend coverage. Local Android JVM runs passed 1,327 Demo and 1,318 Live tests (§2).
+- At the final commit `e653c7d`, CI passed 710 backend tests and four evidence-validator tests with 88% combined backend coverage, and 1,327 Demo and 1,318 Live Android JVM tests (§2).
 - AI module: plan generation passes all 8 frozen thresholds on 46 cases. The weakest topic gets the most time in 100% of plans, up from 48.4% when the model split topics. Live reassessment produced 9 of 10 valid previews (§3).
 - Users: UAT passed 159 of 163 steps (cycle 1) and 69 of 79 (cycle 2; half the failures were a network fault, since fixed). Alpha completed 13 of 15 runs with SUS 68.3; beta scored 89.6% with SUS 71.8 (§4, §5).
 
@@ -167,14 +167,15 @@ Results are written to `scenarios/results/<module>/` (Git-ignored).
 
 ### 2.2 Results
 
-#### Post-beta verification at `04bf7df`
+#### Post-beta verification (final commit `e653c7d`)
 
 | Evidence | Result | Scope |
 | --- | --- | --- |
-| [CI run 48985039786](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/48985039786) | 168 planner, 188 adjuster and 354 API tests passed | 710 tests. The four evidence-validator tests ran separately. |
+| [CI run 49112514842](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/49112514842) | 168 planner, 188 adjuster and 354 API tests passed; 1,327 Demo and 1,318 Live Android JVM tests passed | 710 backend tests. The four evidence-validator tests ran separately. Final commit `e653c7d` (PR #33). |
 | Backend coverage | 88% combined | 4,615 of 5,187 lines (89.0%) and 1,761 of 2,088 branches (84.3%) in the CI coverage report |
 | [PR #32 verification](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/32) | 1,327 Demo and 1,318 Live JVM tests passed | Local runs. The variants share tests. |
 | Calendar Provider | 4 passed | Holiday display and exclusion, ordinary all-day commitments |
+| [PR #33 verification](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/33) | 4 emulator UI tests passed | Short-session titles stay visible; 15-minute and 2-hour session heights kept |
 | [Emulator checks](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/04bf7df/frontend/docs/review/2026-12-11-calendar-ui) | 15 scenarios across separate runs | Today panel (4), availability (2), move guidance (5), calendar labels (4) |
 | [Real-model API checks](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/04bf7df/docs/testing/swpp-a-real-model-20261210.json) | Three certifications, 10 December | Test server. Reassessment and remaining-work saves matched their previews. |
 | Final device acceptance | Pending | Repeat S1–S7 with the deployed backend and record both revisions. |

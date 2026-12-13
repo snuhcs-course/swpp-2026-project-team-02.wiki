@@ -22,4 +22,4 @@ SWPP 2026 Fall · 남경민 · 손훈일 · 양진혁 · 조준우
 - [Beta Testing Plan](Beta-Testing-Plan) and [Release Readiness Report](Release-Readiness-Report)
 - [AI Collaboration Reports](AI-Collaboration-Report) and [Meeting Logs](Meeting-Logs)
 
-Source code: [snuhcs-course/swpp-2026-project-team-02](https://github.com/snuhcs-course/swpp-2026-project-team-02). Evaluated beta: `0f88d37`. Post-beta app source: `04bf7df`.
+Source code: [snuhcs-course/swpp-2026-project-team-02](https://github.com/snuhcs-course/swpp-2026-project-team-02). Evaluated beta: `0f88d37`. Final app source: `e653c7d`.

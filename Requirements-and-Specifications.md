@@ -1,6 +1,6 @@
 # Requirements & Specifications
 
-**Build scope.** Beta evidence covers `0f88d37`. Current behavior includes [#31](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/31) and [#32](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/32) at `04bf7df`. Dated iteration sections preserve earlier behavior.
+**Build scope.** Beta evidence covers `0f88d37`. Current behavior includes [#31](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/31), [#32](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/32) and [#33](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/33) at `e653c7d`. Dated iteration sections preserve earlier behavior.
 
 **In short**
 - License Planner is an Android app that turns a diagnostic and the user's free hours into a study plan for a fixed exam date, and re-plans it when sessions are missed (§1).

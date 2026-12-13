@@ -8,7 +8,7 @@ Post-beta changes address reported problems with calendar conflicts, moving sess
 
 **Evaluated build.** LiveEvaluator APK `LicensePlanner-beta-0f88d37.apk`, built from `main` at [`0f88d37523d5956323ee709f56305c52463a79ed`](https://github.com/snuhcs-course/swpp-2026-project-team-02/commit/0f88d37) (PR #30), release-signed and distributed through an invitation-only Google Drive link (version 0.1.0, version code 5). Live server `https://team2.swpp-2026-b.snu.ac.kr/api/v1`, updated to the same commit on 7 December at 08:47 KST, before testers started.
 
-**Final build (submitted as `team2-final.apk`).** `main` at [`04bf7df163acc175f7ef87050ec311104123b97d`](https://github.com/snuhcs-course/swpp-2026-project-team-02/commit/04bf7df) (11 December). It adds PR #31 and #32, which fix beta findings (§4). These fixes were checked with unit and emulator tests, not by testers. Signed live release APK built by GitHub Actions ([run 48779527374](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/48779527374)), version 0.1.0, version code 63. The live server has run the same commit since 12 December 00:07 KST (service active, `/health` ok). Both APKs are signed with the team key (certificate SHA-256 `a4e7bf2b5a84a47cc0c41b304019a2fcfa28c9968a649a4ffad5597156838669`).
+**Final build (submitted as `team2-final.apk`).** `main` at [`e653c7dfd63367d5f98fe342aa5aeeaf3480d5df`](https://github.com/snuhcs-course/swpp-2026-project-team-02/commit/e653c7d) (13 December). It adds PR #31, #32 and #33, which fix beta findings (§4). These fixes were checked with unit and emulator tests, not by testers. Signed live release APK built by GitHub Actions ([run 49112514852](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/49112514852)), version 0.1.0, version code 66. The live server runs `04bf7df` (since 12 December 00:07 KST, service active, `/health` ok); the later commits change only the Android app and documentation, so the deployed backend matches the final commit. Both APKs are signed with the team key (certificate SHA-256 `a4e7bf2b5a84a47cc0c41b304019a2fcfa28c9968a649a4ffad5597156838669`).
 
 **Plan.** [Beta Testing Plan](Beta-Testing-Plan) v2.0. Earlier evidence: [Testing Documentation](Testing-Documentation).
 
@@ -169,18 +169,18 @@ Severity follows the plan's triage levels: P0 data loss or privacy exposure, P1 
 | D3 | Public holidays from the phone calendar shown as conflicts (T3, T6) | P2 | Fixed | Fixed in #32 for recognized all-day holiday feeds. Other all-day commitments remain busy |
 | D4 | A recorded session could not move to another date, with no warning (T5) | P2 | Fixed | Changed in #31. A reported session from a past date can move only within that date. Today's sessions can move earlier today. Moving a recorded session to a future date requires consent to reset its report to 미확인. Only a successful date change clears that report. Cancellation and same-day edits preserve it. |
 | D5 | Study-time setup starts on Monday, the calendar on Sunday (T4) | P2 | Fixed | Fixed in #32 (Sunday first everywhere) |
-| D6 | Session titles cut off in the calendar (T1, T3) | P2 | Partly fixed; rest deferred | Improved in #31 and #32 (week and day views wrap titles); month view still truncates |
+| D6 | Session titles cut off in the calendar (T1, T3) | P2 | Partly fixed; rest deferred | Improved in #31, #32 and #33 (week and day views wrap titles and keep at least one line in short sessions); month view still truncates |
 | D7 | Move mode needed a second long press; how to move was unclear (T4, T5) | P2 | Fixed | Fixed in #31 (drag directly in move mode) |
 | D8 | Self-assessment hard to find (T4, T5) | P2 | Fixed | Fixed in #31 (offered from re-plan) and #32 (button in today's schedule) |
 | D9 | Diagnostic question count changed from 6 to 12 mid-test (T2) | P2 | Fixed | Fixed in #31 (required and adaptive questions shown separately) |
 | D10 | "+" menu buttons not understood; week view opened at midnight (T5) | P2 | Fixed | Fixed in #31 (labelled menu; scrolls to sessions) |
 | D11 | Auto-move sometimes proposed a time earlier than now (T3) | P2 | **Unresolved** | Re-check after #31's same-day move rule |
 | D12 | A check-in could not be undone (T3) | P2 | Deferred | Feature request (undo a check-in); planned in §5 priority 6 |
-| D13 | Relaunch asked again about sessions already recorded; today's popup shown with no sessions (T1) | P2 | **Unresolved** | #32 changed the popup layout only; re-check on `04bf7df` |
+| D13 | Relaunch asked again about sessions already recorded; today's popup shown with no sessions (T1) | P2 | **Unresolved** | #32 changed the popup layout only; re-check on the final build |
 | D14 | A conflict could not be resolved when no free time was left (T1) | P2 | Partly fixed; rest unresolved | Partly addressed in #32 (confirmation for moves outside preferred hours); verify |
 | D15 | Text too small for older users (T6) | P2 | Deferred | Accessibility (larger text option); planned in §5 priority 6 |
 
-Statuses refer to [PR #31](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/31) and [PR #32](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/32). “Fixed” identifies changes in the post-beta code. Section 4.3 lists the verification evidence. D1 and D2 have the highest priority before broader distribution.
+Statuses refer to [PR #31](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/31), [PR #32](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/32) and [PR #33](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/33). “Fixed” identifies changes in the post-beta code. Section 4.3 lists the verification evidence. D1 and D2 have the highest priority before broader distribution.
 
 ### 4.2 Regression evidence
 
@@ -199,8 +199,8 @@ Alpha (30 November) and UAT findings, with severity and status at the final buil
 
 ### 4.3 Test readiness
 
-- **Automated tests** at the post-beta app commit `04bf7df` (PR #32, local runs): Android JVM 1,327 (Demo) and 1,318 (Live), 0 failures. Calendar Provider device tests: 4 of 4. Emulator UI scenarios for the changed screens: 15 of 15.
-- **Backend.** [CI run 48985039786](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/48985039786) passed 710 backend tests and four evidence-validator tests. Combined backend coverage was 88% ([breakdown](Testing-Documentation#22-results)).
+- **Automated tests at the final commit `e653c7d`.** [CI run 49112514842](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/49112514842) passed 1,327 Demo and 1,318 Live Android JVM tests (0 failures) and 710 backend tests plus four evidence-validator tests. Combined backend coverage was 88% ([breakdown](Testing-Documentation#22-results)).
+- **Device and emulator checks.** PR #32: Calendar Provider device tests 4 of 4; emulator UI scenarios for the changed screens 15 of 15. PR #33: emulator UI tests for short-session titles and session heights 4 of 4.
 - **Scope of verification.** Tester feedback covers the evaluated beta. The post-beta checks cover the client and test environments. The app retains its basic summary when the live server does not supply allocation explanations.
 
 ## 5. Final readiness assessment and action plan
@@ -213,13 +213,13 @@ Alpha (30 November) and UAT findings, with severity and status at the final buil
 | AI quality | Ready with guards | D2; 1 in 10 live reassessments hit an upstream error |
 | Performance | Ready, close to limit | Server-side p95 within plan limits (generation 3.6 s, AI-backed adjustments 14.3 s of 15 s); on-device time unmeasured; model calls exceed the course 500 ms target |
 | Privacy and security | Ready | Opt-in telemetry with no plan contents; raw data scheduled for deletion by 10 January 2027 |
-| Deployment | Invitation-only distribution | Live server runs the final commit `04bf7df` (verified 12 December); single team server with manual deploys |
+| Deployment | Invitation-only distribution | Live server runs `04bf7df` (verified 12 December), whose backend is identical to the final commit `e653c7d`; single team server with manual deploys |
 
 If development continued after the course, we would do the following, in order:
 
 | Priority | Action | Why first | Done when |
 | --- | --- | --- | --- |
-| 1 | Repeat S1–S7 with two testers on phones using the final APK and the deployed backend (both at `04bf7df`) before distributing it | Check whether users can complete the revised flows and understand the warnings | Record mission outcomes and any regressions. Confirm that all affected missions pass |
+| 1 | Repeat S1–S7 with two testers on phones using the final APK (`e653c7d`) and the deployed backend before distributing it | Check whether users can complete the revised flows and understand the warnings | Record mission outcomes and any regressions. Confirm that all affected missions pass |
 | 2 | Reproduce D1 and D2; log the adjustment mode and outcome (applied, unchanged, refused with reason, model error) on the server and in telemetry | They touch the product's core promise: a plan you can trust | Cause found for both; outcome visible per attempt |
 | 3 | Fix BigQuery access; report p50, p95 and failure share per operation on the device | Server-side times exist, but on-device latency and per-operation outcomes could not be extracted | Report task counts and outcomes, on-device request percentiles, timeouts and failures by operation, plus ANR coverage and denominator |
 | 4 | A 4-week beta with study reminders (added in #31) | Sustained use was not shown | ≥ 50% active on 3 days a week |

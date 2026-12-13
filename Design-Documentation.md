@@ -1,6 +1,6 @@
 # Design Documentation
 
-**Build scope.** Beta evidence covers `0f88d37`. Current behavior includes [#31](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/31) and [#32](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/32) at `04bf7df`. Dated iteration sections preserve earlier behavior.
+**Build scope.** Beta evidence covers `0f88d37`. Current behavior includes [#31](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/31), [#32](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/32) and [#33](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/33) at `e653c7d`. Dated iteration sections preserve earlier behavior.
 
 **In short**
 - Three parts: a Kotlin/Compose Android app (MVVM) that keeps plans and study records on the phone; a Python API behind the school's HTTPS gateway; and an OpenRouter model called only by the server (Design Overview).
