@@ -142,40 +142,42 @@ For A06, weaker topics gained time from 42.9% to 57.1% of 420 minutes. With unif
 
 ### 4.1 Beta defects
 
-No P0 (data loss, privacy) or P1 (crash, ANR, blocked core task) defect was confirmed in the reported observations. Every defect below is P2: a confusing or missing behavior.
+Severity follows the plan's triage levels: P0 data loss or privacy exposure, P1 crash, ANR or blocked core task, P2 any other defect. No P0 or P1 defect was confirmed in the reported observations, so **there is no release blocker**. Every defect below is P2: a confusing or missing behavior. Status uses fixed, unresolved or deferred; "partly fixed" names the part that remains.
 
-| ID | Defect (testers) | Status |
-| --- | --- | --- |
-| D1 | S4 made a plan although the time was far too short (T6) | **Open**: reproduce with the tester's inputs |
-| D2 | Reassessment showed no change, or failed to apply (T4, T5) | **Open**: see §3.2 |
-| D3 | Public holidays from the phone calendar shown as conflicts (T3, T6) | Fixed in #32 for recognized all-day holiday feeds. Other all-day commitments remain busy |
-| D4 | A recorded session could not move to another date, with no warning (T5) | Changed in #31. A reported session from a past date can move only within that date. Today's sessions can move earlier today. Moving a recorded session to a future date requires consent to reset its report to 미확인. Only a successful date change clears that report. Cancellation and same-day edits preserve it. |
-| D5 | Study-time setup starts on Monday, the calendar on Sunday (T4) | Fixed in #32 (Sunday first everywhere) |
-| D6 | Session titles cut off in the calendar (T1, T3) | Improved in #31 and #32 |
-| D7 | Move mode needed a second long press; how to move was unclear (T4, T5) | Fixed in #31 (drag directly in move mode) |
-| D8 | Self-assessment hard to find (T4, T5) | Fixed in #31 (offered from re-plan) and #32 (button in today's schedule) |
-| D9 | Diagnostic question count changed from 6 to 12 mid-test (T2) | Fixed in #31 (required and adaptive questions shown separately) |
-| D10 | "+" menu buttons not understood; week view opened at midnight (T5) | Fixed in #31 (labelled menu; scrolls to sessions) |
-| D11 | Auto-move sometimes proposed a time earlier than now (T3) | **Open**: re-check after #31's same-day move rule |
-| D12 | A check-in could not be undone (T3) | **Open** |
-| D13 | Relaunch asked again about sessions already recorded; today's popup shown with no sessions (T1) | **Open** (#32 changed the popup layout only) |
-| D14 | A conflict could not be resolved when no free time was left (T1) | Partly addressed in #32 (confirmation for moves outside preferred hours); verify |
-| D15 | Text too small for older users (T6) | **Open** |
+| ID | Defect (testers) | Sev. | Status | Fix or next step |
+| --- | --- | --- | --- | --- |
+| D1 | S4 made a plan although the time was far too short (T6) | P2 | **Unresolved** | Reproduce with the tester's inputs |
+| D2 | Reassessment showed no change, or failed to apply (T4, T5) | P2 | **Unresolved** | See §3.2 |
+| D3 | Public holidays from the phone calendar shown as conflicts (T3, T6) | P2 | Fixed | Fixed in #32 for recognized all-day holiday feeds. Other all-day commitments remain busy |
+| D4 | A recorded session could not move to another date, with no warning (T5) | P2 | Fixed | Changed in #31. A reported session from a past date can move only within that date. Today's sessions can move earlier today. Moving a recorded session to a future date requires consent to reset its report to 미확인. Only a successful date change clears that report. Cancellation and same-day edits preserve it. |
+| D5 | Study-time setup starts on Monday, the calendar on Sunday (T4) | P2 | Fixed | Fixed in #32 (Sunday first everywhere) |
+| D6 | Session titles cut off in the calendar (T1, T3) | P2 | Partly fixed; rest deferred | Improved in #31 and #32 (week and day views wrap titles); month view still truncates |
+| D7 | Move mode needed a second long press; how to move was unclear (T4, T5) | P2 | Fixed | Fixed in #31 (drag directly in move mode) |
+| D8 | Self-assessment hard to find (T4, T5) | P2 | Fixed | Fixed in #31 (offered from re-plan) and #32 (button in today's schedule) |
+| D9 | Diagnostic question count changed from 6 to 12 mid-test (T2) | P2 | Fixed | Fixed in #31 (required and adaptive questions shown separately) |
+| D10 | "+" menu buttons not understood; week view opened at midnight (T5) | P2 | Fixed | Fixed in #31 (labelled menu; scrolls to sessions) |
+| D11 | Auto-move sometimes proposed a time earlier than now (T3) | P2 | **Unresolved** | Re-check after #31's same-day move rule |
+| D12 | A check-in could not be undone (T3) | P2 | Deferred | Feature request (undo a check-in); planned in §5 priority 6 |
+| D13 | Relaunch asked again about sessions already recorded; today's popup shown with no sessions (T1) | P2 | **Unresolved** | #32 changed the popup layout only; re-check on `04bf7df` |
+| D14 | A conflict could not be resolved when no free time was left (T1) | P2 | Partly fixed; rest unresolved | Partly addressed in #32 (confirmation for moves outside preferred hours); verify |
+| D15 | Text too small for older users (T6) | P2 | Deferred | Accessibility (larger text option); planned in §5 priority 6 |
 
 Statuses refer to [PR #31](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/31) and [PR #32](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/32). “Fixed” identifies changes in the post-beta code. Section 4.3 lists the verification evidence. D1 and D2 have the highest priority before broader distribution.
 
 ### 4.2 Regression evidence
 
-| Earlier finding | Beta result |
-| --- | --- |
-| A1: S3 instructions did not match the app | Missions named no buttons; S3 6 of 6 completed (alpha 2 of 3) |
-| A2: a rescheduled session could be rescheduled again | No duplicate continuation reported |
-| A3: S4 recovery unclear | 2 of 3 attempts succeeded; the third is D1, not the recovery path |
-| A4: blocked move | D14 remains partly addressed. Verify recovery when no free slot exists |
-| A6–A8: touch targets, weekly settings and explanations | Layout and allocation explanations changed. Beta feedback does not establish closure |
-| A9: schedule flexibility | Only two of six logged at least three active days. The reason is unknown |
-| A5: intermittent connection reset | No report in beta; fixed in #24/#28 before the beta |
-| UAT 2: "unknown error" and moves that never finished (HTTP 307) | No report in beta; HTTPS since 30 November |
+Alpha (30 November) and UAT findings, with severity and status at the final build:
+
+| Earlier finding | Sev. | Status | Beta result |
+| --- | --- | --- | --- |
+| A1: S3 instructions did not match the app | P2 | Fixed | Missions named no buttons; S3 6 of 6 completed (alpha 2 of 3) |
+| A2: a rescheduled session could be rescheduled again | P2 | Fixed (`093143b`) | No duplicate continuation reported |
+| A3: S4 recovery unclear | P2 | Fixed (`ed76911`) | 2 of 3 attempts succeeded; the third is D1, not the recovery path |
+| A4: blocked move | P2 | Partly fixed; rest unresolved | Reappeared as D4 (fixed in #31); D14 remains. Verify recovery when no free slot exists |
+| A5: intermittent connection reset | P2 | Fixed | No report in beta; fixed in #24/#28 before the beta |
+| A6–A8: touch targets, weekly settings and explanations | P2 | Partly fixed; rest unresolved | Layout and allocation explanations changed. Beta feedback does not establish closure |
+| A9: schedule flexibility | P2 | Deferred | Only two of six logged at least three active days. The reason is unknown; §5 priority 4 |
+| UAT 2: "unknown error" and moves that never finished (HTTP 307) | P1 | Fixed | No report in beta; HTTPS since 30 November |
 
 ### 4.3 Test readiness
 
