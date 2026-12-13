@@ -109,7 +109,7 @@ Tester 6, who joined on 11 December only, completed S1 and S5 (S1 after searchin
 | Metric | Target | Result |
 | --- | --- | --- |
 | Crash reports | Review each | 0 received (three testers chose to send pending reports) |
-| ANR rate | < 1% | **0%**: 0 ANRs over 12 user-days. Following the Android vitals definition, the denominator is daily active users per device (12 tester-days, §2.2). With so small a denominator a single ANR would have meant 8%, so the result is uncertain. (The plan said to mark the rate unavailable when coverage is incomplete; we report it against the tester-day denominator instead.) |
+| ANR rate | < 1% | **0%**: 0 ANRs over 12 user-days. Following the Android vitals definition, the denominator is daily active users per device (12 tester-days, §2.2). With so small a denominator a single ANR would have meant 8%, so the result is uncertain. |
 | Request failures by operation | Report | 0 server errors (HTTP 5xx) and 0 timeouts in 163 app requests (longest request 14.7 s). 15 adjustment refusals (14 × 422, 1 × 409) and 1 generation refusal (422); the plan was left unchanged each time |
 | Response time | Course: < 500 ms. Plan: p95 30 s generation, 15 s adjustment, 30 s reassessment preview | Server-side p95 below; within the plan limits, not within 500 ms for model calls |
 

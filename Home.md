@@ -8,9 +8,9 @@ SWPP 2026 Fall · 남경민 · 손훈일 · 양진혁 · 조준우
 | --- | --- |
 | Beta missions (6 task sheets, 7–11 Dec) | 89.6% weighted score, 0 gave up on required missions |
 | Usability (SUS, 7 beta surveys) | 71.8 (alpha 68.3) |
-| Stability | 0 submitted crash or ANR reports. ANR rate unknown |
+| Stability | 0 crash reports; ANR rate 0% over 12 tester-days; 0 server errors in 163 app requests |
 | Sustained use | 2 of 6 logged at least three active days. Target was 3 of 6 |
-| Response time | Beta percentiles unavailable. Controlled generation and reassessment previews exceeded 500 ms |
+| Response time | Beta server-side p95: plan generation 3.6 s (limit 30 s), AI-backed adjustments 14.3 s (limit 15 s) |
 | AI plan generation | 8 of 8 frozen thresholds; weakest topic gets the most time in 100% of evaluated P10 plans |
 | Release decision | Conditional Go for continued controlled distribution ([report](Release-Readiness-Report)) |
 

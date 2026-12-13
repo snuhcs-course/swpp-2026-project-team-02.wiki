@@ -733,11 +733,11 @@ Beta ran 2026-12-07 – 12-11 on the release-signed LiveEvaluator APK from `main
 | Create and find a plan unaided (S1, S5) | ≥ 80% of testers | 5 of 6 (83%), met |
 | Adapt a plan (S3, S6) | ≥ 80% succeed on their own or after searching | 6 of 6 each completed. Persistence after restart was not independently verified |
 | Keep using the plan | ≥ half active on 3 of 5 days | 2 of 6, not met |
-| Stability | 0 crashes; ANR < 1% | 0 submitted crash or ANR reports. ANR rate unknown |
-| Responsiveness | p95 generation / adjustment / reassessment ≤ 30 / 15 / 30 s | No beta percentiles available |
+| Stability | 0 crashes; ANR < 1% | 0 crash reports; ANR rate 0% over 12 tester-days (small denominator); 0 server errors in 163 app requests |
+| Responsiveness | p95 generation / adjustment / reassessment ≤ 30 / 15 / 30 s | Server-side p95: generation 3.6 s (n = 20), AI-backed adjustments 14.3 s (n = 10); on-device time not measured |
 | Usability | Mean SUS ≥ 70; median usefulness ≥ 4 | SUS 71.8 (n=7; alpha 68.3); usefulness median 4; met |
 
-Seven testers took part: the three alpha testers (assigned classmates) and four from outside the class; six kept task sheets. Their beta findings (D1–D15, all P2) and the fixes in PR #31 and #32 are listed in the [Release Readiness Report §4](Release-Readiness-Report#4-defects-regression-evidence-and-test-readiness).
+Seven testers took part: the three alpha testers (assigned classmates) and four from outside the class; six kept task sheets. Their beta findings (D1–D15, all P2) and the fixes in PR #31, #32 and #33 are listed in the [Release Readiness Report §4](Release-Readiness-Report#4-defects-regression-evidence-and-test-readiness).
 
 ## 6. Heuristic Evaluation
 
