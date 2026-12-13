@@ -36,7 +36,7 @@ Plans are not rewritten silently. If a goal changes, the original stays, the rev
 | Backend: HTTP API, plan store, model client | `backend/api_server.py`, `api_service.py`, `study_plan_store.py`, `openrouter_client.py` | `backend/tests/api_tests/` | Hunil Son |
 | Plan generation performance / AI module evaluation | `backend/license_planner/agent.py`, `backend/scenarios/` | Section 3; scenario results in `backend/scenarios/results/` (Git-ignored) | Kyungmin Nam |
 | Iteration 3 CI, coverage evidence and fixed-backend E2E | `scripts/verify_test_evidence.py`, `backend/test_support/`, Android instrumentation | CI #57/#58; Section 2.2 | Junwoo Jo |
-| Calendar integration/reading evidence | Feature branches and emulator provider | Separately attributed reports; final device acceptance pending | Hunil Son (integration/reader), JinHyeok Yang (export), Kyungmin Nam (device checks) |
+| Calendar integration/reading evidence | Feature branches and emulator provider | Separately attributed reports; final build passed S1–S7 on a physical device (13 December) | Hunil Son (integration/reader), JinHyeok Yang (export), Kyungmin Nam (device checks) |
 | This document | Wiki | n/a | Kyungmin Nam (AI evaluation); Junwoo Jo (automation evidence); JinHyeok Yang (consolidation) |
 
 **Policy for new code:**
@@ -178,7 +178,7 @@ Results are written to `scenarios/results/<module>/` (Git-ignored).
 | [PR #33 verification](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/33) | 4 emulator UI tests passed | Short-session titles stay visible; 15-minute and 2-hour session heights kept |
 | [Emulator checks](https://github.com/snuhcs-course/swpp-2026-project-team-02/tree/04bf7df/frontend/docs/review/2026-12-11-calendar-ui) | 15 scenarios across separate runs | Today panel (4), availability (2), move guidance (5), calendar labels (4) |
 | [Real-model API checks](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/04bf7df/docs/testing/swpp-a-real-model-20261210.json) | Three certifications, 10 December | Test server. Reassessment and remaining-work saves matched their previews. |
-| Final device acceptance | Pending | Repeat S1–S7 with the deployed backend and record both revisions. |
+| Final device acceptance | Done, 13 December | The team installed the final APK (`e653c7d`, version code 66) on a physical phone and completed S1–S7 against the live server (backend `04bf7df`, identical backend code). |
 
 #### Iteration 4
  

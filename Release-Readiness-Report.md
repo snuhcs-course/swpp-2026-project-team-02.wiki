@@ -8,7 +8,7 @@ Post-beta changes address reported problems with calendar conflicts, moving sess
 
 **Evaluated build.** LiveEvaluator APK `LicensePlanner-beta-0f88d37.apk`, built from `main` at [`0f88d37523d5956323ee709f56305c52463a79ed`](https://github.com/snuhcs-course/swpp-2026-project-team-02/commit/0f88d37) (PR #30), release-signed and distributed through an invitation-only Google Drive link (version 0.1.0, version code 5). Live server `https://team2.swpp-2026-b.snu.ac.kr/api/v1`, updated to the same commit on 7 December at 08:47 KST, before testers started.
 
-**Final build (submitted as `team2-final.apk`).** `main` at [`e653c7dfd63367d5f98fe342aa5aeeaf3480d5df`](https://github.com/snuhcs-course/swpp-2026-project-team-02/commit/e653c7d) (13 December). It adds PR #31, #32 and #33, which fix beta findings (§4). These fixes were checked with unit and emulator tests, not by testers. Signed live release APK built by GitHub Actions ([run 49112514852](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/49112514852)), version 0.1.0, version code 66. The live server runs `04bf7df` (since 12 December 00:07 KST, service active, `/health` ok); the later commits change only the Android app and documentation, so the deployed backend matches the final commit. Both APKs are signed with the team key (certificate SHA-256 `a4e7bf2b5a84a47cc0c41b304019a2fcfa28c9968a649a4ffad5597156838669`).
+**Final build (submitted as `team2-final.apk`).** `main` at [`e653c7dfd63367d5f98fe342aa5aeeaf3480d5df`](https://github.com/snuhcs-course/swpp-2026-project-team-02/commit/e653c7d) (13 December). It adds PR #31, #32 and #33, which fix beta findings (§4). These fixes were checked with unit and emulator tests and by the team on a physical device with the final APK, not by testers. Signed live release APK built by GitHub Actions ([run 49112514852](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/49112514852)), version 0.1.0, version code 66. The live server runs `04bf7df` (since 12 December 00:07 KST, service active, `/health` ok); the later commits change only the Android app and documentation, so the deployed backend matches the final commit. Both APKs are signed with the team key (certificate SHA-256 `a4e7bf2b5a84a47cc0c41b304019a2fcfa28c9968a649a4ffad5597156838669`).
 
 **Plan.** [Beta Testing Plan](Beta-Testing-Plan) v2.0. Earlier evidence: [Testing Documentation](Testing-Documentation).
 
@@ -200,8 +200,8 @@ Alpha (30 November) and UAT findings, with severity and status at the final buil
 ### 4.3 Test readiness
 
 - **Automated tests at the final commit `e653c7d`.** [CI run 49112514842](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/49112514842) passed 1,327 Demo and 1,318 Live Android JVM tests (0 failures) and 710 backend tests plus four evidence-validator tests. Combined backend coverage was 88% ([breakdown](Testing-Documentation#22-results)).
-- **Device and emulator checks.** PR #32: Calendar Provider device tests 4 of 4; emulator UI scenarios for the changed screens 15 of 15. PR #33: emulator UI tests for short-session titles and session heights 4 of 4.
-- **Scope of verification.** Tester feedback covers the evaluated beta. The post-beta checks cover the client and test environments. The app retains its basic summary when the live server does not supply allocation explanations.
+- **Device and emulator checks.** PR #32: Calendar Provider device tests 4 of 4; emulator UI scenarios for the changed screens 15 of 15. PR #33: emulator UI tests for short-session titles and session heights 4 of 4. Final build: on 13 December the team installed the final APK (`e653c7d`, version code 66) on a physical phone and completed all seven beta missions, S1–S7, against the live server.
+- **Scope of verification.** Tester feedback covers the evaluated beta. The post-beta checks cover the client, test environments and a physical-device run of all seven missions (S1–S7) with the final APK against the live server. The app retains its basic summary when the live server does not supply allocation explanations.
 
 ## 5. Final readiness assessment and action plan
 
@@ -219,7 +219,7 @@ If development continued after the course, we would do the following, in order:
 
 | Priority | Action | Why first | Done when |
 | --- | --- | --- | --- |
-| 1 | Repeat S1–S7 with two testers on phones using the final APK (`e653c7d`) and the deployed backend before distributing it | Check whether users can complete the revised flows and understand the warnings | Record mission outcomes and any regressions. Confirm that all affected missions pass |
+| 1 | Repeat S1–S7 with two external testers on their own phones using the final APK (`e653c7d`) and the deployed backend before distributing it | The team has run S1–S7 on the final build; testers have not yet used the revised flows or seen the new warnings | Record mission outcomes and any regressions. Confirm that all affected missions pass |
 | 2 | Reproduce D1 and D2; log the adjustment mode and outcome (applied, unchanged, refused with reason, model error) on the server and in telemetry | They touch the product's core promise: a plan you can trust | Cause found for both; outcome visible per attempt |
 | 3 | Fix BigQuery access; report p50, p95 and failure share per operation on the device | Server-side times exist, but on-device latency and per-operation outcomes could not be extracted | Report task counts and outcomes, on-device request percentiles, timeouts and failures by operation, plus ANR coverage and denominator |
 | 4 | A 4-week beta with study reminders (added in #31) | Sustained use was not shown | ≥ 50% active on 3 days a week |
