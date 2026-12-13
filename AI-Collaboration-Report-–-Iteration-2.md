@@ -3,6 +3,10 @@
 **Period reviewed:** 2026-10-17–2026-10-22
 **Tools:** Codex (`gpt-6.1-sol`), Claude Code (model not recorded)
 
+**In short**
+- AI supported persistent plan storage, adjustment APIs, Android plan-list and adjustment flows, contract review, and regression tests.
+- Human review caught incorrect test/documentation commands and a UI-state claim; the report records these corrections and unresolved retry behavior. See the linked prompt log for original requests.
+
 ## 1. Where AI Was Used
 
 Codex supported requirements/OpenSpec review, persistent backend storage and schedule-adjustment APIs, FE-BE contract review and integration, the HTTP demo, tests, and run documentation. Key files: `backend/study_plan_store.py`, `backend/api_service.py`, and `backend/api_server.py`; related commits: `c14b925`, `c71f5a5`, and `f1cc42e`. Exported sessions also show AI-assisted work on exam-date return, adjustment error recovery, retry transport, and emulator checks. Claude Code supported bounded Android implementation and testing for the home, plan-list, missed-session selection, and adjustment screens; commits retain Claude co-author credits. People decided product scope and priorities, approved the API contract, accepted and pushed changes, and recorded the demo video. Gemini is optional in `liveDebug`; the reproducible `integrationDebug` demo and control-server verification did not call it.

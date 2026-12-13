@@ -2,6 +2,10 @@
 
 Dates and times are KST. Iterations 3 and 4 used asynchronous progress updates and task assignments. Each entry records the person, completed/reported work, next action and blocker. Detailed test/release evidence is in [Testing](Testing-Documentation#22-results).
 
+**In short**
+- This page is a chronological record of team decisions, progress and blockers across five iterations.
+- Use [Requirements](Requirements-and-Specifications) for current product scope and [Testing](Testing-Documentation) for measured outcomes; the logs preserve context, not a current status summary.
+
 # Iteration 1
 
 | Posted | Person | Update | Next action / blocker |

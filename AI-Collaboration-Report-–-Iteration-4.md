@@ -4,6 +4,10 @@
 **Written by:** 남경민 (PM) | **Contributors:** 손훈일, 조준우, 양진혁, 남경민
 **Tools:** Codex (손훈일: `gpt-6.1-sol`, `gpt-6.2-sol`; 조준우: `gpt-6-luna`; 양진혁: `gpt-6.1-sol`, `gpt-6.2-sol`), Claude Code (양진혁: `claude-opus-5-5`, `claude-sonnet-5-5`), Claude (남경민: `claude-opus-5-5`), ChatGPT web (양진혁: model unrecorded)
 
+**In short**
+- AI supported P10 topic-budget planning, Iteration 4 integration and UAT, and heuristic-evaluation fixes.
+- The frozen UAT build passed P10 T1–T8; later integration-branch adjustment runs exposed separate failures. The report distinguishes those builds and records corrections.
+
 ## 1. Where AI Was Used
 
 - **손훈일 (Codex):** PR #15 review and merge readiness, restoring the P10 evaluation runner (`eedb57d`); P10 evaluation freeze and topic budgets (`eae17c7`, `3ef1a0b`, `73f5699`); CI emulator fix and UAT freeze (`9b931ff`, `54db19b`); actual-model result analysis.

@@ -3,6 +3,10 @@
 **Period reviewed:** 2026-09-25–2026-10-09
 **Tools:** Codex (`gpt-6.1-sol`, `gpt-6-luna`, `gpt-6-astra`), Claude Code (`claude-opus-5-5`), ChatGPT (model not recorded)
 
+**In short**
+- AI helped build the Android MVP, backend planning and adjustment APIs, diagnostic questions, and the initial FE–BE contract review.
+- Team members set scope, reviewed outputs and tests, and accepted the changes. Some contributors' full prompt exports were unavailable; the report marks that limitation.
+
 ## 1. Where AI Was Used
 
 | Area | Tool / model | Contribution and human review |

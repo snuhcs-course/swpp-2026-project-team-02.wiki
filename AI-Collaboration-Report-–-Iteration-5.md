@@ -4,6 +4,10 @@
 **Written by:** 손훈일 (PM) | **Contributors:** 손훈일, 조준우, 양진혁, 남경민
 **Tools:** Codex (손훈일: `gpt-6.2-sol`, `gpt-6.2-astra`; 조준우: `gpt-6.1-sol`, with `gpt-6-luna` and `gpt-6-sol` once each; 양진혁: `gpt-6.2-sol`, `gpt-6.1-terra`), Claude Code (손훈일: `claude-opus-5-5`; 양진혁: `claude-opus-5-5`, `claude-sonnet-5-5`), Claude (남경민: `claude-opus-5-5`)
 
+**In short**
+- AI supported the calendar-first Android redesign, reassessment and schedule editing, backend safeguards, and plan-quality evaluation.
+- Evaluation improved from 0 to 27 passing plans out of 42 after P9 v2; UAT cycle 2 and alpha results are reported with their limits. The report also records mistakes and hand fixes.
+
 ## 1. Where AI Was Used
 
 - **손훈일 (Codex):** Question-source research for more certifications (P3), review and merge of [PR #19](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/19), the P11/P12 integration branch and the TA-meeting APK (P5); backend for the redesigned UI, including `automatic_preview` and the API contract ([PR #23](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/23), `3d187c1`).

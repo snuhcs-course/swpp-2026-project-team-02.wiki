@@ -4,6 +4,10 @@
 **Written by:** 양진혁 (PM) | **Contributors:** 손훈일, 조준우, 남경민, 양진혁
 **Tools:** Codex (손훈일: model unrecorded; 조준우: `gpt-5.6-terra`; 양진혁: `gpt-6.1-sol`, auto-review), Claude (남경민: model unrecorded), Claude Code / Opus 5.5 (양진혁)
 
+**In short**
+- AI assisted deployment and release workflows, calendar integration, scheduling and CI work.
+- Evaluation exposed a weak-topic allocation gap and exam-date overrun; the team recorded a follow-up deadline fix. Some calendar integration remained pending, as detailed below.
+
 ## 1. Where AI Was Used
 
 - **손훈일 (Codex):** server setup, deployment checks and deploy guides ([PR #6](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/6)), calendar-export integration (P26, P28) and phone-calendar reading (P29, local `codex/iteration-3-calendar-read` reported `3093bde`; device integration pending).
