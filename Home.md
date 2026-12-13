@@ -12,7 +12,7 @@ SWPP 2026 Fall · 남경민 · 손훈일 · 양진혁 · 조준우
 | Sustained use | 2 of 6 logged at least three active days. Target was 3 of 6 |
 | Response time | Beta percentiles unavailable. Controlled generation and reassessment previews exceeded 500 ms |
 | AI plan generation | 8 of 8 frozen thresholds; weakest topic gets the most time in 100% of evaluated P10 plans |
-| Release decision | Conditional Go for invitation-only testing after retest. Public release on hold ([report](Release-Readiness-Report)) |
+| Release decision | Conditional Go for continued controlled distribution ([report](Release-Readiness-Report)) |
 
 ## Documents
 

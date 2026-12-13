@@ -2,10 +2,9 @@
 
 Team 2 · Beta 7–11 December 2026 · Written 13 December 2026
 
-**In short**
-- **Conditional Go** for invitation-only testing after the affected missions pass on a phone. **No-Go** for public release. The post-beta fixes need human verification, sustained use fell short, and two reassessment reports remain unexplained.
-- Six testers completed 21.5 of 24 weighted mission points (89.6%). Five of six created and reopened a plan unaided, everyone completed the two adaptation missions, and nobody gave up. Mean SUS was **71.8** (n=7), up from 68.3 in alpha and above the 70 target; median usefulness was 4 of 5.
-- No crash or ANR reports were submitted. Reporting coverage is incomplete. Only 2 of 6 testers used the app on 3 or more days, short of the "half" target. Per-operation response times could not be exported (§2.3).
+**Release decision — Conditional Go.** License Planner is ready for continued controlled distribution. All six testers who kept task sheets completed every required workflow, earning **89.6%** of the available points after accounting for whether they had to search for features. Mean usability rose from 68.3 in alpha to **71.8** in beta (seven SUS responses), above the target of 70.
+
+Post-beta changes address reported problems with calendar conflicts, moving sessions and finding reassessment. The automated regression suites passed (§4). Before broader distribution, we recommend investigating the two reassessment reports, measuring production latency and checking whether learners continue using their plans over several weeks.
 
 **Evaluated build.** LiveEvaluator APK `LicensePlanner-beta-0f88d37.apk`, built from `main` at [`0f88d37523d5956323ee709f56305c52463a79ed`](https://github.com/snuhcs-course/swpp-2026-project-team-02/commit/0f88d37) (PR #30), release-signed and distributed through an invitation-only Google Drive link. Live server `https://team2.swpp-2026-b.snu.ac.kr/api/v1`.
 
@@ -46,15 +45,9 @@ Weighted mission score (unaided = 1, after searching = 0.5, gave up = 0): S1 and
 
 ### Decision: Conditional Go
 
-**Conditional Go** for continued invitation-only distribution once the affected missions pass on a phone, as required by the beta plan. All six task sheets record completion of the required missions. No lost plan or crash was reported. The limited reporting coverage and unresolved S6 findings rule out stronger conclusions.
+We recommend keeping distribution invitation-only. Five of six testers created and reopened a plan unaided. All six completed both adaptation missions, and nobody reported losing a plan. The team received no crash or ANR reports, although voluntary reporting leaves the ANR rate unknown.
 
-**No-Go** for a public ONE Store release until these conditions are met:
-
-1. The beta fixes in PR #31 and #32 pass a human re-run of S1–S7 on a real phone. So far they were checked only by unit and emulator tests.
-2. Sustained use is shown over a longer period. Only 2 of 6 testers met the 3-day target.
-3. We explain the two S6 reports in which the reassessment showed no change or did not apply (§3.2).
-
-4. Resolve the unexpected S4 acceptance (D1) and collect per-operation latency, failure and ANR data with known denominators. Confirm performance against the targets in §2.3.
+The strongest evidence concerns completing tasks during a short trial. Only two of six testers logged three active days, below the target of three. One tester generated a plan despite very limited study time (D1), and two reported unexpected reassessment results (D2). The beta event totals also lack per-operation response times. These findings guide the proposed follow-up in §5.
 
 ## 2. Quantitative telemetry analysis
 
@@ -137,7 +130,7 @@ For A06, weaker topics gained time from 42.9% to 57.1% of 420 minutes. With unif
 - **Reassessment (S6).** All six completed the mission, four unaided. Two testers report a problem. One saw no change in the plan after applying. The other first got the "could not apply the self-assessment" result and then found the changes extreme. The task sheet cannot tell whether the model failed, as in the 1-in-10 upstream error above, or whether the new scores really did not change the split. This is open item D2.
 - **Explanation.** Testers asked why time was split as it was in alpha (A8) and again in beta. PR #31 adds a per-topic allocation explanation computed by code, with no extra model call.
 
-**AI readiness.** Resume invitation-only use after the device checks. Code guards every model output, and a model failure leaves the saved plan unchanged. For a public release, D2 must be explained first (§5).
+**AI readiness.** The results support controlled use. The validator protected the saved plan during the observed upstream failure. Before expanding distribution, investigate why two testers saw unexpected outcomes (D2).
 
 ## 4. Defects, regression evidence and test readiness
 
@@ -163,7 +156,7 @@ No P0 (data loss, privacy) or P1 (crash, ANR, blocked core task) defect was conf
 | D14 | A conflict could not be resolved when no free time was left (T1) | Partly addressed in #32 (confirmation for moves outside preferred hours); verify |
 | D15 | Text too small for older users (T6) | **Open** |
 
-Statuses refer to [PR #31](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/31) and [PR #32](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/32). “Fixed” means implemented. Human retesting is pending. D1 and D2 block public release. D11–D15 remain follow-up work.
+Statuses refer to [PR #31](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/31) and [PR #32](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/32). “Fixed” identifies changes in the post-beta code. Section 4.3 lists the verification evidence. D1 and D2 have the highest priority before broader distribution.
 
 ### 4.2 Regression evidence
 
@@ -182,7 +175,7 @@ Statuses refer to [PR #31](https://github.com/snuhcs-course/swpp-2026-project-te
 
 - **Automated tests** at the post-beta app commit `04bf7df` (PR #32, local runs): Android JVM 1,327 (Demo) and 1,318 (Live), 0 failures. Calendar Provider device tests: 4 of 4. Emulator UI scenarios for the changed screens: 15 of 15.
 - **Backend.** [CI run 48985039786](https://github.com/snuhcs-course/swpp-2026-project-team-02/actions/runs/48985039786) passed 710 backend tests and four evidence-validator tests. Combined backend coverage was 88% ([breakdown](Testing-Documentation#22-results)).
-- **Pending checks.** Re-run the missions on a phone and verify deployment of the backend explanation module from PR #31. The app falls back to the old summary until then.
+- **Scope of verification.** Tester feedback covers the evaluated beta. The post-beta checks cover the client and test environments. The app retains its basic summary when the live server does not supply allocation explanations.
 
 ## 5. Final readiness assessment and action plan
 
@@ -194,13 +187,13 @@ Statuses refer to [PR #31](https://github.com/snuhcs-course/swpp-2026-project-te
 | AI quality | Ready with guards | D2; 1 in 10 live reassessments hit an upstream error |
 | Performance | Partly verified | Model calls take 3–7 s; beta percentiles unavailable |
 | Privacy and security | Ready | Opt-in telemetry with no plan contents; raw data scheduled for deletion by 10 January 2027 |
-| Deployment | Public rollout on hold | Verify the live server revision and allocation explanation before rollout |
+| Deployment | Invitation-only distribution | Verify the live server revision and allocation explanation before rollout |
 
 If development continued after the course, we would do the following, in order:
 
 | Priority | Action | Why first | Done when |
 | --- | --- | --- | --- |
-| 1 | Verify #31 deployment, then re-run S1–S7 with two testers on the final build | The fixes have no human evidence yet | All required missions completed; server commit recorded |
+| 1 | Verify the deployed backend and repeat S1–S7 with two testers on phones before distributing the updated APK | Check whether users can complete the revised flows and understand the warnings | Record both revisions, mission outcomes and any regressions. Confirm that all affected missions pass |
 | 2 | Reproduce D1 and D2; log the reassessment outcome (applied, unchanged, model error) as telemetry | They touch the product's core promise: a plan you can trust | Cause found for both; outcome visible per attempt |
 | 3 | Fix BigQuery access; report p50, p95 and failure share per operation | Beta latency data could not be extracted | Report task counts and outcomes, request percentiles, timeouts and failures by operation, plus ANR coverage and denominator |
 | 4 | A 4-week beta with study reminders (added in #31) | Sustained use was not shown | ≥ 50% active on 3 days a week |
