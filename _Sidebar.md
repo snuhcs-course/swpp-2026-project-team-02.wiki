@@ -6,6 +6,7 @@
 - [Testing Documentation](Testing-Documentation)
 - [Release Readiness Report](Release-Readiness-Report)
 - [Beta Testing Plan](Beta-Testing-Plan)
+- [Copyright and License Materials](Copyright-and-License-Materials)
 
 **Project history**
 
