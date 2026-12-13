@@ -4,11 +4,11 @@ Team 2 · Beta 7–11 December 2026 · Written 13 December 2026
 
 **Release decision — Conditional Go.** License Planner is ready for continued controlled distribution. All six testers who kept task sheets completed every required workflow, earning **89.6%** of the available points after accounting for whether they had to search for features. Mean usability rose from 68.3 in alpha to **71.8** in beta (seven SUS responses), above the target of 70.
 
-Post-beta changes address reported problems with calendar conflicts, moving sessions and finding reassessment. The automated regression suites passed (§4). Before broader distribution, we recommend investigating the two reassessment reports, measuring production latency and checking whether learners continue using their plans over several weeks.
+Post-beta changes address reported problems with calendar conflicts, moving sessions and finding reassessment. The automated regression suites passed (§4). Server-side response times from the production access log stay within the plan limits (plan generation p95 3.6 s, AI-backed adjustments p95 14.3 s), with no server errors. Before broader distribution, we recommend investigating the two reassessment reports, measuring latency on the device and checking whether learners continue using their plans over several weeks.
 
 **Evaluated build.** LiveEvaluator APK `LicensePlanner-beta-0f88d37.apk`, built from `main` at [`0f88d37523d5956323ee709f56305c52463a79ed`](https://github.com/snuhcs-course/swpp-2026-project-team-02/commit/0f88d37) (PR #30), release-signed and distributed through an invitation-only Google Drive link. Live server `https://team2.swpp-2026-b.snu.ac.kr/api/v1`.
 
-**Post-beta app revision.** [`04bf7df163acc175f7ef87050ec311104123b97d`](https://github.com/snuhcs-course/swpp-2026-project-team-02/commit/04bf7df) (11 December). It adds PR #31 and #32, which fix beta findings (§4). These fixes were checked with unit and emulator tests, not by testers.
+**Final build (submitted as `team2-final.apk`).** `main` at [`04bf7df163acc175f7ef87050ec311104123b97d`](https://github.com/snuhcs-course/swpp-2026-project-team-02/commit/04bf7df) (11 December). It adds PR #31 and #32, which fix beta findings (§4). These fixes were checked with unit and emulator tests, not by testers. The live server has run the same commit since 12 December 00:07 KST (service active, `/health` ok).
 
 **Plan.** [Beta Testing Plan](Beta-Testing-Plan) v2.0. Earlier evidence: [Testing Documentation](Testing-Documentation).
 
@@ -27,7 +27,7 @@ Post-beta changes address reported problems with calendar conflicts, moving sess
 | Beta period | Mon 7 – Fri 11 December 2026: five days of free use with goal-only missions |
 | Testers | 7 in total: 3 assigned classmates (the alpha testers, Testers 1–3) and 4 testers from outside the class (Testers 4–7), above the plan's minimum of 3. Testers 1–6 kept task sheets; Tester 7 used the app and submitted only the exit survey. Reported as Tester 1–7 under the plan's privacy rule. |
 | Devices | Testers' own Samsung Galaxy phones (Android 13–17 where reported); all six task-sheet participants opted in to usage diagnostics |
-| Data | Shared task sheet (missions and daily log), exit survey (SUS), Firebase Analytics event report for 7–11 December, Crashlytics |
+| Data | Shared task sheet (missions and daily log), exit survey (SUS), Firebase Analytics event report for 7–11 December, Crashlytics, production nginx access log for 7–11 December |
 
 ### Results against the beta objectives
 
@@ -36,7 +36,7 @@ Post-beta changes address reported problems with calendar conflicts, moving sess
 | Create and find a plan unaided | ≥ 80% of testers do S1 and S5 unaided | 5 of 6 (83%); one needed searching on S1 | Met |
 | Adapt a plan safely | ≥ 80% of those attempting S3 and S6 succeed on their own or after searching; 0 lost plans | S3 6 of 6, S6 6 of 6 (4 unaided both); 0 gave up; no lost plan or changed record reported | Completion met. Restart persistence unverified. See §3.2 |
 | Keep using the plan | ≥ half active on 3 of 5 days | 2 of 6 by the daily log | **Below target by self-report**. Installation-level data unavailable |
-| Stable and responsive | 0 fatal crashes; ANR < 1%; p95 within 30 s / 15 s / 30 s | No crash or ANR reports submitted. Beta p95 unavailable (§2.3) | No reported fatal crashes. ANR and latency thresholds unverified |
+| Stable and responsive | 0 fatal crashes; ANR < 1%; p95 within 30 s / 15 s / 30 s | No crash reports. ANR rate 0% (0 ANRs over 12 tester-days, §2.3). Server-side p95 (access log): generation 3.6 s; AI-backed adjustments 14.3 s; 0 server errors in 163 app requests (§2.3) | No reported fatal crashes. ANR 0%, uncertain with a small denominator. Server-side latency met (adjustments close to the limit); on-device latency unverified |
 | Usable and useful | Mean SUS ≥ 70; median usefulness ≥ 4 | SUS 71.8; usefulness median 4 (one 2, one 3, four 4s, one 5; n=7) | Met |
 
 Weighted mission score (unaided = 1, after searching = 0.5, gave up = 0): S1 and S5 11.5 of 12 (95.8%), S3 and S6 10 of 12 (83.3%), total 21.5 of 24 (89.6%).
@@ -45,9 +45,9 @@ Weighted mission score (unaided = 1, after searching = 0.5, gave up = 0): S1 and
 
 ### Decision: Conditional Go
 
-We recommend keeping distribution invitation-only. Five of six testers created and reopened a plan unaided. All six completed both adaptation missions, and nobody reported losing a plan. The team received no crash or ANR reports, although voluntary reporting leaves the ANR rate unknown.
+We recommend keeping distribution invitation-only. Five of six testers created and reopened a plan unaided. All six completed both adaptation missions, and nobody reported losing a plan. The team received no crash reports, and the ANR rate was 0% over 12 tester-days, although a denominator this small makes that figure uncertain.
 
-The strongest evidence concerns completing tasks during a short trial. Only two of six testers logged three active days, below the target of three. One tester generated a plan despite very limited study time (D1), and two reported unexpected reassessment results (D2). The beta event totals also lack per-operation response times. These findings guide the proposed follow-up in §5.
+The strongest evidence concerns completing tasks during a short trial. Only two of six testers logged three active days, below the target of three. One tester generated a plan despite very limited study time (D1), and two reported unexpected reassessment results (D2). The server refused 14 of 70 adjustment requests (20%) without changing the plan, which users see as "could not apply". Latency was measured on the server only, and AI-backed adjustments came close to their 15-second limit. These findings guide the proposed follow-up in §5.
 
 ## 2. Quantitative telemetry analysis
 
@@ -57,6 +57,7 @@ The strongest evidence concerns completing tasks during a short trial. Only two 
 | --- | --- | --- |
 | Firebase Analytics event report, 7–11 December (LiveEvaluator build, opt-in) | Event and user counts per event name | The report shows no per-task, per-operation or `elapsed_ms` breakdown. BigQuery export permission was missing, so the planned SQL report ([`evaluator-telemetry-report.sql`](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/04bf7df/docs/evaluator-telemetry-report.sql)) did not run. QA traffic is not filtered. |
 | Crashlytics | Crash and ANR reports | Collection is consent-based. A report waits on the phone until the tester sends it, so coverage depends on testers reopening the app. |
+| Production nginx access log, 7–11 December | Server time (`$request_time`), method, path and status of every API request | Requests from the Android client only; health checks and other clients excluded. Server time only (no phone network). One endpoint serves every adjustment mode and the log has no request body, so modes cannot be separated. All traffic comes through the school gateway, so tester and team requests cannot be separated. Aggregated on the server; no addresses or tokens were copied. |
 | Task sheet | Mission outcomes and minutes, daily log | Self-reported. Four testers did not fill every day. |
 | Exit survey | SUS, usefulness, open answers | 7 responses; one tester (Tester 7) had no task sheet |
 
@@ -90,20 +91,25 @@ The event totals do not separate features or outcomes. The 17-event difference b
 | Metric | Target | Result |
 | --- | --- | --- |
 | Crash reports | Review each | 0 received (three testers chose to send pending reports) |
-| ANR rate | < 1% | 0 reports submitted. Rate unavailable because reporting was incomplete |
-| Request failures by operation | Report | Not available from the event report |
-| Response time | Course: < 500 ms. Plan: p95 30 s generation, 15 s adjustment, 30 s reassessment preview | **No beta timing distribution available.** See the controlled run below. |
+| ANR rate | < 1% | **0%**: 0 ANRs over 12 user-days. Following the Android vitals definition, the denominator is daily active users per device; we count tester-days with recorded use in the task sheet (§2.2: 3 + 3 + 2 + 2 + 1 + 1). With so small a denominator a single ANR would have meant 8%, so the result is uncertain |
+| Request failures by operation | Report | 0 server errors (HTTP 5xx) in 163 app requests. 15 adjustment refusals (14 × 422, 1 × 409) and 1 generation refusal (422); the plan was left unchanged each time |
+| Response time | Course: < 500 ms. Plan: p95 30 s generation, 15 s adjustment, 30 s reassessment preview | Server-side p95 below; within the plan limits, not within 500 ms for model calls |
 
-The response times we do have come from a controlled run on the test server on 10 December. It used the real model, one run per certification ([record](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/04bf7df/docs/testing/swpp-a-real-model-20261210.json)):
+Server-side request times from the production access log, app requests only, 7–11 December:
 
-| Operation | Median and range (n=3 each) | Course 500 ms target |
-| --- | --- | --- |
-| Plan generation (model call) | 2,940 ms (2,830–3,550) | Not met |
-| Reassessment preview (model call) | 3,660 ms (3,460–7,190) | Not met |
-| Confirming a reassessment (save) | 40 ms (30–40) | Met |
-| Remaining-study preview | 30 ms (10–30) | Met |
+| Request | n | 2xx | 4xx | 5xx | p50 | p90 | p95 | max |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `POST /study-plans` (generate, model call) | 20 | 19 | 1 | 0 | 3.05 s | 3.58 s | 3.64 s | 4.47 s |
+| `POST /schedules/adjust` (all modes) | 70 | 55 | 15 | 0 | 17 ms | 5.83 s | 7.82 s | 14.69 s |
+| Successful adjustments of ≥ 1 s (model involved) | 10 | 10 | – | – | 6.73 s | – | 14.27 s | 14.69 s |
+| Reads (saved plans, diagnostic and reassessment questions) | 69 | 69 | 0 | 0 | < 10 ms | ≤ 20 ms | ≤ 20 ms | 20 ms |
 
-The test server recorded time for remaining-study preview only. All three generation and reassessment-preview samples exceeded 500 ms. Each fell within the corresponding plan limit, but three samples cannot establish beta p95. No tester reported a timeout or connection reset after the [client recovery changes](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/28). The beta failure share is unknown.
+- **Adjustments.** Deterministic moves finish in milliseconds (45 of 55 successful adjustments took under 0.5 s). Requests of a second or more involve the model (re-plan or reassessment preview). Their p95 of 14.3 s meets the 30-second reassessment-preview limit and, only just, the 15-second adjustment limit. With ten such requests, p95 is close to the maximum.
+- **Refusals.** 14 of 70 adjustment requests (20%) ended in HTTP 422, the server's refusal for a change it cannot satisfy. The log does not record the reason; in the offline replay almost all such refusals were `NOT_ENOUGH_TIME`. The plan stayed unchanged, as designed, but the user sees "could not apply". This may explain part of D2. One 409 was a stale save rejected by design. The single generation 422 matches the S4 mission.
+- **Course target.** Reads and saves stay under 500 ms. Model calls do not; priority 5 in §5 addresses this.
+- **Limits.** Server time excludes the phone network and app processing, so users waited longer than these values.
+
+A controlled run on the test server on 10 December, with the real model and one run per certification ([record](https://github.com/snuhcs-course/swpp-2026-project-team-02/blob/04bf7df/docs/testing/swpp-a-real-model-20261210.json)), gives consistent figures: generation 2,830–3,550 ms, reassessment preview 3,460–7,190 ms, confirming a reassessment 30–40 ms. No tester reported a timeout or connection reset after the [client recovery changes](https://github.com/snuhcs-course/swpp-2026-project-team-02/pull/28).
 
 ## 3. AI quality evaluation
 
@@ -127,7 +133,7 @@ For A06, weaker topics gained time from 42.9% to 57.1% of 420 minutes. With unif
 ### 3.2 Beta-use evidence
 
 - **Generation (S1).** No tester reported a wrong time allocation. One tester checked and confirmed that topics they got wrong received more time.
-- **Reassessment (S6).** All six completed the mission, four unaided. Two testers report a problem. One saw no change in the plan after applying. The other first got the "could not apply the self-assessment" result and then found the changes extreme. The task sheet cannot tell whether the model failed, as in the 1-in-10 upstream error above, or whether the new scores really did not change the split. This is open item D2.
+- **Reassessment (S6).** All six completed the mission, four unaided. Two testers report a problem. One saw no change in the plan after applying. The other first got the "could not apply the self-assessment" result and then found the changes extreme. The task sheet cannot tell whether the model failed, as in the 1-in-10 upstream error above, whether the server refused the change for lack of free time (14 of 70 adjustment requests in the access log were refused with HTTP 422, with no server error), or whether the new scores really did not change the split. This is open item D2.
 - **Explanation.** Testers asked why time was split as it was in alpha (A8) and again in beta. PR #31 adds a per-topic allocation explanation computed by code, with no extra model call.
 
 **AI readiness.** The results support controlled use. The validator protected the saved plan during the observed upstream failure. Before expanding distribution, investigate why two testers saw unexpected outcomes (D2).
@@ -183,19 +189,25 @@ Statuses refer to [PR #31](https://github.com/snuhcs-course/swpp-2026-project-te
 | --- | --- | --- |
 | Core functionality | Ready | D1 (a plan made when it should be refused) |
 | Usability | Mostly ready | Discoverability; 2 of 6 needed searching on S3 or S6; small text (D15) |
-| Stability | Ready for small groups | Incomplete incident reporting prevents an ANR rate estimate |
+| Stability | Ready for small groups | ANR rate 0% rests on only 12 user-days |
 | AI quality | Ready with guards | D2; 1 in 10 live reassessments hit an upstream error |
-| Performance | Partly verified | Model calls take 3–7 s; beta percentiles unavailable |
+| Performance | Ready, close to limit | Server-side p95 within plan limits (generation 3.6 s, AI-backed adjustments 14.3 s of 15 s); on-device time unmeasured; model calls exceed the course 500 ms target |
 | Privacy and security | Ready | Opt-in telemetry with no plan contents; raw data scheduled for deletion by 10 January 2027 |
-| Deployment | Invitation-only distribution | Verify the live server revision and allocation explanation before rollout |
+| Deployment | Invitation-only distribution | Live server runs the final commit `04bf7df` (verified 12 December); single team server with manual deploys |
 
 If development continued after the course, we would do the following, in order:
 
 | Priority | Action | Why first | Done when |
 | --- | --- | --- | --- |
-| 1 | Verify the deployed backend and repeat S1–S7 with two testers on phones before distributing the updated APK | Check whether users can complete the revised flows and understand the warnings | Record both revisions, mission outcomes and any regressions. Confirm that all affected missions pass |
-| 2 | Reproduce D1 and D2; log the reassessment outcome (applied, unchanged, model error) as telemetry | They touch the product's core promise: a plan you can trust | Cause found for both; outcome visible per attempt |
-| 3 | Fix BigQuery access; report p50, p95 and failure share per operation | Beta latency data could not be extracted | Report task counts and outcomes, request percentiles, timeouts and failures by operation, plus ANR coverage and denominator |
+| 1 | Repeat S1–S7 with two testers on phones using the final APK and the deployed backend (both at `04bf7df`) before distributing it | Check whether users can complete the revised flows and understand the warnings | Record mission outcomes and any regressions. Confirm that all affected missions pass |
+| 2 | Reproduce D1 and D2; log the adjustment mode and outcome (applied, unchanged, refused with reason, model error) on the server and in telemetry | They touch the product's core promise: a plan you can trust | Cause found for both; outcome visible per attempt |
+| 3 | Fix BigQuery access; report p50, p95 and failure share per operation on the device | Server-side times exist, but on-device latency and per-operation outcomes could not be extracted | Report task counts and outcomes, on-device request percentiles, timeouts and failures by operation, plus ANR coverage and denominator |
 | 4 | A 4-week beta with study reminders (added in #31) | Sustained use was not shown | ≥ 50% active on 3 days a week |
-| 5 | Show a code-made draft plan in under 500 ms, then refine it with the model | Model calls take 3–7 s | p95 first response < 500 ms |
+| 5 | Show a code-made draft plan in under 500 ms, then refine it with the model | Model calls take 3–15 s on the server | p95 first response < 500 ms |
 | 6 | Close D11–D15: undo a check-in, larger text option | Smaller usability gaps | Fixed and confirmed by one tester each |
+
+### Planned measurements and unplanned findings
+
+- **Planned and reported:** mission outcomes S1–S7, weighted mission score, active days, SUS, usefulness, crash and ANR reports, the controlled AI evaluations in §3.1.
+- **Planned but not obtained:** per-operation outcomes and on-device latency from Analytics (BigQuery export unavailable), an ANR rate over a larger sample, and five external testers (four took part). Server-side latency and error share were recovered from the access log instead.
+- **Unplanned findings:** public holidays shown as conflicts (D3); a plan accepted with far too little time (D1); one in five adjustment requests refused by the server (§2.3); in-class testers (also alpha testers) rating usability higher than external testers (mean SUS 81.7 versus 64.4).
