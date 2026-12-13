@@ -35,7 +35,7 @@ Post-beta changes address reported problems with calendar conflicts, moving sess
 | --- | --- | --- | --- |
 | Create and find a plan unaided | ≥ 80% of testers do S1 and S5 unaided | 5 of 6 (83%); one needed searching on S1 | Met |
 | Adapt a plan safely | ≥ 80% of those attempting S3 and S6 succeed on their own or after searching; 0 lost plans | S3 6 of 6, S6 6 of 6 (4 unaided both); 0 gave up; no lost plan or changed record reported | Completion met. Restart persistence unverified. See §3.2 |
-| Keep using the plan | ≥ half active on 3 of 5 days | 2 of 6 by the daily log | **Below target by self-report**. Installation-level data unavailable |
+| Keep using the plan | ≥ half active on 3 of 5 days | 2 of 6 | **Below target** |
 | Stable and responsive | 0 fatal crashes; ANR < 1%; p95 within 30 s / 15 s / 30 s | No crash reports. ANR rate 0% (0 ANRs over 12 tester-days, §2.3). Server-side p95 (access log): generation 3.6 s; AI-backed adjustments 14.3 s; 0 server errors in 163 app requests (§2.3) | No reported fatal crashes. ANR 0%, uncertain with a small denominator. Server-side latency met (adjustments close to the limit); on-device latency unverified |
 | Usable and useful | Mean SUS ≥ 70; median usefulness ≥ 4 | SUS 71.8; usefulness median 4 (one 2, one 3, four 4s, one 5; n=7) | Met |
 
@@ -72,9 +72,9 @@ The strongest evidence concerns completing tasks during a short trial. Only two 
 
 The event totals do not separate features or outcomes, because the task and result parameters were not registered in Analytics. The 17-event difference between starts and results cannot be classified as failures.
 
-**Usage counts per feature** come from the production access log instead (app requests only, 7–11 December). They cover the features that call the server; check-ins, phone calendar import and export, and reminders run on the phone and are not counted. Team devices share the school gateway address and cannot be removed.
+**Usage counts per feature** (7–11 December). Check-ins, phone calendar import and export, and reminders are not included. Counts include team devices.
 
-| Feature (server request) | Uses | Outcome |
+| Feature | Uses | Outcome |
 | --- | --- | --- |
 | Start a diagnostic (load questions) | 21 | 21 succeeded |
 | Generate a plan | 20 | 19 created; 1 refused (422, the S4 too-little-time case) |
@@ -84,9 +84,9 @@ The event totals do not separate features or outcomes, because the task and resu
 | — of which involved the model (≥ 1 s) | 10 | 10 succeeded |
 | Delete a plan | 4 | 4 succeeded |
 
-All adjustment modes use one endpoint, so they cannot be counted separately, and one reassessment appears as two requests (preview and apply). No request failed with a server error or timed out (§2.3).
+Adjustment modes are counted together, and a reassessment counts twice (preview and apply). No use failed with a server error or timed out (§2.3).
 
-The table below counts distinct testers reporting an attempt in the task sheet, so repeated uses are not counted.
+The table below counts distinct testers reporting an attempt, so repeated uses are not counted.
 
 | Feature (mission) | Testers who used it | Completed |
 | --- | --- | --- |
@@ -100,7 +100,7 @@ The table below counts distinct testers reporting an attempt in the task sheet, 
 
 Tester 6, who joined on 11 December only, completed S1 and S5 (S1 after searching) and S3 and S6 (both after searching) in that one sitting; excluding Tester 6, S1 and S5 were done unaided by 5 of 5 and S3 and S6 completed by 5 of 5.
 
-**Active days** (daily log): Testers 2 and 3 used the app on 3 days, Testers 1 and 4 on 2, and Testers 5 and 6 on 1. Most testers began mid-week (start dates 7–11 December), which caps the possible days. Active days and user counts come from the task sheet: 12 tester-days in total (1, 0, 3, 4 and 4 testers on 7–11 December). Analytics counts are not used for users because they include team devices and cannot be matched to testers.
+**Active days:** Testers 2 and 3 used the app on 3 days, Testers 1 and 4 on 2, and Testers 5 and 6 on 1, 12 tester-days in total (1, 0, 3, 4 and 4 testers on 7–11 December). Most testers began mid-week (start dates 7–11 December), which caps the possible days.
 
 **App-specific metric:** the weighted mission score, 89.6% (§1). All 24 required mission runs took no longer than the expected minutes.
 
@@ -109,7 +109,7 @@ Tester 6, who joined on 11 December only, completed S1 and S5 (S1 after searchin
 | Metric | Target | Result |
 | --- | --- | --- |
 | Crash reports | Review each | 0 received (three testers chose to send pending reports) |
-| ANR rate | < 1% | **0%**: 0 ANRs over 12 user-days. Following the Android vitals definition, the denominator is daily active users per device; we count tester-days with recorded use in the task sheet (§2.2: 3 + 3 + 2 + 2 + 1 + 1). With so small a denominator a single ANR would have meant 8%, so the result is uncertain. (The plan said to mark the rate unavailable when coverage is incomplete; we report it with the sheet-based denominator instead.) |
+| ANR rate | < 1% | **0%**: 0 ANRs over 12 user-days. Following the Android vitals definition, the denominator is daily active users per device (12 tester-days, §2.2). With so small a denominator a single ANR would have meant 8%, so the result is uncertain. (The plan said to mark the rate unavailable when coverage is incomplete; we report it against the tester-day denominator instead.) |
 | Request failures by operation | Report | 0 server errors (HTTP 5xx) and 0 timeouts in 163 app requests (longest request 14.7 s). 15 adjustment refusals (14 × 422, 1 × 409) and 1 generation refusal (422); the plan was left unchanged each time |
 | Response time | Course: < 500 ms. Plan: p95 30 s generation, 15 s adjustment, 30 s reassessment preview | Server-side p95 below; within the plan limits, not within 500 ms for model calls |
 
